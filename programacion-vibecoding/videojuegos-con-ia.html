@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Diseño de videojuegos con IA: HTML, CSS y JavaScript.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%233ee39f' d='M3 4h10v1h1v6h-1v1H3v-1H2V5h1z'/%3E%3Cpath fill='%230b1026' d='M4 7h1V6h1v1h1v1H6v1H5V8H4zM10 6h1v1h-1zM12 8h-1v1h1z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: maestro gamer con adolescentes; cada lámina es un nivel que se supera
+   IDEA: la clase es un videojuego: HUD con nivel, monedas y logros; un jefe final
+   COLOUR and TYPE: noche azul del curso, verde terminal, cian y violeta; Press Start 2P solo para HUD y etiquetas; Sora + Inter
+   LAYOUT: pantalla de juego con HUD arriba y control abajo; láminas llenas con zoom de proyección */
+:root{color-scheme:dark;--bg:#0b1026;--p1:#141c3d;--p2:#1b2552;--line:#2c3a73;--ink:#eef1ff;--mute:#a3aedb;
+ --g:#3ee39f;--c:#4cc9f0;--v:#b197fc;--y:#ffd166;--r:#ff5c7a;--o:#ff9f43;--px:"Press Start 2P",monospace;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(#0000 0 3px,#0000001f 3px 4px);pointer-events:none;z-index:50}
+h1,h2,h3{font-family:Sora,Arial,sans-serif;line-height:1.08;margin:0;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(26px,3.2vw,44px)}h3{font-size:20px;margin-bottom:6px;font-weight:700}
+p{margin:0 0 12px}
+b{color:#fff}
+/* HUD */
+#hud{position:fixed;left:0;right:0;top:0;height:54px;display:flex;align-items:center;gap:14px;padding:0 max(2vw,10px);background:#070b1d;border-bottom:3px solid var(--line);z-index:12;font:10px var(--px);color:var(--mute)}
+#hud .lv{color:var(--g);white-space:nowrap}
+#hud .xp{flex:1;height:14px;background:#1b2552;border:2px solid var(--line);position:relative;max-width:420px}
+#hud .xp i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,var(--g) 0 8px,#2fc287 8px 10px);transition:width .5s steps(8)}
+#hud .coins{color:var(--y);white-space:nowrap;margin-left:auto}
+#hud .coins.bump{animation:bump .4s steps(3)}
+#hud .tr{color:var(--v);white-space:nowrap}
+@keyframes bump{50%{transform:scale(1.35)}}
+.deck{position:fixed;inset:54px 0 68px 0}
+.slide{position:absolute;inset:0;overflow-y:auto;visibility:hidden;opacity:0}
+.slide.on{visibility:visible;opacity:1;animation:pxIn .55s steps(6)}
+@keyframes pxIn{from{clip-path:inset(0 100% 0 0);filter:contrast(2) saturate(2)}to{clip-path:inset(0 0 0 0)}}
+#lvBanner{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) scale(0);font:clamp(18px,2.4vw,34px) var(--px);color:var(--y);text-shadow:4px 4px 0 #000,0 0 20px #ffd16688;z-index:30;pointer-events:none;white-space:nowrap}
+#lvBanner.go{animation:lvB 1s steps(10)}
+@keyframes lvB{0%{transform:translate(-50%,-50%) scale(0)}20%,75%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.hd{padding:16px max(4vw,16px) 10px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;border-bottom:3px solid var(--line);background:linear-gradient(90deg,#3ee39f14,transparent 60%)}
+.hd .k{font:11px var(--px);color:var(--g);align-self:center;background:#3ee39f1a;border:2px solid #3ee39f66;padding:6px 8px}
+.hd small{color:var(--mute);font-size:15px;font-weight:600}
+.body{padding:clamp(14px,2.2vw,30px) max(4vw,16px);max-width:1280px;margin:0 auto}
+.lead{font-size:clamp(18px,1.6vw,22px);color:var(--mute);margin:0 0 14px}
+.lead b{color:var(--ink)}
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.two.w{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.two.n{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel{background:var(--p1);border:3px solid var(--line);padding:14px 16px;box-shadow:5px 5px 0 #00000080}
+.btn{font:11px var(--px);min-height:48px;padding:0 16px;border:3px solid #000;background:var(--g);color:#06261a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset -4px -4px 0 #0003,4px 4px 0 #000;transition:transform .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:inset -4px -4px 0 #0003,1px 1px 0 #000}
+.btn.c{background:var(--c);color:#04222c}.btn.v{background:var(--v);color:#1d0f45}.btn.y{background:var(--y);color:#3b2a00}.btn.r{background:var(--r);color:#3d0612}
+.btn.ghost{background:var(--p2);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chips button{min-height:44px;padding:0 14px;border:3px solid var(--line);background:var(--p1);color:var(--ink);font:700 15px Inter;cursor:pointer;transition:all .15s}
+.chips button.on{background:var(--c);border-color:#000;color:#04222c;box-shadow:3px 3px 0 #000;transform:translate(-2px,-2px)}
+input[type=text],input:not([type]){font:700 18px Inter;padding:10px 12px;border:3px solid var(--line);background:#0a0f24;color:var(--ink)}
+.rv{opacity:0;transform:translateY(16px)}
+.slide.on .rv{animation:up .5s steps(5) forwards;animation-delay:calc(var(--i,0)*90ms + 350ms)}
+@keyframes up{to{opacity:1;transform:none}}
+.good{border-left:6px solid var(--g);background:#3ee39f14;padding:10px 14px;font-weight:600}
+.warn{border-left:6px solid var(--y);background:#ffd16614;padding:10px 14px;font-weight:600}
+.bad{border-left:6px solid var(--r);background:#ff5c7a14;padding:10px 14px;font-weight:600}
+.big{font:clamp(22px,2.4vw,38px) var(--px);color:var(--y);line-height:1.2}
+.ph{position:relative;margin:0;overflow:hidden;border:3px solid #000;background:#fff;aspect-ratio:16/10;box-shadow:6px 6px 0 #000}
+.ph img{width:100%;height:100%;object-fit:contain;display:block}
+.ph.cover img{object-fit:cover}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:5px 8px;font-size:11px;color:#fff;background:#000b;text-align:right}
+.ph .lbl{position:absolute;left:8px;top:8px;font:9px var(--px);background:#000;color:var(--y);padding:5px 7px}
+.toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-180%);background:#070b1d;color:var(--y);font:11px/1.6 var(--px);padding:12px 18px;border:3px solid var(--y);z-index:40;transition:transform .3s steps(4);box-shadow:5px 5px 0 #000;visibility:hidden;text-align:center;max-width:92vw}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.plus{position:fixed;font:12px var(--px);color:var(--y);z-index:45;pointer-events:none;animation:plus 1s steps(8) forwards;text-shadow:2px 2px 0 #000}
+@keyframes plus{to{transform:translateY(-60px);opacity:0}}
+[hidden]{display:none!important}
+.conf{position:fixed;top:-20px;width:12px;height:12px;z-index:46;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes bob{50%{transform:translateY(-10px)}}
+/* tarjetas volteables */
+.flip{perspective:900px;min-height:150px;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;min-height:150px;height:100%;transition:transform .45s steps(6);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .fr,.flip .bk{position:absolute;inset:0;backface-visibility:hidden;padding:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;border:3px solid #000;box-shadow:5px 5px 0 #000}
+.flip .fr{background:var(--p1)}
+.flip .fr .ico{font-size:36px;line-height:1}
+.flip .fr small{font:8px var(--px);color:var(--g)}
+.flip .bk{background:linear-gradient(135deg,#2a3a8a,#141c3d);transform:rotateY(180deg);font-size:16px;font-weight:600}
+.neg .flip .bk{background:linear-gradient(135deg,#7a1f35,#2a0f1a)}.neg .flip .fr small{color:var(--r)}
+/* pregunta */
+.sit{font:700 clamp(19px,1.9vw,28px) Sora,Arial,sans-serif;min-height:3.2em;display:grid;place-items:center;text-align:center;background:var(--p1);border:3px solid var(--line);padding:14px;box-shadow:5px 5px 0 #000}
+.sit.ok{border-color:var(--g);background:#123a2f}.sit.no{border-color:var(--r);background:#3a1222;animation:shake .4s}
+.ans{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.ans button{min-height:58px;font:700 clamp(16px,1.2vw,20px) Inter;border:3px solid var(--line);background:var(--p2);color:var(--ink);cursor:pointer;padding:8px 12px;box-shadow:4px 4px 0 #000;text-align:center}
+.ans button:hover{border-color:var(--c)}
+.ans button.ok{border-color:var(--g);background:#123a2f}.ans button.no{border-color:var(--r);background:#3a1222}
+.fbk{min-height:2.2em;margin-top:10px;color:var(--mute);font-weight:700}
+.prog-q{display:flex;gap:4px;margin-bottom:10px}.prog-q i{flex:1;height:10px;background:var(--line)}.prog-q i.ok{background:var(--g)}.prog-q i.no{background:var(--r)}
+.score{font:10px var(--px);color:#06261a;background:var(--g);padding:6px 8px}
+/* 1 portada */
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vw;overflow:hidden;background:radial-gradient(circle at 50% 40%,#1d2b6b 0%,#0b1026 65%)}
+.title .k1{font:clamp(10px,.9vw,14px) var(--px);color:var(--c);margin-bottom:22px}
+.title h1{font:clamp(22px,3.6vw,60px)/1.3 var(--px);color:var(--g);text-shadow:5px 5px 0 #000,0 0 30px #3ee39f66}
+.title h1 em{font-style:normal;color:var(--y);display:block}
+.title p{font-size:clamp(18px,1.6vw,26px);color:var(--mute);max-width:44ch;margin:22px 0}
+.title .start{font:clamp(12px,1.2vw,18px) var(--px);color:#fff;animation:blink 1s steps(1) infinite;margin:6px 0 16px}
+.title .by{margin-top:18px;font-weight:700;color:var(--mute)}
+.title .spr{position:absolute;font-size:clamp(30px,3vw,52px);animation:bob 2s steps(4) infinite;filter:drop-shadow(4px 4px 0 #000)}
+.star{position:absolute;width:3px;height:3px;background:#fff;animation:blink 1.6s steps(1) infinite}
+/* 2 mapa */
+.map{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.map button{background:var(--p1);border:3px solid #000;box-shadow:5px 5px 0 #000;color:var(--ink);padding:14px;text-align:left;cursor:pointer;font:inherit;transition:transform .1s}
+.map button:hover{transform:translate(-2px,-2px);border-color:var(--c)}
+.map button .w{font:9px var(--px);color:var(--c)}
+.map button b{display:block;font:800 clamp(17px,1.3vw,22px) Sora;margin:8px 0 4px}
+.map button span{font-size:14px;color:var(--mute)}
+.map button .e{float:right;font-size:30px}
+.map button.boss{background:linear-gradient(135deg,#3a1222,#141c3d);border-color:var(--r)}
+/* 4 bucle */
+canvas{display:block;width:100%;image-rendering:pixelated;background:#050816;border:3px solid #000;box-shadow:6px 6px 0 #000}
+.loop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.loop div{background:var(--p1);border:3px solid var(--line);padding:10px;text-align:center;font-weight:700;font-size:15px;transition:all .1s}
+.loop div .e{display:block;font-size:28px}
+.loop div.on{border-color:var(--g);background:#123a2f;transform:translateY(-4px)}
+.pad{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.pad button{width:60px;height:52px;font:16px var(--px)}.pad #gbGo{width:auto;font-size:11px}
+/* 5 historia */
+.tl{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.tl button{background:var(--p1);border:3px solid var(--line);color:var(--mute);font:9px var(--px);padding:10px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tl button span{font-size:22px}
+.tl button.on{border-color:var(--y);color:var(--y);background:#3a2f12;transform:translateY(-3px)}
+.tl button.seen:not(.on){border-color:#3ee39f88}
+.art{aspect-ratio:16/10;display:grid;place-items:center;font-size:clamp(70px,9vw,140px);background:repeating-linear-gradient(45deg,#141c3d 0 12px,#18214a 12px 24px);border:3px solid #000;box-shadow:6px 6px 0 #000}
+/* 6 ordenar */
+.ord{display:grid;gap:8px}
+.ord button{display:flex;gap:12px;align-items:center;background:var(--p1);border:3px solid var(--line);color:var(--ink);font:700 clamp(16px,1.2vw,20px) Inter;padding:10px 14px;cursor:pointer;box-shadow:4px 4px 0 #000;text-align:left}
+.ord button i{font:12px var(--px);font-style:normal;width:34px;height:34px;display:grid;place-items:center;background:#0a0f24;border:2px solid var(--line);flex:none}
+.ord button.ok{border-color:var(--g);background:#123a2f}.ord button.ok i{background:var(--g);color:#06261a}
+.ord button.no{border-color:var(--r);animation:shake .4s}
+/* 8 carrera */
+.race{display:grid;gap:14px}
+.race .ln{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:10px;align-items:center;font-weight:700}
+.race .tr{height:30px;background:#0a0f24;border:3px solid var(--line);position:relative;overflow:hidden}
+.race .tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(90deg,var(--c) 0 10px,#2aa6cf 10px 12px)}
+.race .tr.w i{background:repeating-linear-gradient(90deg,var(--g) 0 10px,#2fc287 10px 12px)}
+.race .t{font:11px var(--px);color:var(--y);text-align:right}
+/* 9 capas */
+.stage{aspect-ratio:16/10;position:relative;overflow:hidden;border:3px solid #000;box-shadow:6px 6px 0 #000;background:#fff;color:#000;font:16px 'Times New Roman',serif;padding:10px}
+.stage .raw h4{margin:0 0 6px;font-size:22px}.stage .raw p{margin:0 0 4px}.stage .raw button{font:14px serif}
+.stage.css{background:linear-gradient(#1b2a6b,#0b1026);color:#fff;font:600 16px Inter;padding:0}
+.stage.css .raw{height:100%;position:relative}
+.stage.css h4{position:absolute;left:14px;top:10px;font:12px var(--px);color:var(--y)}
+.stage.css p.sc{position:absolute;right:14px;top:10px;font:12px var(--px);color:var(--g)}
+.stage.css p.tip{display:none}
+.stage.css .hero{position:absolute;left:var(--x,40%);bottom:22px;width:46px;height:46px;background:var(--c);border:3px solid #000;box-shadow:inset -6px -6px 0 #0004;transition:left .15s steps(3)}
+.stage.css .gnd{position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(90deg,#3ee39f 0 16px,#2fc287 16px 32px);border-top:3px solid #000}
+.stage.css .coin{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--y);border:3px solid #000;left:var(--cx,70%);bottom:var(--cy,90px);animation:bob 1s steps(2) infinite}
+.stage.css button.jb{position:absolute;right:12px;bottom:34px;font:9px var(--px);background:var(--r);border:3px solid #000;color:#fff;padding:8px}
+.stage:not(.css) .hero,.stage:not(.css) .gnd,.stage:not(.css) .coin{display:none}
+.layers{display:grid;gap:10px}
+.layers button{display:flex;gap:12px;align-items:center;text-align:left;background:var(--p1);border:3px solid var(--line);color:var(--ink);padding:10px 14px;cursor:pointer;font:inherit;box-shadow:4px 4px 0 #000}
+.layers button i{font:12px var(--px);font-style:normal;width:64px;height:44px;display:grid;place-items:center;border:3px solid #000;flex:none}
+.layers button b{display:block;font:800 18px Sora}
+.layers button small{color:var(--mute);font-weight:600}
+.layers button.on{border-color:var(--g);background:#123a2f}
+/* sorter */
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bin{background:var(--p1);border:3px solid var(--line);padding:12px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);min-height:200px;box-shadow:5px 5px 0 #000}
+.bin .bt{display:flex;gap:8px;align-items:center;font:800 clamp(17px,1.3vw,21px) Sora}
+.bin .bt .n{margin-left:auto;font:11px var(--px);background:#0a0f24;padding:6px 8px}
+.bin ul{margin:8px 0 0;padding-left:20px;font-size:15px;color:var(--mute);font-weight:600}
+.bin.ready{border-style:dashed;border-color:var(--c)}.bin.ok{border-color:var(--g)}.bin.no{border-color:var(--r);animation:shake .4s}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;margin-bottom:12px}
+.pool button{min-height:46px;padding:6px 14px;border:3px solid var(--line);background:var(--p2);color:var(--ink);font:700 clamp(15px,1.05vw,18px) Inter;cursor:pointer;box-shadow:3px 3px 0 #000}
+.pool button.sel{border-color:var(--y);background:#3a2f12;transform:translate(-2px,-4px)}
+/* 13 géneros */
+.gen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gen button{background:var(--p1);border:3px solid var(--line);color:var(--ink);padding:10px 6px;cursor:pointer;font:700 15px Inter;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:4px 4px 0 #000}
+.gen button span{font-size:30px;line-height:1}
+.gen button.on{border-color:var(--y);background:#3a2f12;transform:translate(-2px,-2px)}
+.stars{font-size:22px;letter-spacing:2px;color:var(--y)}
+.tag{display:inline-block;font:9px var(--px);padding:6px 8px;background:var(--g);color:#06261a;margin-left:6px}
+/* 16 chat */
+.chat{background:#0a0f24;border:3px solid #000;box-shadow:6px 6px 0 #000;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:360px}
+.chat .top{display:flex;align-items:center;gap:8px;font:700 15px Sora;color:#f0c7a8;border-bottom:2px solid var(--line);padding-bottom:8px}
+.chat .top i{width:22px;height:22px;background:#d97757;border-radius:50%;display:inline-block}
+.msg{max-width:92%;padding:10px 12px;font-size:15px;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:#2a3a8a;border:2px solid #4053b0}
+.msg.a{align-self:flex-start;background:#1b2552;border:2px solid var(--line)}
+.artf{border:2px solid #d97757;background:#141c3d;padding:8px;animation:up .4s steps(4)}
+.artf .h{display:flex;justify-content:space-between;font:9px var(--px);color:#f0c7a8;margin-bottom:6px}
+.caret::after{content:"▌";color:var(--g);animation:blink .8s steps(1) infinite}
+/* 17 constructor */
+.pb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.pb>div{min-width:0}.pb h3{font:9px var(--px);color:var(--c);margin:8px 0 6px}
+.pb .chips{margin-bottom:4px}
+.pb .chips button{min-height:40px;font-size:14px}
+.promptBox{background:#0a0f24;border:3px solid var(--g);box-shadow:6px 6px 0 #000;padding:14px;font:500 clamp(14px,1.05vw,17px)/1.6 var(--mono);color:#d8ffe9;white-space:pre-wrap}
+.promptBox mark{background:#3ee39f33;color:#fff;padding:0 2px}
+/* 18 débil vs fuerte */
+.lvlsel{display:flex;gap:8px;margin-bottom:12px}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 40px;gap:10px;align-items:center;margin:8px 0;font-weight:700;font-size:16px}
+.meter .tr{height:20px;background:#0a0f24;border:3px solid var(--line)}
+.meter .tr i{display:block;height:100%;width:0;transition:width .5s steps(8)}
+.meter b{font:11px var(--px);text-align:right}
+.res{font-size:clamp(60px,6vw,96px);text-align:center;line-height:1.1;min-height:1.2em}
+/* 19 ciclo */
+.cyc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.cyc button{background:var(--p1);border:3px solid var(--line);color:var(--mute);cursor:pointer;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font:9px var(--px);box-shadow:4px 4px 0 #000}
+.cyc button span{font-size:30px}
+.cyc button.on{border-color:var(--g);color:var(--g);background:#123a2f;transform:translateY(-4px)}
+.cyc button.seen:not(.on){border-color:#3ee39f66}
+.pr{background:#0a0f24;border-left:5px solid var(--g);padding:10px 12px;font:500 clamp(14px,1.05vw,17px)/1.55 var(--mono);color:#d8ffe9;margin-top:8px}
+/* 20 mejoras */
+.imp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.imp button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--p1);border:3px solid var(--line);color:var(--ink);padding:10px 12px;cursor:pointer;font:600 clamp(14px,1vw,17px)/1.45 var(--mono);box-shadow:4px 4px 0 #000}
+.imp button span{font-size:22px;line-height:1}
+.imp button.cp{border-color:var(--g)}
+/* 22 juego */
+.hudg{display:flex;justify-content:space-between;font:11px var(--px);margin-bottom:8px}
+.hudg .h{color:var(--r)}
+/* 23 ética */
+.eth{display:grid;gap:8px}
+.eth>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--p1);border:3px solid var(--line);padding:8px 12px;font-weight:700;box-shadow:4px 4px 0 #000}
+.eth .bt{display:flex;gap:6px}
+.eth .bt button{min-height:42px;min-width:74px;border:3px solid #000;font:9px var(--px);cursor:pointer}
+.eth .bt button:first-child{background:var(--g);color:#06261a}.eth .bt button:last-child{background:var(--r);color:#3d0612}
+.eth small{grid-column:1/-1;display:none;color:var(--mute)}
+.eth .done small{display:block}.eth .done .bt{display:none}
+.eth .ok{border-color:var(--g)}.eth .no{border-color:var(--r)}
+/* 24 jefe */
+.boss{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-bottom:12px}
+.boss .face{font-size:clamp(70px,7vw,110px);line-height:1;filter:drop-shadow(5px 5px 0 #000)}
+.boss .face.hit{animation:shake .4s;filter:drop-shadow(5px 5px 0 #000) brightness(2)}
+.boss .face.dead{transform:rotate(90deg);opacity:.35;transition:all .6s steps(6)}
+.hp{height:24px;background:#0a0f24;border:3px solid #000;position:relative}
+.hp i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--r) 0 10px,#d9405e 10px 12px);transition:width .5s steps(8);width:100%}
+.hearts{font-size:26px;letter-spacing:4px}
+/* 25 créditos */
+.cred{position:absolute;inset:0;overflow:hidden;background:#05081a;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;padding:4vw;align-items:center}
+.roll{height:min(62vh,540px);overflow:hidden;position:relative;border:3px solid var(--line);background:#0a0f24;mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
+.roll .in{position:absolute;left:0;right:0;top:0;text-align:center;padding:0 16px;transform:translateY(260px)}
+.slide.on .roll .in{animation:roll 34s linear forwards}
+@keyframes roll{from{transform:translateY(260px)}to{transform:translateY(-100%)}}
+.roll h4{font:11px var(--px);color:var(--c);margin:26px 0 8px}
+.roll p{margin:0 0 4px;font-weight:600}
+.cred h1{font:clamp(20px,2.6vw,44px)/1.35 var(--px);color:var(--y);text-shadow:4px 4px 0 #000}
+.cred .prof{margin-top:20px;display:inline-flex;align-items:center;gap:12px;font:700 clamp(20px,1.7vw,30px) Sora;border:3px solid var(--line);padding:8px 20px 8px 8px;background:var(--p1)}
+.cred .prof b{display:grid;place-items:center;width:48px;height:48px;background:var(--g);color:#06261a;font:12px var(--px)}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 max(2vw,10px);background:#070b1d;border-top:3px solid var(--line);z-index:10}
+nav .mid{display:flex;align-items:center;gap:14px;min-width:0}
+nav .sec{font:700 15px Inter;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav .num{font:10px var(--px);color:var(--g);min-width:70px;text-align:center}
+nav .btn{min-width:48px;padding:0 12px}
+nav .right{display:flex;gap:8px;align-items:center}
+#sndHint{background:var(--y);color:#3b2a00}
+/* proyección */
+@media(min-width:1000px){
+ body{font-size:clamp(19px,1.35vw,25px)}
+ h2{font-size:clamp(36px,3.4vw,56px)}h3{font-size:clamp(21px,1.6vw,28px)}
+ .body{max-width:min(94vw,1800px)}
+ .hd small{font-size:clamp(16px,1.15vw,20px)}.hd .k{font-size:clamp(11px,.8vw,14px)}
+ .lead{font-size:clamp(21px,1.6vw,28px)}
+ .btn{font-size:clamp(11px,.8vw,14px);min-height:54px}
+ .chips button{font-size:clamp(15px,1.1vw,19px)}
+ .flip .bk{font-size:clamp(16px,1.15vw,20px)}
+ .note{font-size:clamp(14px,1vw,17px)}
+ .gen button{font-size:clamp(15px,1.05vw,18px)}
+ .msg{font-size:clamp(15px,1.05vw,18px)}
+}
+@media(max-width:900px){.two,.two.w,.two.n,.cred{grid-template-columns:minmax(0,1fr)}.cred{position:relative;min-height:100%}.g4,.map,.gen{grid-template-columns:repeat(2,minmax(0,1fr))}.tl{grid-template-columns:repeat(5,minmax(0,1fr))}.cyc{grid-template-columns:repeat(3,minmax(0,1fr))}.title{position:relative;min-height:100%}}
+@media(max-width:600px){body{font-size:16px}#hud .xp{display:none}nav .sec{display:none}#fs{display:none}#sndHint .t{display:none}.ans,.imp,.bins,.g3{grid-template-columns:minmax(0,1fr)}.race .ln{grid-template-columns:96px minmax(0,1fr) 70px}.g2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.slide.on,.rv,.slide.on .roll .in,.title .spr,.conf{animation:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="hud"><span class="lv" id="hudLv">NIVEL 01</span><div class="xp"><i id="hudXp"></i></div><span class="tr" id="hudTr">🏆 0</span><span class="coins" id="hudC">🪙 000</span></div>
+<div class="deck">
+
+<!-- 1 PORTADA -->
+<section class="slide" data-t="Pantalla de inicio">
+ <div class="title" id="ttl">
+  <span class="spr" style="left:8%;top:14%">👾</span><span class="spr" style="right:9%;top:18%;animation-delay:-.6s">🕹️</span>
+  <span class="spr" style="left:12%;bottom:16%;animation-delay:-1.1s">🎮</span><span class="spr" style="right:12%;bottom:14%;animation-delay:-1.5s">🤖</span>
+  <div class="k1">Fundamentos de Programación con VibeCoding</div>
+  <h1>Diseño de videojuegos <em>con IA</em></h1>
+  <p>Crea tus propios juegos con HTML, CSS y JavaScript, usando a Claude como compañero de equipo.</p>
+  <div class="start">▶ PRESIONA START</div>
+  <div class="row" style="justify-content:center;margin:0"><input id="pName" maxlength="14" placeholder="Nombre del jugador" aria-label="Nombre del jugador" style="width:min(70vw,300px);text-align:center"><button class="btn" id="start">START</button></div>
+  <div class="by">Realizado por Jarlin Figueroa M.A.</div>
+ </div>
+</section>
+
+<!-- 2 MAPA -->
+<section class="slide" data-t="Mapa de la aventura">
+ <header class="hd"><span class="k">MAPA</span><h2>Tu aventura de hoy</h2><small>Toca un mundo para saltar a él</small></header>
+ <div class="body">
+  <div class="map rv" id="map"></div>
+  <div class="good rv" style="--i:2;margin-top:16px">🪙 Cada vez que tocas, juegas o aciertas ganas <b>monedas</b> y subes la barra de experiencia. ¡Al final te espera un <b>jefe</b>!</div>
+ </div>
+</section>
+
+<!-- 3 QUÉ ES -->
+<section class="slide" data-t="¿Qué es un videojuego?">
+ <header class="hd"><span class="k">NIVEL 03</span><h2>¿Qué es un videojuego?</h2><small>Voltea los 4 ingredientes</small></header>
+ <div class="body two n">
+  <div>
+   <p class="lead rv">Es un <b>juego que funciona en una pantalla</b>: el jugador toma decisiones con un control, un teclado o el dedo, y el programa le responde según unas <b>reglas</b>.</p>
+   <div class="grid g2 rv" style="--i:1" id="qeG"></div>
+  </div>
+  <div class="rv" style="--i:2">
+   <div class="panel" style="text-align:center"><div class="big">+3.000</div><b>millones de personas en el mundo juegan videojuegos</b></div>
+   <div class="panel" style="text-align:center;margin-top:12px"><div class="big" style="color:var(--g)">US$180 mil M</div><b>mueve la industria cada año: más que el cine y la música juntos</b></div>
+   <p class="note">Cifras aproximadas de Newzoo, 2024.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 4 BUCLE -->
+<section class="slide" data-t="El bucle del juego" data-game="1">
+ <header class="hd"><span class="k">NIVEL 04</span><h2>El corazón de todo juego: el bucle</h2><small>Muévete con ← → ↑ ↓ o con los botones y atrapa monedas</small></header>
+ <div class="body two n">
+  <div class="rv">
+   <canvas id="lpC" width="480" height="270"></canvas>
+   <div class="pad"><button class="btn ghost" data-d="l">◀</button><button class="btn ghost" data-d="u">▲</button><button class="btn ghost" data-d="d">▼</button><button class="btn ghost" data-d="r">▶</button></div>
+  </div>
+  <div class="rv" style="--i:1">
+   <p class="lead">Un videojuego repite <b>3 pasos</b> unas <b>60 veces por segundo</b>, tan rápido que parece movimiento continuo.</p>
+   <div class="loop" id="lpS"><div><span class="e">🎮</span>1. Leer controles</div><div><span class="e">⚙️</span>2. Actualizar reglas</div><div><span class="e">🖼️</span>3. Dibujar pantalla</div></div>
+   <div class="panel" style="margin-top:12px;text-align:center"><span class="big" id="lpN">0</span><br><b>vueltas del bucle desde que llegaste</b></div>
+   <p class="note">En esta lámina las flechas mueven el personaje: cambia de lámina con los botones de abajo.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 5 HISTORIA -->
+<section class="slide" data-t="¿Cómo surgieron?">
+ <header class="hd"><span class="k">NIVEL 05</span><h2>¿Cómo surgieron los videojuegos?</h2><small>Viaja por los años: toca cada uno</small></header>
+ <div class="body">
+  <div class="tl rv" id="tl"></div>
+  <div class="two rv" style="--i:1">
+   <div id="tlImg"></div>
+   <div class="panel" id="tlP" style="min-height:260px"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 ORDENAR -->
+<section class="slide" data-t="Ordena la historia">
+ <header class="hd"><span class="k">MINIJUEGO</span><h2>¿Qué pasó primero?</h2><small>Toca los momentos del más antiguo al más reciente</small></header>
+ <div class="body two n">
+  <div class="rv"><div class="ord" id="orL"></div><div class="row"><button class="btn ghost" id="orR">↻ Reiniciar</button><span class="note" id="orM" style="margin:0"></span></div></div>
+  <figure class="ph rv" style="--i:1"><img data-k="gameboy" src="img/gameboy.jpg" alt="Consola portátil Game Boy de 1989"><span class="lbl">GAME BOY · 1989</span></figure>
+ </div>
+</section>
+
+<!-- 7 PLATAFORMAS -->
+<section class="slide" data-t="¿Dónde se juega?">
+ <header class="hd"><span class="k">NIVEL 07</span><h2>¿Dónde se juega?</h2><small>Las plataformas: toca cada una</small></header>
+ <div class="body"><div class="grid g4 rv" id="plG"></div></div>
+</section>
+
+<!-- 8 POR QUÉ WEB -->
+<section class="slide" data-t="La tendencia: jugar en la web">
+ <header class="hd"><span class="k">NIVEL 08</span><h2>¿Por qué ahora se juega en la web?</h2><small>Haz la carrera: instalar contra abrir un enlace</small></header>
+ <div class="body two">
+  <div class="rv">
+   <div class="panel race">
+    <div class="ln"><span>💾 Instalar</span><div class="tr"><i id="rcA"></i></div><span class="t" id="rcAt">0 s</span></div>
+    <div class="ln"><span>🔗 Abrir enlace</span><div class="tr w"><i id="rcB"></i></div><span class="t" id="rcBt">0 s</span></div>
+   </div>
+   <div class="row"><button class="btn y" id="rcGo">▶ ¡Carrera!</button><span class="note" id="rcM" style="margin:0">Tiempos ilustrativos.</span></div>
+   <div class="good" style="margin-top:14px">En 2014 se aprobó <b>HTML5</b>, que trajo el dibujo en pantalla (canvas) y el sonido al navegador. En 2020 se apagó <b>Flash</b> y la web quedó en manos de <b>HTML, CSS y JavaScript</b>.</div>
+  </div>
+  <div class="grid g2 rv" style="--i:1" id="whG"></div>
+ </div>
+</section>
+
+<!-- 9 CAPAS -->
+<section class="slide" data-t="HTML, CSS y JavaScript">
+ <header class="hd"><span class="k">NIVEL 09</span><h2>Los 3 ingredientes de un juego web</h2><small>Activa cada capa y mira el juego</small></header>
+ <div class="body two">
+  <div class="layers rv" id="lyB">
+   <button data-l="0" class="on"><i style="background:#e34c26;color:#fff">HTML</i><span><b>El escenario</b><small>Pone las piezas: título, puntos, personaje, botón.</small></span></button>
+   <button data-l="1"><i style="background:#264de4;color:#fff">CSS</i><span><b>El vestuario</b><small>Da colores, tamaños, posiciones y animaciones.</small></span></button>
+   <button data-l="2"><i style="background:#f0db4f;color:#000">JS</i><span><b>El cerebro</b><small>Pone las reglas: mover, saltar, sumar puntos, ganar.</small></span></button>
+  </div>
+  <div class="rv" style="--i:1">
+   <div class="stage" id="lyS"><div class="raw"><h4>Salto de Bits</h4><p class="sc">Puntos: <span id="lyP">0</span></p><p class="tip">Personaje · Moneda · Suelo</p><div class="gnd"></div><div class="coin"></div><div class="hero"></div><button class="jb" id="lyJ">Saltar</button></div></div>
+   <p class="note" id="lyM">Solo HTML: las piezas están, pero sin estilo y sin vida.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 10 VENTAJAS -->
+<section class="slide" data-t="Ventajas de los juegos web">
+ <header class="hd"><span class="k">NIVEL 10</span><h2>Ventajas de crear juegos web</h2><small>Voltea cada power-up</small></header>
+ <div class="body"><div class="grid g4 rv" id="vnG"></div></div>
+</section>
+
+<!-- 11 LIMITACIONES -->
+<section class="slide" data-t="Limitaciones">
+ <header class="hd"><span class="k">NIVEL 11</span><h2>Limitaciones: los enemigos a vencer</h2><small>Toca cada tarjeta</small></header>
+ <div class="body neg"><div class="grid g4 rv" id="lmG"></div><div class="warn rv" style="--i:2;margin-top:14px">Una limitación no impide crear: te dice <b>qué tipo de juego conviene hacer</b> en la web.</div></div>
+</section>
+
+<!-- 12 VENTAJA O LIMITACIÓN -->
+<section class="slide" data-t="¿Ventaja o limitación?">
+ <header class="hd"><span class="k">MINIJUEGO</span><h2>¿Ventaja o limitación?</h2><small>Toca una frase y luego su caja</small></header>
+ <div class="body"><div class="pool rv" id="vlP"></div><div class="bins rv" style="--i:1" id="vlB"></div><p class="note" id="vlM">Toca una frase para tomarla.</p></div>
+</section>
+
+<!-- 13 GÉNEROS -->
+<section class="slide" data-t="Categorías de juegos">
+ <header class="hd"><span class="k">NIVEL 13</span><h2>Categorías (géneros) de juegos</h2><small>Toca un género: ¿qué tan fácil es crearlo con IA?</small></header>
+ <div class="body two w">
+  <div class="gen rv" id="gnB"></div>
+  <div class="panel rv" style="--i:1;min-height:320px" id="gnP"></div>
+ </div>
+</section>
+
+<!-- 14 ADIVINA -->
+<section class="slide" data-t="Adivina el género">
+ <header class="hd"><span class="k">MINIJUEGO</span><h2>Adivina el género</h2><small>Lee la idea y elige su categoría</small></header>
+ <div class="body">
+  <div class="row" style="justify-content:space-between;margin:0 0 10px"><b id="agN"></b><span class="score">PUNTOS <span id="agS">0</span></span></div>
+  <div class="prog-q" id="agP"></div><div class="sit" id="agQ"></div><div class="ans" id="agA"></div><div class="fbk" id="agF"></div>
+  <button class="btn ghost" id="agR" style="display:none">↻ Jugar otra vez</button>
+ </div>
+</section>
+
+<!-- 15 IA COMPAÑERO -->
+<section class="slide" data-t="La IA como compañera">
+ <header class="hd"><span class="k">NIVEL 15</span><h2>La IA es tu compañera de equipo</h2><small>¿Quién lo hace mejor? Toca una tarea y luego su caja</small></header>
+ <div class="body"><div class="pool rv" id="iaP"></div><div class="bins rv" style="--i:1" id="iaB"></div><p class="note" id="iaM">La IA escribe rápido; tú eres el director del juego.</p></div>
+</section>
+
+<!-- 16 CLAUDE -->
+<section class="slide" data-t="¿Qué es Claude?">
+ <header class="hd"><span class="k">NIVEL 16</span><h2>Claude: tu asistente para crear juegos</h2><small>Mira cómo nace un juego en una conversación</small></header>
+ <div class="body two n">
+  <div class="chat rv" id="chat"><div class="top"><i></i>Claude</div></div>
+  <div class="rv" style="--i:1">
+   <p class="lead"><b>Claude</b> es una inteligencia artificial creada por la empresa <b>Anthropic</b>. Conversa en español, escribe código y explica lo que hace.</p>
+   <div class="grid g2" id="clG"></div>
+   <div class="row"><button class="btn" id="chGo">▶ Ver demostración</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- 17 PROMPT -->
+<section class="slide" data-t="Arma tu prompt">
+ <header class="hd"><span class="k">NIVEL 17</span><h2>Arma tu prompt para un juego</h2><small>Elige cada pieza y el prompt se escribe solo</small></header>
+ <div class="body two w">
+  <div class="pb rv" id="pbB"></div>
+  <div class="rv" style="--i:1"><div class="promptBox" id="pbT"></div><div class="row"><button class="btn" id="pbC">⧉ Copiar prompt</button><button class="btn v" id="pbRnd">🎲 Al azar</button></div></div>
+ </div>
+</section>
+
+<!-- 18 DÉBIL VS FUERTE -->
+<section class="slide" data-t="Prompt débil vs fuerte">
+ <header class="hd"><span class="k">NIVEL 18</span><h2>Prompt débil contra prompt fuerte</h2><small>Sube de nivel el prompt y mira el resultado</small></header>
+ <div class="body two">
+  <div class="rv"><div class="lvlsel chips" id="dfC"><button data-i="0" class="on">Nivel 1</button><button data-i="1">Nivel 2</button><button data-i="2">Nivel 3</button></div><div class="pr" id="dfT" style="min-height:190px;margin:0"></div></div>
+  <div class="panel rv" style="--i:1"><div id="dfM"></div><div class="res" id="dfR"></div><p style="margin:0;text-align:center;font-weight:700" id="dfD"></p></div>
+ </div>
+</section>
+
+<!-- 19 CICLO -->
+<section class="slide" data-t="Instrucciones: el ciclo">
+ <header class="hd"><span class="k">NIVEL 19</span><h2>Instrucciones: el ciclo para crear con IA</h2><small>Recorre los 6 checkpoints</small></header>
+ <div class="body"><div class="cyc rv" id="cyB"></div><div class="panel rv" style="--i:1;min-height:230px" id="cyP"></div></div>
+</section>
+
+<!-- 20 MEJORAS -->
+<section class="slide" data-t="Prompts para mejorar">
+ <header class="hd"><span class="k">NIVEL 20</span><h2>Prompts para mejorar tu juego</h2><small>Toca uno para copiarlo</small></header>
+ <div class="body two n">
+  <div class="imp rv" id="imB"></div>
+  <div class="rv" style="--i:1">
+   <h3>🐞 Cuando algo falla, dile a Claude:</h3>
+   <div class="panel"><p style="margin:0 0 6px">1. <b>Qué esperabas</b> que pasara.</p><p style="margin:0 0 6px">2. <b>Qué pasó</b> en realidad.</p><p style="margin:0 0 6px">3. <b>Cómo repetir</b> el error.</p><p style="margin:0">4. El <b>mensaje de error</b>, si aparece.</p></div>
+   <div class="pr">«Cuando el personaje toca la moneda, los puntos no suben. Esperaba que sumara 10. Pasa siempre en el nivel 2.»</div>
+   <div class="good" style="margin-top:12px">Pide <b>un cambio a la vez</b>: así sabes qué funcionó y qué no.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 21 LABORAL -->
+<section class="slide" data-t="Videojuegos y trabajo">
+ <header class="hd"><span class="k">NIVEL 21</span><h2>Videojuegos en el mundo laboral</h2><small>Cambia de pestaña y voltea las tarjetas</small></header>
+ <div class="body"><div class="chips rv" id="lbC"><button data-t="0" class="on">🏢 En las empresas</button><button data-t="1">👩‍💻 Carreras</button><button data-t="2">🧠 Habilidades que ganas</button></div><div class="grid g4 rv" style="--i:1" id="lbG"></div></div>
+</section>
+
+<!-- 22 DEMO -->
+<section class="slide" data-t="¡A jugar!" data-game="1">
+ <header class="hd"><span class="k">BONUS</span><h2>Lluvia de bits: un juego hecho con un prompt</h2><small>Atrapa los bits verdes, esquiva los bichos</small></header>
+ <div class="body two">
+  <div class="rv"><div class="hudg"><span>PUNTOS <b id="gbS">0</b></span><span>TIEMPO <b id="gbT">30</b></span><span class="h" id="gbH">❤️❤️❤️</span></div><canvas id="gbC" width="480" height="300"></canvas>
+   <div class="pad"><button class="btn ghost" data-g="l">◀</button><button class="btn" id="gbGo">START</button><button class="btn ghost" data-g="r">▶</button></div></div>
+  <div class="rv" style="--i:1"><h3>El prompt que lo describe:</h3><div class="pr" style="margin-top:4px">Crea un juego en un solo archivo HTML con CSS y JavaScript. Caen bits verdes y bichos rojos. Muevo una barra con ← → o deslizando el dedo. Bit = +1 punto; bicho = pierdo una vida. Tengo 3 vidas y 30 segundos. Estilo pixel art oscuro, sonidos de 8 bits y pantalla final con mi puntuación.</div>
+   <p class="note">En esta lámina las flechas mueven la barra: cambia de lámina con los botones de abajo.</p></div>
+ </div>
+</section>
+
+<!-- 23 ÉTICA -->
+<section class="slide" data-t="Crear con responsabilidad">
+ <header class="hd"><span class="k">NIVEL 23</span><h2>Crea con responsabilidad</h2><small>¿Está bien o no?</small></header>
+ <div class="body two n">
+  <div class="eth rv" id="etL"></div>
+  <div class="rv" style="--i:1"><div class="panel"><h3>📜 Código del creador</h3><p style="margin:0 0 6px">✅ Crea <b>personajes e ideas propias</b>.</p><p style="margin:0 0 6px">✅ <b>Prueba</b> tu juego antes de compartirlo.</p><p style="margin:0 0 6px">✅ Di que usaste IA: es <b>honesto</b>.</p><p style="margin:0 0 6px">✅ Protege los <b>datos</b> de los jugadores.</p><p style="margin:0">✅ Juega y crea con <b>tiempo equilibrado</b>.</p></div></div>
+ </div>
+</section>
+
+<!-- 24 JEFE -->
+<section class="slide" data-t="Jefe final">
+ <header class="hd"><span class="k">JEFE FINAL</span><h2>Derrota al Bug Supremo</h2><small>Cada acierto le quita vida; cada error te quita un corazón</small></header>
+ <div class="body">
+  <div class="boss rv"><div class="face" id="bsF">🐛</div><div><b style="font:11px var(--px);color:var(--r)">BUG SUPREMO</b><div class="hp" style="margin:8px 0"><i id="bsHp"></i></div><span class="hearts" id="bsH">❤️❤️❤️</span></div></div>
+  <div class="sit rv" style="--i:1" id="bsQ"></div><div class="ans rv" style="--i:1" id="bsA"></div><div class="fbk" id="bsM"></div>
+  <button class="btn" id="bsR" style="display:none">↻ Revancha</button>
+ </div>
+</section>
+
+<!-- 25 CRÉDITOS -->
+<section class="slide" data-t="Créditos">
+ <div class="cred">
+  <div>
+   <h1>¡NIVEL COMPLETADO!</h1>
+   <p class="lead" style="margin-top:16px" id="crSum"></p>
+   <div class="prof"><b>JF</b>Prof. Jarlin Figueroa</div>
+   <div class="row"><button class="btn y" id="party">🎉 Celebrar</button><button class="btn ghost" id="again">↻ Jugar de nuevo</button></div>
+  </div>
+  <div class="roll"><div class="in" id="roll"></div></div>
+ </div>
+</section>
+
+</div>
+<div id="lvBanner"></div>
+<div class="toast" id="toast"></div>
+<nav aria-label="Navegación de láminas">
+ <button class="btn ghost" id="prev" aria-label="Anterior">◀</button>
+ <div class="mid"><span class="num" id="num"></span><span class="sec" id="sec"></span></div>
+ <div class="right">
+  <button class="btn" id="sndHint" aria-label="Activar sonido">🔊<span class="t"> SONIDO</span></button>
+  <button class="btn ghost" id="snd" aria-label="Silenciar">♪</button>
+  <button class="btn ghost" id="fs" aria-label="Pantalla completa">⛶</button>
+  <button class="btn" id="next" aria-label="Siguiente">▶</button>
+ </div>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- créditos de fotos ---------- */
+const CR={tennis:['Brookhaven National Laboratory','Dominio público','Tennis_For_Two_on_a_DuMont_Lab_Oscilloscope_Type_304-A.jpg'],spacewar:['Joi Ito','CC BY 2.0','Spacewar!-PDP-1-20070512.jpg'],
+ odyssey:['Evan-Amos','Dominio público','Magnavox-Odyssey-Console-Set.jpg'],atari:['Evan-Amos','Dominio público','Atari-2600-Wood-4Sw-Set.jpg'],
+ nes:['Evan-Amos','Dominio público','NES-Console-Set.jpg'],gameboy:['Evan-Amos','Dominio público','Game-Boy-FL.jpg']};
+const crTxt=k=>`Foto: ${CR[k][0]} · ${CR[k][1]} · Wikimedia Commons`;
+const imgHTML=(k,alt,lbl)=>`<figure class="ph"><img data-k="${k}" src="img/${k}.jpg" alt="${esc(alt)}"><span class="lbl">${esc(lbl)}</span><figcaption>${crTxt(k)}</figcaption></figure>`;
+$$('img[data-k]').forEach(i=>{const f=document.createElement('figcaption');f.textContent=crTxt(i.dataset.k);i.after(f)});
+
+/* ---------- sonido 8 bits ---------- */
+let AC=null,muted=false;try{muted=localStorage.getItem('vibe-juegos-mute')==='1'}catch(e){}
+const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC};
+let OUTN=null;const OUT=a=>{if(!OUTN){const m=a.createGain(),c=a.createDynamicsCompressor();m.gain.value=2.4;c.threshold.value=-10;c.ratio.value=4;m.connect(c).connect(a.destination);OUTN=m}return OUTN};
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+const unlockAudio=()=>{const a=ac();if(!a)return;if(!a.__u){try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);a.__u=1}catch(e){}}if(a.state!=='running')a.resume().catch(()=>{});setTimeout(updAudio,150)};
+['pointerdown','touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlockAudio,true));
+function updAudio(){$('#sndHint').hidden=!!(AC&&AC.state==='running')&&!muted}
+setInterval(updAudio,1000);
+const tone=(f,d=.12,type='square',v=.09,t0=0,f2)=>{const a=ac();if(!a||muted)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(OUT(a));o.start(t);o.stop(t+d+.02)};
+const noise=(dur,v=.15,t0=0)=>{const a=ac();if(!a||muted)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);let h=0;
+ for(let i=0;i<n;i++){if(i%40===0)h=Math.random()*2-1;d[i]=h*(1-i/n)}const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(OUT(a));s.start(a.currentTime+t0)};
+const S={
+ nav:d=>{(d>0?[523,659,784,1047]:[1047,784,659,523]).forEach((f,i)=>tone(f,.07,'square',.07,i*.06))},
+ click:()=>tone(880,.05,'square',.06),
+ tap:()=>{tone(660,.04,'square',.06);tone(990,.05,'square',.05,.04)},
+ coin:()=>{tone(988,.07,'square',.08);tone(1319,.22,'square',.08,.07)},
+ ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.09,'square',.08,i*.07)),
+ no:()=>{tone(196,.14,'square',.09);tone(147,.25,'square',.09,.13)},
+ jump:()=>tone(300,.18,'square',.08,0,900),
+ hit:()=>{noise(.25,.25);tone(110,.2,'square',.08)},
+ power:()=>[392,494,587,784,988,1175].forEach((f,i)=>tone(f,.07,'square',.07,i*.05)),
+ boss:()=>{for(let i=0;i<3;i++)tone(98+i*10,.18,'sawtooth',.08,i*.2)},
+ win:()=>{[523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.12,'square',.08,i*.11));[262,330,392].forEach(f=>tone(f,1,'triangle',.06,.9))},
+ edge:()=>tone(120,.1,'square',.07),
+ blip:()=>tone(1500+Math.random()*400,.02,'square',.03)};
+const updSnd=()=>{$('#snd').textContent=muted?'✕':'♪'};
+$('#snd').onclick=()=>{muted=!muted;try{localStorage.setItem('vibe-juegos-mute',muted?'1':'0')}catch(e){}updSnd();updAudio();if(!muted)S.click()};updSnd();
+$('#sndHint').onclick=()=>{if(muted){muted=false;updSnd()}unlockAudio();setTimeout(()=>S.coin(),150)};
+const OWN='#sndHint,#prev,#next,#snd,#fs,#start,.flip,.ans button,.pool button,.bin,.ord button,.eth button,#party,.imp button,.pad button,#gbGo,#rcGo,#lyB button,#lyJ,.map button,#tl button,#gnB button,#cyB button,#chGo,#pbC,#pbRnd,.cyc button';
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest(OWN))return;S.click()},true);
+let toastT;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2400)};
+const confetti=()=>{const cols=['#3ee39f','#4cc9f0','#b197fc','#ffd166','#ff5c7a'];for(let i=0;i<80;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.animationDuration=(1.6+Math.random()*2)+'s';c.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}};
+const pickOne=(sel,el)=>$$(sel).forEach(x=>x.classList.toggle('on',x===el));
+
+/* ---------- monedas, experiencia y logros ---------- */
+let coins=0,player='';const got=new Set(),trophies=new Set();
+const ACH=[[50,'🥉 Explorador'],[150,'🥈 Aprendiz de diseñador'],[300,'🥇 Diseñador de juegos'],[450,'💎 Maestro del prompt']];
+const award=(key,n,el)=>{if(got.has(key))return;got.add(key);coins+=n;const c=$('#hudC');c.textContent='🪙 '+String(coins).padStart(3,'0');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');S.coin();
+ if(el){const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='plus';p.textContent='+'+n;p.style.left=(r.left+r.width/2)+'px';p.style.top=r.top+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1000)}
+ ACH.forEach(([t,name])=>{if(coins>=t&&!trophies.has(name)){trophies.add(name);$('#hudTr').textContent='🏆 '+trophies.size;setTimeout(()=>{S.power();toast('🏆 LOGRO: '+name)},300)}})};
+const flips=(sel,list,key)=>{$(sel).innerHTML=list.map(v=>`<button class="flip"><div class="in"><div class="fr"><span class="ico">${v[0]}</span><h3>${v[1]}</h3><small>TOCA ▶</small></div><div class="bk">${v[2]}</div></div></button>`).join('');
+ $$(sel+' .flip').forEach((f,i)=>f.onclick=()=>{f.classList.toggle('on');tone(440+i*60,.06,'square',.06);award(key+i,5,f)})};
+
+/* ---------- ajuste a pantalla ---------- */
+const fit=()=>{const s=document.querySelector('.slide.on');if(!s)return;const b=s.querySelector('.body');if(!b)return;
+ if(innerWidth<1000||!('zoom' in b.style)){b.style.zoom='';b.style.maxWidth='';return}
+ const hd=s.querySelector('.hd'),avail=s.clientHeight-(hd?hd.offsetHeight:0)-12;
+ const set=z=>{b.style.zoom=z.toFixed(3);b.style.maxWidth=(innerWidth*.94/z)+'px';return b.getBoundingClientRect().height<=avail};
+ let lo=1,hi=1.6;if(!set(lo)){set(1);return}if(set(hi))return;for(let k=0;k<9;k++){const m=(lo+hi)/2;if(set(m))lo=m;else hi=m}set(lo)};
+addEventListener('resize',()=>requestAnimationFrame(fit));
+try{document.fonts.ready.then(()=>requestAnimationFrame(fit))}catch(e){}
+$$('img').forEach(i=>i.addEventListener('load',()=>requestAnimationFrame(fit)));
+let fitT;document.addEventListener('click',()=>{clearTimeout(fitT);fitT=setTimeout(fit,500)});
+
+/* ---------- navegación ---------- */
+const slides=$$('.slide');let cur=0;const enter={},leave={};
+const go=(i,silent)=>{const n=Math.max(0,Math.min(slides.length-1,i));
+ if(!silent){if(n===cur&&i!==cur){S.edge();return}if(n!==cur){S.nav(n>cur?1:-1);const b=$('#lvBanner');b.textContent=n===slides.length-2?'⚠ JEFE FINAL ⚠':n===0?'TÍTULO':'NIVEL '+String(n+1).padStart(2,'0');b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}}
+ const lf=leave[slides[cur].dataset.t];if(lf&&n!==cur)lf();
+ cur=n;slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+ $('#num').textContent=`${String(cur+1).padStart(2,'0')}/${slides.length}`;$('#sec').textContent=slides[cur].dataset.t;
+ $('#hudLv').textContent='NIVEL '+String(cur+1).padStart(2,'0');$('#hudXp').style.width=((cur+1)/slides.length*100)+'%';slides[cur].scrollTop=0;
+ if(cur>0)award('visit'+cur,2);
+ try{history.replaceState(null,'','#l'+(cur+1))}catch(e){}
+ const f=enter[slides[cur].dataset.t];if(f)f();requestAnimationFrame(fit)};
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+const keys={};
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const game=slides[cur].dataset.game;
+ if(game&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)){keys[e.key]=1;e.preventDefault();return}
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+ if(game&&e.key==='PageDown')go(cur+1);if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1)});
+document.addEventListener('keyup',e=>{keys[e.key]=0});
+let tx=null;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>70&&!e.target.closest('input,canvas,.pad,.pool,.bins'))go(cur+(dx<0?1:-1));tx=null});
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+
+/* ---------- 1 portada ---------- */
+for(let i=0;i<40;i++){const s=document.createElement('i');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=(-Math.random()*1.6)+'s';$('#ttl').prepend(s)}
+$('#start').onclick=()=>{unlockAudio();player=$('#pName').value.trim();S.power();if(player)toast('¡Bienvenido, '+player+'! 🎮');setTimeout(()=>go(1),600)};
+$('#pName').onkeydown=e=>{if(e.key==='Enter')$('#start').click()};
+
+/* ---------- 2 mapa ---------- */
+const MP=[['MUNDO 1','🕹️','Los videojuegos','Qué son, el bucle y su historia',2],['MUNDO 2','🌐','Juegos en la web','Tendencia, HTML, CSS y JavaScript',7],['MUNDO 3','⚖️','Ventajas y límites','Lo bueno y lo difícil',9],
+ ['MUNDO 4','🗂️','Géneros','Categorías y minijuego',12],['MUNDO 5','🤖','IA y Claude','Tu compañero de equipo',14],['MUNDO 6','✍️','Prompts','Arma, mejora y repite',16],
+ ['MUNDO 7','💼','Trabajo y ética','Empleos, bonus y responsabilidad',20],['JEFE','🐛','Jefe final','Demuestra lo que sabes',23]];
+$('#map').innerHTML=MP.map(m=>`<button data-g="${m[4]}" class="${m[0]==='JEFE'?'boss':''}"><span class="e">${m[1]}</span><span class="w">${m[0]}</span><b>${m[2]}</b><span>${m[3]}</span></button>`).join('');
+$$('#map button').forEach(b=>b.onclick=()=>{S.power();go(+b.dataset.g)});
+
+/* ---------- 3 qué es ---------- */
+flips('#qeG',[['🧑','Jugador','La persona que decide y actúa con el control, el teclado o el dedo.'],['📏','Reglas','Lo que se puede y no se puede hacer: saltar, chocar, ganar puntos.'],
+ ['🏁','Meta','El objetivo: llegar a la meta, sobrevivir, resolver o lograr más puntos.'],['✨','Respuesta','Sonidos, puntos y animaciones que te dicen si lo hiciste bien.']],'qe');
+
+/* ---------- 4 bucle ---------- */
+const lp={x:60,y:120,cx:300,cy:80,n:0,run:false,hold:{}};
+const lpC=$('#lpC'),lpX=lpC.getContext('2d');
+const lpCoin=()=>{lp.cx=30+Math.random()*420;lp.cy=30+Math.random()*200};
+let lpStep=0,lpT=0;
+const lpLoop=t=>{if(!lp.run)return;const k=keys,h=lp.hold,sp=3;
+ if(k.ArrowLeft||h.l)lp.x-=sp;if(k.ArrowRight||h.r)lp.x+=sp;if(k.ArrowUp||h.u)lp.y-=sp;if(k.ArrowDown||h.d)lp.y+=sp;lp.x=Math.max(0,Math.min(456,lp.x));lp.y=Math.max(0,Math.min(246,lp.y));
+ if(Math.abs(lp.x+12-lp.cx)<20&&Math.abs(lp.y+12-lp.cy)<20){lpCoin();award('lpcoin'+lp.n,3,lpC);S.coin()}
+ lpX.fillStyle='#050816';lpX.fillRect(0,0,480,270);lpX.fillStyle='#ffffff10';for(let i=0;i<480;i+=24)lpX.fillRect(i,0,1,270);for(let j=0;j<270;j+=24)lpX.fillRect(0,j,480,1);
+ lpX.fillStyle='#ffd166';lpX.fillRect(lp.cx-9,lp.cy-9,18,18);lpX.fillStyle='#000';lpX.fillRect(lp.cx-3,lp.cy-6,6,12);
+ lpX.fillStyle='#4cc9f0';lpX.fillRect(lp.x,lp.y,24,24);lpX.fillStyle='#000';lpX.fillRect(lp.x+5,lp.y+7,4,4);lpX.fillRect(lp.x+15,lp.y+7,4,4);
+ lp.n++;$('#lpN').textContent=lp.n;if(t-lpT>380){lpT=t;lpStep=(lpStep+1)%3;$$('#lpS div').forEach((d,i)=>d.classList.toggle('on',i===lpStep))}
+ requestAnimationFrame(lpLoop)};
+$$('.pad button[data-d]').forEach(b=>{const d=b.dataset.d,on=e=>{e.preventDefault();lp.hold[d]=1},off=()=>lp.hold[d]=0;b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off)});
+enter['El bucle del juego']=()=>{if(!lp.run){lp.run=true;requestAnimationFrame(lpLoop)}};leave['El bucle del juego']=()=>{lp.run=false};
+
+/* ---------- 5 historia ---------- */
+const TL=[['1958','🎾','Tennis for Two','El físico William Higinbotham crea un juego de tenis en un osciloscopio para un día de visitas en su laboratorio.','tennis','Tennis for Two en un osciloscopio'],
+ ['1962','🚀','Spacewar!','Estudiantes del MIT programan dos naves que se disparan en una computadora gigante PDP-1.','spacewar','Spacewar! en una computadora PDP-1'],
+ ['1972','📺','La primera consola','Llega la Magnavox Odyssey, la primera consola para jugar en el televisor de la casa. Ese año también nace Pong en las salas de arcade.','odyssey','Consola Magnavox Odyssey'],
+ ['1977','🕹️','Atari 2600','Los cartuchos permiten cambiar de juego en la misma consola. Los videojuegos entran en millones de hogares.','atari','Consola Atari 2600'],
+ ['1980','👾','La era del arcade','Las máquinas de monedas llenan las salas de juego y nacen personajes que hoy son famosos en todo el mundo.',null,'👾'],
+ ['1985','🍄','NES','Nintendo lleva su consola a América y salva a la industria tras una gran crisis de 1983.','nes','Consola Nintendo NES'],
+ ['1989','🔋','Game Boy','Los juegos se vuelven portátiles: caben en el bolsillo y funcionan con pilas.','gameboy','Consola portátil Game Boy'],
+ ['1995','🧊','La era 3D','Las consolas y PC dibujan mundos en tres dimensiones y los juegos se graban en CD.',null,'🧊'],
+ ['2008','📱','Juegos en el celular','Con las tiendas de aplicaciones, millones de personas juegan en su teléfono.',null,'📱'],
+ ['Hoy','🌐','Web e IA','Se acaba Flash (2020) y los juegos corren en el navegador con HTML5. La IA ayuda a cualquiera a crear el suyo.',null,'🤖']];
+$('#tl').innerHTML=TL.map((t,i)=>`<button data-i="${i}"><span>${t[1]}</span>${t[0]}</button>`).join('');
+const tlShow=i=>{const t=TL[i];pickOne('#tl button',$$('#tl button')[i]);$$('#tl button')[i].classList.add('seen');
+ $('#tlImg').innerHTML=t[4]?imgHTML(t[4],t[5],t[0]):`<div class="art">${t[5]}</div>`;$('#tlP').innerHTML=`<div class="big" style="font-size:clamp(20px,2vw,32px)">${t[0]}</div><h3 style="margin-top:10px">${t[2]}</h3><p style="margin:0">${t[3]}</p>`;
+ $$('#tlImg img').forEach(im=>im.addEventListener('load',()=>requestAnimationFrame(fit)));requestAnimationFrame(fit)};
+$$('#tl button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;tlShow(i);tone(330+i*70,.08,'square',.07);award('tl'+i,4,b)});tlShow(0);
+
+/* ---------- 6 ordenar ---------- */
+const OR=[['🎾 Tennis for Two en un osciloscopio',1958],['🕹️ La consola Atari 2600',1977],['🔋 El Game Boy portátil',1989],['📱 Los juegos llegan a las tiendas del celular',2008],['🌐 Se apaga Flash y manda HTML5',2020]];
+let orNext=0,orMix=[];
+const orDraw=()=>{$('#orL').innerHTML=orMix.map(i=>`<button data-i="${i}" class="${i<orNext?'ok':''}"><i>${i<orNext?OR[i][1]:'?'}</i>${OR[i][0]}</button>`).join('');
+ $$('#orL button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i<orNext)return;if(i===orNext){orNext++;S.coin();orDraw();
+  if(orNext===OR.length){$('#orM').textContent='🏆 ¡Línea del tiempo perfecta!';S.win();confetti();award('ord',20,b)}else $('#orM').textContent='✔ ¡Bien! ¿Cuál sigue?'}
+  else{S.no();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450);$('#orM').textContent='✘ Ese es más reciente. Intenta otro.'}})};
+const orReset=()=>{orNext=0;orMix=OR.map((_,i)=>i).sort(()=>Math.random()-.5);$('#orM').textContent='Toca el más antiguo.';orDraw()};$('#orR').onclick=()=>{S.click();orReset()};orReset();
+
+/* ---------- 7 plataformas ---------- */
+flips('#plG',[['🕹️','Arcade','Máquinas de monedas en salas de juego. Fueron la primera gran moda.'],['📺','Consola','Un aparato conectado al TV, con control. Gráficos muy potentes.'],
+ ['🖥️','PC','Computadora con teclado y mouse: ideal para estrategia y juegos complejos.'],['🔋','Portátil','Consolas de bolsillo para jugar en cualquier lugar.'],
+ ['📱','Celular','Hoy es la plataforma con más jugadores del mundo.'],['🌐','Navegador','Juegos web: se abren con un enlace, sin instalar. ¡Los que tú crearás!'],
+ ['☁️','Nube','El juego corre en un servidor lejano y llega como un video interactivo.'],['🥽','Realidad virtual','Unos lentes te meten dentro del juego.']],'pl');
+
+/* ---------- 8 por qué web ---------- */
+flips('#whG',[['⚡','Sin instalar','Se abre al instante: no ocupa espacio en tu equipo.'],['🔗','Un enlace basta','Lo compartes por WhatsApp o correo y tus amigos juegan ya.'],
+ ['📱','En todo aparato','El mismo juego funciona en PC, tableta y celular.'],['🔄','Siempre al día','Si lo mejoras, todos juegan la versión nueva sin descargar nada.'],
+ ['🚀','Navegadores potentes','Hoy dibujan gráficos rápidos y suenan como una consola.'],['🆓','Publicar es gratis','Servicios como GitHub Pages publican tu juego sin pagar.']],'wh');
+let rcBusy=false;
+$('#rcGo').onclick=async()=>{if(rcBusy)return;rcBusy=true;S.power();const A=$('#rcA'),B=$('#rcB');A.style.transition=B.style.transition='none';A.style.width=B.style.width='0';void A.offsetWidth;
+ const t0=performance.now();let bDone=false;
+ while(true){const t=(performance.now()-t0)/1000;const a=Math.min(1,t/4.5),b=Math.min(1,t/.6);A.style.width=a*100+'%';B.style.width=b*100+'%';
+  $('#rcAt').textContent=Math.round(a*600)+' s';$('#rcBt').textContent=Math.min(3,Math.round(t*5))+' s';if(b>=1&&!bDone){bDone=true;S.coin()}S.blip();if(a>=1)break;await wait(60)}
+ $('#rcAt').textContent='10 min';$('#rcBt').textContent='3 s';$('#rcM').textContent='🏁 ¡El enlace gana por mucho! (tiempos ilustrativos)';S.ok();award('race',10,$('#rcGo'));rcBusy=false};
+
+/* ---------- 9 capas ---------- */
+let lyOn=0,lyPts=0,lyX=40;
+const LYM=['Solo HTML: las piezas están, pero sin estilo y sin vida.','HTML + CSS: ya parece un juego, pero nada se mueve.','HTML + CSS + JavaScript: ¡ahora el personaje salta y suma puntos! Toca «Saltar».'];
+const lySet=n=>{lyOn=n;$$('#lyB button').forEach((b,i)=>b.classList.toggle('on',i<=n));$('#lyS').classList.toggle('css',n>=1);$('#lyM').textContent=LYM[n];award('ly'+n,6,$$('#lyB button')[n]);requestAnimationFrame(fit)};
+$$('#lyB button').forEach(b=>b.onclick=()=>{const n=+b.dataset.l;lySet(lyOn===n&&n>0?n-1:n);S.power()});
+$('#lyJ').onclick=()=>{if(lyOn<2){S.edge();toast('Sin JavaScript no hay reglas: ¡activa la capa JS!');return}
+ const h=$('#lyS .hero');S.jump();h.animate([{transform:'translateY(0)'},{transform:'translateY(-90px)'},{transform:'translateY(0)'}],{duration:600,easing:'steps(8)'});
+ lyX=(lyX+18)%75;setTimeout(()=>{h.style.setProperty('--x',lyX+'%');lyPts+=10;$('#lyP').textContent=lyPts;S.coin()},300)};
+
+/* ---------- 10 y 11 ---------- */
+flips('#vnG',[['🆓','Gratis','Solo necesitas un navegador y un editor de texto. Publicar también es gratis.'],['🧩','Sin instalar','Tus jugadores no descargan nada.'],['🌍','Multiplataforma','Un solo juego para PC, tableta y celular.'],['🔗','Fácil de compartir','Un enlace y listo.'],
+ ['⚡','Resultados al instante','Guardas, recargas la página y ves el cambio.'],['🧠','Lenguajes muy usados','HTML, CSS y JavaScript sirven también para páginas y apps.'],['🤝','Gran comunidad','Millones de ejemplos y tutoriales gratis.'],['🧪','Ideal para prototipos','Pruebas una idea de juego en minutos.']],'vn');
+flips('#lmG',[['🐢','Menos potencia','Los gráficos no alcanzan a los de una consola moderna.'],['📶','Necesita internet','Para cargar el juego casi siempre hace falta conexión.'],['🔍','Código visible','Cualquiera puede ver el código y copiarlo.'],['🎮','Controles limitados','En el celular solo hay toques: es difícil hacer juegos con muchos botones.'],
+ ['🌐','Depende del navegador','Un juego puede verse distinto en Chrome, Safari o Edge.'],['💾','Poco almacenamiento','El navegador guarda pocos datos de partidas.'],['💸','Difícil de cobrar','Vender un juego web no es tan sencillo como en una tienda de apps.'],['🔋','Gasta batería','Los juegos exigentes calientan el celular.']],'lm');
+
+/* ---------- sorter genérico ---------- */
+const sorter=(pool,bins,msg,items,names,key,doneMsg)=>{let sel=null,inB=[[],[]];const ord=items.map((_,i)=>i).sort(()=>Math.random()-.5);
+ const draw=()=>{const left=ord.filter(i=>!inB[0].includes(i)&&!inB[1].includes(i));
+  $(pool).innerHTML=left.length?left.map(i=>`<button data-i="${i}" class="${sel===i?'sel':''}">${esc(items[i][0])}</button>`).join(''):`<b style="color:var(--g)">🏆 ${doneMsg}</b>`;
+  $(bins).innerHTML=names.map((n,k)=>`<button class="bin ${sel!==null?'ready':''}" data-k="${k}"><div class="bt">${n}<span class="n">${inB[k].length}</span></div><ul>${inB[k].map(i=>`<li>${esc(items[i][0])}</li>`).join('')}</ul></button>`).join('');
+  $$(pool+' button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;S.tap();$(msg).textContent=`Tomaste «${items[sel][0]}». ¿A qué caja va?`;draw()});
+  $$(bins+' .bin').forEach(b=>b.onclick=()=>{if(sel===null){S.edge();$(msg).textContent='Primero toca una frase.';return}const k=+b.dataset.k;
+   if(items[sel][1]===k){inB[k].push(sel);sel=null;S.coin();award(key+inB[0].length+'-'+inB[1].length,4,b);$(msg).textContent='✔ ¡Correcto!';draw();if(inB[0].length+inB[1].length===items.length){S.win();confetti()}}
+   else{S.no();b.classList.add('no');$(msg).textContent=`✘ «${items[sel][0]}» no va ahí.`;setTimeout(()=>b.classList.remove('no'),450)}requestAnimationFrame(fit)})};draw()};
+sorter('#vlP','#vlB','#vlM',[['Se juega sin instalar nada',0],['Gráficos menos potentes que en consola',1],['Se comparte con un enlace',0],['Depende del navegador que uses',1],['Funciona en celular y PC',0],['Casi siempre necesita internet',1],['Se actualiza al instante para todos',0],['Cualquiera puede ver el código',1]],['👍 Ventaja','👎 Limitación'],'vl','¡Todo clasificado!');
+sorter('#iaP','#iaB','#iaM',[['Escribir el código HTML, CSS y JS',0],['Elegir la idea y para quién es el juego',1],['Proponer ideas de niveles',0],['Probar si el juego es divertido',1],['Explicar un mensaje de error',0],['Decidir si el juego es justo y respetuoso',1],['Crear sonidos sencillos de 8 bits',0],['Revisar que no copie un juego existente',1]],['🤖 La IA lo hace rápido','🧑 Lo decides tú'],'ia','¡Equipo perfecto: la IA ayuda y tú diriges!');
+
+/* ---------- 13 géneros ---------- */
+const GN=[['🏃','Plataformas','Saltas entre plataformas esquivando obstáculos.','Un gato astronauta salta entre asteroides para volver a casa.',3],['🧩','Puzles','Resuelves retos de lógica u orden.','Gira tuberías para llevar agua a todo un barrio.',2],
+ ['👾','Arcade','Partidas cortas, rápidas y de puntuación alta.','Esquiva meteoritos y atrapa estrellas el mayor tiempo posible.',1],['🗺️','Aventura','Exploras un mundo y sigues una historia.','Explora una isla del Caribe buscando un tesoro perdido.',4],
+ ['♟️','Estrategia','Planificas y tomas decisiones para ganar.','Defiende tu huerto de las hormigas colocando trampas.',4],['🏎️','Carreras','Compites por llegar primero.','Carrera de carritos de supermercado por los pasillos.',3],
+ ['⚽','Deportes','Simula un deporte real.','Tanda de penales: apunta con el dedo y dispara.',2],['🧙','Rol (RPG)','Tu personaje sube de nivel y gana habilidades.','Un aprendiz de mago aprende hechizos resolviendo acertijos.',5],
+ ['🏗️','Simulación','Administras o imitas algo de la vida real.','Administra una finca de cacao: siembra, cosecha y vende.',4],['❓','Trivia','Preguntas y respuestas contra el reloj.','Preguntas de historia dominicana con 10 segundos cada una.',1],
+ ['🎵','Ritmo','Tocas al compás de la música.','Pulsa las teclas al ritmo de un merengue.',3],['🎓','Educativos','Aprendes algo mientras juegas.','Reparte pizzas para practicar fracciones.',2]];
+$('#gnB').innerHTML=GN.map((g,i)=>`<button data-i="${i}"><span>${g[0]}</span>${g[1]}</button>`).join('');
+const gnShow=i=>{const g=GN[i];pickOne('#gnB button',$$('#gnB button')[i]);
+ $('#gnP').innerHTML=`<div style="font-size:60px;line-height:1">${g[0]}</div><h3 style="margin-top:8px">${g[1]}${g[4]<=2?'<span class="tag">IDEAL PARA EMPEZAR</span>':''}</h3><p>${g[2]}</p><p class="pr" style="margin:0 0 12px">💡 Idea original: ${g[3]}</p><b>Dificultad para crearlo con IA:</b><div class="stars">${'★'.repeat(g[4])}${'☆'.repeat(5-g[4])}</div>`;requestAnimationFrame(fit)};
+$$('#gnB button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;gnShow(i);tone(400+i*40,.07,'square',.07);award('gn'+i,4,b)});gnShow(2);
+
+/* ---------- quiz genérico ---------- */
+const quiz=(p,Q,opts)=>{let i=0,s=0,lock=false,tk=0;
+ const bar=()=>$(p+'P').innerHTML=Q.map((q,k)=>`<i class="${k<i?(q.r?'ok':'no'):''}"></i>`).join('');
+ const draw=()=>{lock=false;const q=Q[i];$(p+'N').textContent=`Ronda ${i+1} de ${Q.length}`;$(p+'Q').className='sit';$(p+'Q').textContent=q[0];$(p+'F').textContent='';$(p+'R').style.display='none';bar();
+  $(p+'A').style.display='';$(p+'A').innerHTML=q[1].map((o,k)=>`<button data-i="${k}">${esc(o)}</button>`).join('');
+  $$(p+'A button').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const ok=+b.dataset.i===q[2];q.r=ok;b.classList.add(ok?'ok':'no');$$(p+'A button')[q[2]].classList.add('ok');$(p+'Q').classList.add(ok?'ok':'no');
+   if(ok){s++;S.ok();award(p+i,6,b)}else S.no();$(p+'S').textContent=s;$(p+'F').textContent=ok?'✔ ¡Correcto!':'✘ La correcta está en verde.';
+   const t=tk;setTimeout(()=>{if(t!==tk)return;i++;if(i<Q.length)draw();else{bar();$(p+'Q').className='sit ok';$(p+'Q').textContent=`Resultado: ${s} de ${Q.length}`;$(p+'A').style.display='none';$(p+'R').style.display='';if(s>=Q.length-1){S.win();confetti()}}requestAnimationFrame(fit)},1500)})};
+ $(p+'R').onclick=()=>{tk++;i=0;s=0;Q.forEach(q=>delete q.r);$(p+'S').textContent=0;draw()};draw()};
+quiz('#ag',[['Saltas de nube en nube esquivando pájaros hasta llegar a la meta.',['Plataformas','Estrategia','Ritmo','Simulación'],0],
+ ['Respondes preguntas de Ciencias antes de que se acabe el tiempo.',['Rol (RPG)','Trivia','Carreras','Aventura'],1],
+ ['Administras una panadería: compras harina, horneas y vendes.',['Arcade','Puzles','Simulación','Deportes'],2],
+ ['Tu personaje gana experiencia, sube de nivel y aprende poderes.',['Ritmo','Plataformas','Trivia','Rol (RPG)'],3],
+ ['Mueves bloques de colores para formar líneas y que desaparezcan.',['Puzles','Carreras','Aventura','Simulación'],0],
+ ['Pulsas botones al compás de una bachata.',['Estrategia','Ritmo','Deportes','Arcade'],1]]);
+
+/* ---------- 16 Claude ---------- */
+flips('#clG',[['💬','Conversa','Le pides el juego con tus palabras, como a un compañero.'],['🧾','Escribe el código','Genera el HTML, CSS y JavaScript completo.'],
+ ['▶️','Artefactos','En claude.ai puede mostrar el juego en una ventana para probarlo ahí mismo.'],['🔁','Mejora contigo','Le pides cambios y los aplica: más niveles, sonido, colores.']],'cl');
+let chRun=0;
+const typeIn=async(el,txt,r,spd=16)=>{for(let i=0;i<txt.length;i++){if(r!==chRun)return false;el.textContent+=txt[i];if(i%3===0)S.blip();await wait(spd)}return true};
+$('#chGo').onclick=async()=>{const r=++chRun;const c=$('#chat');c.querySelectorAll('.msg,.artf').forEach(x=>x.remove());S.power();
+ const u=document.createElement('div');u.className='msg u caret';c.appendChild(u);
+ if(!await typeIn(u,'Crea un juego en un solo archivo HTML: una nave esquiva meteoritos con las flechas. Suma puntos por segundo, estilo pixel art y sonidos de 8 bits.',r))return;u.classList.remove('caret');await wait(500);
+ const a=document.createElement('div');a.className='msg a caret';c.appendChild(a);
+ if(!await typeIn(a,'¡Claro! Aquí tienes «Lluvia de meteoritos». Usa ← → para moverte. ¿Quieres que agregue niveles o un récord?',r,20))return;a.classList.remove('caret');await wait(300);
+ const f=document.createElement('div');f.className='artf';f.innerHTML='<div class="h"><span>▶ ARTEFACTO · meteoritos.html</span><span>JUGANDO</span></div><canvas id="chCv" width="420" height="170"></canvas>';c.appendChild(f);S.coin();award('chat',15,f);chPlay(r);requestAnimationFrame(fit)};
+const chPlay=r=>{const cv=$('#chCv'),x=cv.getContext('2d');let t=0;const M=Array.from({length:7},()=>({x:Math.random()*420,y:-Math.random()*170,v:1.5+Math.random()*2}));
+ const f=()=>{if(r!==chRun||!cv.isConnected)return;t++;x.fillStyle='#050816';x.fillRect(0,0,420,170);x.fillStyle='#fff';for(let i=0;i<30;i++)x.fillRect((i*53+t*.3)%420,(i*37)%170,2,2);
+  const sx=200+Math.sin(t/25)*150;x.fillStyle='#4cc9f0';x.fillRect(sx-10,140,20,12);x.fillRect(sx-4,132,8,8);
+  M.forEach(m=>{m.y+=m.v;if(m.y>175){m.y=-10;m.x=Math.random()*420}x.fillStyle='#ff9f43';x.fillRect(m.x,m.y,12,12)});
+  x.fillStyle='#ffd166';x.font='10px "Press Start 2P"';x.fillText('PUNTOS '+Math.floor(t/6),8,16);requestAnimationFrame(f)};f()};
+enter['¿Qué es Claude?']=()=>{if(!$('#chat .msg'))setTimeout(()=>{if(slides[cur].dataset.t==='¿Qué es Claude?'&&!$('#chat .msg'))$('#chGo').click()},900)};
+
+/* ---------- 17 constructor de prompts ---------- */
+const PB=[['TIPO DE JUEGO',['de plataformas','de puzles','arcade de esquivar','de trivia']],['TEMA',['en el espacio','en el fondo del mar','en una selva tropical','en una ciudad dominicana']],
+ ['CONTROLES',['con las flechas del teclado','tocando la pantalla','con teclado y pantalla táctil']],['META',['sumar la mayor cantidad de puntos','sobrevivir 60 segundos','superar 3 niveles']],
+ ['ESTILO',['pixel art de 8 bits','neón brillante','caricatura con colores suaves']],['EXTRAS',['sonidos','pantalla de inicio','guardar el récord','dificultad que aumenta']]];
+const pbSel=[0,0,2,0,0,[0,1]];
+const pbDraw=()=>{$('#pbB').innerHTML=PB.map((g,k)=>`<div><h3>${g[0]}</h3><div class="chips" data-k="${k}">${g[1].map((o,j)=>`<button data-j="${j}" class="${(k===5?pbSel[5].includes(j):pbSel[k]===j)?'on':''}">${o}</button>`).join('')}</div></div>`).join('');
+ $$('#pbB .chips button').forEach(b=>b.onclick=()=>{const k=+b.parentElement.dataset.k,j=+b.dataset.j;if(k===5){const a=pbSel[5];a.includes(j)?a.splice(a.indexOf(j),1):a.push(j)}else pbSel[k]=j;S.tap();award('pb'+k,3,b);pbDraw()});
+ const P=k=>PB[k][1][pbSel[k]],ex=pbSel[5].map(j=>PB[5][1][j]);const m=s=>`<mark>${esc(s)}</mark>`;
+ $('#pbT').innerHTML=`Actúa como un diseñador de videojuegos.\nCrea un juego ${m(P(0))} ambientado ${m(P(1))}.\n\n• Se juega ${m(P(2))}.\n• La meta es ${m(P(3))}.\n• Estilo visual: ${m(P(4))}.\n${ex.length?'• Incluye: '+ex.map(m).join(', ')+'.\n':''}• Hazlo en un solo archivo HTML con CSS y JavaScript.\n• Que funcione en computadora y celular.\n• Al final, explícame en 3 líneas cómo jugar.`;requestAnimationFrame(fit)};
+$('#pbC').onclick=()=>{try{navigator.clipboard.writeText($('#pbT').innerText).catch(()=>{})}catch(e){}S.coin();toast('⧉ Prompt copiado: pégalo en Claude');award('pbcopy',10,$('#pbC'))};
+$('#pbRnd').onclick=()=>{for(let k=0;k<5;k++)pbSel[k]=Math.floor(Math.random()*PB[k][1].length);pbSel[5]=PB[5][1].map((_,j)=>j).filter(()=>Math.random()<.5);S.power();pbDraw()};pbDraw();
+
+/* ---------- 18 débil vs fuerte ---------- */
+const DF=[['hazme un juego',[1,1,2],'🤷','La IA adivina todo: puede salir cualquier cosa.'],
+ ['Hazme un juego de una nave en el espacio que esquive meteoritos.',[5,4,5],'🚀','Ya sabe de qué trata, pero no cómo se juega ni cómo se ve.'],
+ ['Crea un juego en un solo archivo HTML con CSS y JavaScript: una nave esquiva meteoritos con ← → o tocando la pantalla. Gana 1 punto por segundo; si choca, aparece «Fin del juego» con su puntuación y un botón para reiniciar. Estilo pixel art oscuro y sonidos de 8 bits.',[10,9,9],'🏆','¡Claro y completo! El resultado se parece a lo que imaginaste.']];
+const DK=['Claridad','Detalles','Resultado'];
+const dfShow=i=>{const d=DF[i];pickOne('#dfC button',$$('#dfC button')[i]);$('#dfT').textContent='«'+d[0]+'»';
+ $('#dfM').innerHTML=DK.map((k,j)=>`<div class="meter"><span>${k}</span><div class="tr"><i style="width:${d[1][j]*10}%;background:${d[1][j]>=8?'var(--g)':d[1][j]>=5?'var(--y)':'var(--r)'}"></i></div><b>${d[1][j]}</b></div>`).join('');
+ $('#dfR').textContent=d[2];$('#dfD').textContent=d[3];requestAnimationFrame(fit)};
+$$('#dfC button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;dfShow(i);i===2?S.power():S.tap();award('df'+i,5,b)});dfShow(0);
+
+/* ---------- 19 ciclo ---------- */
+const CY=[['💡','IDEA','Piensa tu juego en una frase','¿Quién es el personaje, qué hace y cómo se gana? Dibújalo en papel si te ayuda.','Un perro bombero apaga incendios saltando entre edificios.'],
+ ['✍️','PROMPT','Escribe un prompt completo','Incluye tipo de juego, controles, meta, estilo y que sea un solo archivo HTML.','Crea un juego de plataformas en un solo archivo HTML con CSS y JavaScript…'],
+ ['▶️','PROBAR','Juega tu juego','Ábrelo en el navegador o en el artefacto de Claude. Juégalo de verdad, varias veces.','(Juega 3 partidas y anota lo que no te gustó.)'],
+ ['🔧','MEJORAR','Pide un cambio a la vez','Di qué quieres cambiar y por qué. Pequeños pasos = menos errores.','El perro salta muy poco: haz que salte el doble de alto.'],
+ ['🐞','CORREGIR','Reporta los errores','Explica qué esperabas, qué pasó y copia el mensaje de error si aparece.','Al tocar el fuego no pierdo vida. Esperaba perder una. ¿Puedes revisarlo?'],
+ ['🚀','COMPARTIR','Publica y recibe opiniones','Súbelo a GitHub Pages, comparte el enlace y escucha a tus jugadores.','Mis amigos dicen que el nivel 2 es muy difícil: hazlo un poco más fácil.']];
+$('#cyB').innerHTML=CY.map((c,i)=>`<button data-i="${i}"><span>${c[0]}</span>${i+1}. ${c[1]}</button>`).join('');
+const cyShow=i=>{const c=CY[i];pickOne('#cyB button',$$('#cyB button')[i]);$$('#cyB button')[i].classList.add('seen');
+ $('#cyP').innerHTML=`<span class="k" style="font:10px var(--px);color:var(--g)">CHECKPOINT ${i+1}/6</span><h3 style="margin-top:8px">${c[2]}</h3><p>${c[3]}</p><div class="pr">${esc(c[4])}</div>${i===5?'<p class="good" style="margin:10px 0 0">🔁 Y vuelve al paso 4: los buenos juegos se mejoran muchas veces.</p>':''}`;requestAnimationFrame(fit)};
+$$('#cyB button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;cyShow(i);S.coin();award('cy'+i,4,b)});cyShow(0);
+
+/* ---------- 20 mejoras ---------- */
+const IM=[['🎚️','Agrega 3 niveles: cada uno más rápido que el anterior.'],['🔊','Agrega sonidos de 8 bits al saltar, al ganar puntos y al perder.'],['🏁','Agrega una pantalla de inicio con el nombre del juego y un botón «Jugar».'],
+ ['💀','Cuando pierda, muestra «Fin del juego», mis puntos y un botón para reiniciar.'],['🏆','Guarda mi mejor puntuación aunque cierre la página.'],['📱','Agrega botones en pantalla para jugar desde el celular.'],
+ ['❤️','Dame 3 vidas y muéstralas como corazones arriba.'],['🎨','Cambia los colores a una paleta de atardecer.']];
+$('#imB').innerHTML=IM.map((m,i)=>`<button data-i="${i}"><span>${m[0]}</span>${esc(m[1])}</button>`).join('');
+$$('#imB button').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(IM[+b.dataset.i][1]).catch(()=>{})}catch(e){}b.classList.add('cp');S.coin();toast('⧉ Copiado');award('im'+b.dataset.i,3,b)});
+
+/* ---------- 21 laboral ---------- */
+const LB=[[['🎓','Capacitación','Las empresas enseñan a sus empleados con juegos: se aprende más y se recuerda mejor.'],['🛩️','Simuladores','Pilotos, médicos y bomberos practican sin riesgos.'],['📣','Publicidad','Las marcas crean juegos para que la gente conozca sus productos.'],['🏅','Gamificación','Puntos, insignias y rankings para motivar ventas o metas.'],
+  ['🏫','Educación','Plataformas de aprendizaje convierten las clases en retos.'],['🩺','Salud','Juegos para rehabilitación y para cuidar la mente.'],['🧪','Prototipos','Probar una idea de producto rápido y barato.'],['📊','Datos','Los juegos enseñan cómo se comportan los usuarios.']],
+ [['🎮','Diseñador/a de juegos','Inventa las reglas, los retos y la diversión.'],['💻','Programador/a','Escribe el código que hace funcionar todo.'],['🎨','Artista 2D/3D','Dibuja personajes, fondos y animaciones.'],['🎧','Diseñador/a de sonido','Crea música y efectos.'],
+  ['🧪','Tester (QA)','Juega para encontrar errores antes del lanzamiento.'],['🗺️','Diseñador/a de niveles','Arma cada mapa y su dificultad.'],['✍️','Guionista','Escribe la historia y los diálogos.'],['📱','Community manager','Habla con los jugadores en redes.']],
+ [['🧠','Lógica','Piensas en pasos, reglas y condiciones.'],['🎨','Creatividad','Inventas mundos, personajes e ideas nuevas.'],['🤝','Trabajo en equipo','Artistas, programadores y diseñadores trabajan juntos.'],['🧩','Resolver problemas','Cada error es un acertijo por resolver.'],
+  ['🗣️','Comunicación','Explicas tus ideas, también a la IA con buenos prompts.'],['💪','Perseverancia','Pruebas, fallas y mejoras hasta que funciona.'],['📐','Matemáticas','Velocidades, ángulos y puntos en acción.'],['🤖','Uso de IA','Una habilidad cada vez más pedida en todos los empleos.']]];
+const lbShow=t=>{pickOne('#lbC button',$$('#lbC button')[t]);flips('#lbG',LB[t],'lb'+t+'-');requestAnimationFrame(fit)};
+$$('#lbC button').forEach(b=>b.onclick=()=>lbShow(+b.dataset.t));lbShow(0);
+
+/* ---------- 22 Lluvia de bits ---------- */
+const gb={run:false,x:220,pts:0,life:3,time:30,items:[],last:0,spawn:0,hold:{}};
+const gbC=$('#gbC'),gbX=gbC.getContext('2d');
+const gbHud=()=>{$('#gbS').textContent=gb.pts;$('#gbT').textContent=Math.ceil(gb.time);$('#gbH').textContent='❤️'.repeat(gb.life)+'🖤'.repeat(3-gb.life)};
+const gbIdle=msg=>{gbX.fillStyle='#050816';gbX.fillRect(0,0,480,300);gbX.fillStyle='#3ee39f';gbX.font='16px "Press Start 2P"';gbX.textAlign='center';gbX.fillText(msg,240,140);gbX.fillStyle='#a3aedb';gbX.font='10px "Press Start 2P"';gbX.fillText('Toca START',240,175);gbX.textAlign='left'};
+const gbEnd=()=>{gb.run=false;S.win();gbIdle('FIN: '+gb.pts+' PUNTOS');$('#gbGo').disabled=false;award('gbplay',15,gbC);if(gb.pts>=20){award('gb20',20,gbC);confetti();toast('🏆 LOGRO: ¡Atrapa-bits experto!')}};
+const gbLoop=t=>{if(!gb.run)return;const dt=Math.min(.05,(t-gb.last)/1000||0);gb.last=t;gb.time-=dt;
+ if(keys.ArrowLeft||gb.hold.l)gb.x-=360*dt;if(keys.ArrowRight||gb.hold.r)gb.x+=360*dt;gb.x=Math.max(0,Math.min(420,gb.x));
+ gb.spawn-=dt;if(gb.spawn<=0){gb.spawn=.45-Math.min(.25,(30-gb.time)/120);gb.items.push({x:10+Math.random()*450,y:-20,v:120+Math.random()*90+(30-gb.time)*4,bad:Math.random()<.3,ch:Math.random()<.5?'1':'0'})}
+ gbX.fillStyle='#050816';gbX.fillRect(0,0,480,300);gbX.fillStyle='#ffffff0d';for(let i=0;i<480;i+=20)gbX.fillRect(i,0,1,300);
+ gb.items.forEach(it=>{it.y+=it.v*dt;if(it.y>262&&it.y<282&&it.x+14>gb.x&&it.x<gb.x+60&&!it.hit){it.hit=1;if(it.bad){gb.life--;S.hit()}else{gb.pts++;S.coin()}}});
+ gb.items=gb.items.filter(it=>!it.hit&&it.y<310);
+ gb.items.forEach(it=>{if(it.bad){gbX.fillStyle='#ff5c7a';gbX.fillRect(it.x,it.y,16,12);gbX.fillStyle='#000';gbX.fillRect(it.x+3,it.y+3,3,3);gbX.fillRect(it.x+10,it.y+3,3,3);gbX.fillStyle='#ff5c7a';gbX.fillRect(it.x-3,it.y+8,3,3);gbX.fillRect(it.x+16,it.y+8,3,3)}
+  else{gbX.fillStyle='#3ee39f';gbX.font='16px "Press Start 2P"';gbX.fillText(it.ch,it.x,it.y+14)}});
+ gbX.fillStyle='#4cc9f0';gbX.fillRect(gb.x,276,60,12);gbX.fillStyle='#000';gbX.fillRect(gb.x+4,280,52,3);
+ gbHud();if(gb.life<=0||gb.time<=0){gbEnd();return}requestAnimationFrame(gbLoop)};
+$('#gbGo').onclick=()=>{unlockAudio();Object.assign(gb,{run:true,x:210,pts:0,life:3,time:30,items:[],last:performance.now(),spawn:0});$('#gbGo').disabled=true;S.power();gbHud();requestAnimationFrame(gbLoop)};
+$$('.pad button[data-g]').forEach(b=>{const d=b.dataset.g,on=e=>{e.preventDefault();gb.hold[d]=1},off=()=>gb.hold[d]=0;b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off)});
+gbC.addEventListener('pointermove',e=>{if(!gb.run||e.pointerType==='mouse'&&!e.buttons)return;const r=gbC.getBoundingClientRect();gb.x=(e.clientX-r.left)/r.width*480-30});
+leave['¡A jugar!']=()=>{if(gb.run){gb.run=false;$('#gbGo').disabled=false;gbIdle('PAUSA')}};gbIdle('LLUVIA DE BITS');
+
+/* ---------- 23 ética ---------- */
+const ET=[['Crear un juego con tu propio personaje inventado',1,'¡Bien! Lo original es tuyo.'],['Copiar el personaje de un juego famoso y publicarlo como tuyo',0,'No: tiene derechos de autor. Inspírate, pero crea algo propio.'],
+ ['Decir que usaste IA cuando presentas tu juego',1,'¡Bien! Ser honesto con tu proceso es parte de crear.'],['Publicar el juego sin haberlo probado',0,'No: pruébalo antes; tus jugadores lo notarán.'],
+ ['Pedir el nombre completo y teléfono de cada jugador',0,'No: no pidas datos personales que no necesitas.'],['Revisar que el juego sea respetuoso con todas las personas',1,'¡Bien! Un buen juego no se burla de nadie.']];
+let etN=0;
+$('#etL').innerHTML=ET.map((e,i)=>`<div data-i="${i}"><span>${esc(e[0])}</span><span class="bt"><button data-v="1">BIEN</button><button data-v="0">MAL</button></span><small>${esc(e[2])}</small></div>`).join('');
+$$('#etL button').forEach(b=>b.onclick=()=>{const d=b.closest('[data-i]'),e=ET[+d.dataset.i],ok=+b.dataset.v===e[1];d.classList.add('done',ok?'ok':'no');if(ok){S.ok();award('et'+d.dataset.i,5,d)}else S.no();etN++;if(etN===ET.length)setTimeout(()=>toast('📜 ¡Eres un creador responsable!'),400);requestAnimationFrame(fit)});
+
+/* ---------- 24 jefe final ---------- */
+const BS=[['¿Qué tres pasos repite el bucle de un videojuego?',['Leer controles, actualizar y dibujar','Descargar, instalar y abrir','Escribir, guardar e imprimir'],0],
+ ['¿Cuál fue uno de los primeros videojuegos, en un osciloscopio, en 1958?',['Spacewar!','Tennis for Two','Pong'],1],
+ ['En un juego web, ¿qué hace JavaScript?',['Da los colores y tamaños','Pone las piezas en la página','Pone las reglas y el movimiento'],2],
+ ['¿Cuál es una VENTAJA de los juegos web?',['Gráficos más potentes que una consola','Se juegan con un enlace, sin instalar','No necesitan navegador'],1],
+ ['¿Cuál es una LIMITACIÓN de los juegos web?',['El código es visible y fácil de copiar','No funcionan en celulares','No pueden tener sonido'],0],
+ ['¿Qué género es «responder preguntas contra el reloj»?',['Rol (RPG)','Simulación','Trivia'],2],
+ ['¿Qué hace más fuerte un prompt para crear un juego?',['Escribirlo todo en mayúsculas','Decir tipo, controles, meta y estilo','Pedirlo con una sola palabra'],1],
+ ['Si tu juego tiene un error, ¿qué le dices a Claude?',['Qué esperabas, qué pasó y el error','Solo «no funciona, arréglalo»','Nada: empiezas otro juego'],0]];
+let bi=0,bhp=BS.length,bh=3,bl=false,bT=0;
+const bsDraw=()=>{bl=false;const q=BS[bi];$('#bsQ').className='sit';$('#bsQ').textContent=q[0];$('#bsM').textContent='';$('#bsHp').style.width=(bhp/BS.length*100)+'%';$('#bsH').textContent='❤️'.repeat(bh)+'🖤'.repeat(3-bh);
+ $('#bsA').style.display='';$('#bsA').innerHTML=q[1].map((o,k)=>`<button data-i="${k}">${esc(o)}</button>`).join('');
+ $$('#bsA button').forEach(b=>b.onclick=()=>{if(bl)return;bl=true;const ok=+b.dataset.i===q[2];b.classList.add(ok?'ok':'no');$$('#bsA button')[q[2]].classList.add('ok');
+  if(ok){bhp--;S.hit();const f=$('#bsF');f.classList.remove('hit');void f.offsetWidth;f.classList.add('hit');$('#bsM').textContent='💥 ¡Golpe crítico!';award('bs'+bi,8,f)}else{bh--;S.no();$('#bsQ').classList.add('no');$('#bsM').textContent='💔 ¡El bug te atacó!'}
+  $('#bsHp').style.width=(bhp/BS.length*100)+'%';$('#bsH').textContent='❤️'.repeat(Math.max(0,bh))+'🖤'.repeat(3-Math.max(0,bh));
+  const t=bT;setTimeout(()=>{if(t!==bT)return;bi++;
+   if(bh<=0){$('#bsQ').className='sit no';$('#bsQ').textContent='GAME OVER… ¡pero puedes pedir revancha!';$('#bsA').style.display='none';$('#bsR').style.display='';S.boss()}
+   else if(bi>=BS.length){$('#bsF').classList.add('dead');$('#bsQ').className='sit ok';$('#bsQ').textContent=bhp===0?'🏆 ¡DERROTASTE AL BUG SUPREMO!':`¡Sobreviviste! Le quitaste ${BS.length-bhp} de ${BS.length} de vida.`;$('#bsA').style.display='none';$('#bsR').style.display='';S.win();confetti();award('boss',40,$('#bsF'))}
+   else bsDraw();requestAnimationFrame(fit)},1400)})};
+const bsReset=()=>{bT++;bi=0;bhp=BS.length;bh=3;$('#bsF').classList.remove('dead');$('#bsR').style.display='none';bsDraw()};
+$('#bsR').onclick=()=>{S.power();bsReset()};enter['Jefe final']=()=>{S.boss()};bsReset();
+
+/* ---------- 25 créditos ---------- */
+const ROLL=[['DISEÑO DE LA CLASE','Prof. Jarlin Figueroa M.A.'],['CURSO','Fundamentos de Programación con VibeCoding'],['JUGADORES','¡Todo el grupo!'],['TECNOLOGÍAS','HTML · CSS · JavaScript'],['COMPAÑERO DE IA','Claude, de Anthropic'],
+ ['FOTOGRAFÍAS (WIKIMEDIA COMMONS)',...Object.values(CR).map(c=>`${c[2].replace(/_/g,' ').replace(/\.jpg$/,'')}: ${c[0]} (${c[1]})`)],['MARCAS','Los nombres de consolas y juegos pertenecen a sus dueños y se citan con fines educativos.'],['GRACIAS POR JUGAR','▶ Continúa en la próxima clase']];
+$('#roll').innerHTML=ROLL.map(r=>`<h4>${esc(r[0])}</h4>${r.slice(1).map(l=>`<p>${esc(l)}</p>`).join('')}`).join('');
+enter['Créditos']=()=>{const r=$('#roll');r.style.animation='none';void r.offsetWidth;r.style.animation='';$('#crSum').innerHTML=`${player?'<b>'+esc(player)+'</b>, terminaste':'Terminaste'} la aventura con <b>🪙 ${coins} monedas</b> y <b>🏆 ${trophies.size} logros</b>.`;setTimeout(()=>{if(slides[cur].dataset.t==='Créditos'){S.win();confetti()}},600)};
+$('#party').onclick=()=>{S.win();confetti()};$('#again').onclick=()=>go(0);
+
+/* ---------- inicio ---------- */
+const h0=parseInt((location.hash.match(/^#l(\d+)$/)||[])[1]);go(h0?h0-1:0,true);
+</script>
+</body>
+</html>
