@@ -288,6 +288,66 @@ nav .right{display:flex;gap:8px;align-items:center}
 @media(max-width:900px){.two,.two.w,.two.n,.cover,.fin{grid-template-columns:minmax(0,1fr)}.cover,.fin{position:relative;min-height:100%}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.ed .wk{grid-template-columns:minmax(0,1fr)}.ed .sb{border-left:0;border-top:1px solid var(--line)}}
 @media(max-width:600px){body{font-size:16px}nav .sec{display:none}#fs{display:none}#sndHint .t{display:none}.meter{grid-template-columns:110px minmax(0,1fr) 40px}.ins,.thm{grid-template-columns:repeat(2,minmax(0,1fr))}.ans{grid-template-columns:minmax(0,1fr)}.site .cards{grid-template-columns:minmax(0,1fr)}.tl{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.tl::before{display:none}.site.side .lay{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.slide.on,.slide.on.back,#cursor,.slide.on .ph img,.conf{animation:none!important}.rv{opacity:1;transform:none}}
+/* desventajas */
+.neg .flip .bk{background:linear-gradient(135deg,#E5484D,#7f1d1d)}
+.neg .flip .fr{border-color:#f3c9cb}
+/* sí / no */
+.sn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.sn button{min-height:64px;font:600 clamp(19px,1.4vw,24px) Fredoka,Arial,sans-serif;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:transform .15s}
+.sn button:hover{transform:translateY(-2px)}
+.sn button.ok{border-color:var(--g);background:#dff6e4}.sn button.no{border-color:var(--r);background:#fde3e3}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.cols .panel h3{display:flex;gap:8px;align-items:center}
+.cols ul{margin:0;padding-left:20px;font-weight:700;min-height:40px}
+.cols li{animation:up .4s;margin:4px 0}
+/* balanza */
+.bal{position:relative;height:300px;margin:6px 0 10px}
+.bal .post{position:absolute;left:50%;bottom:0;width:16px;height:250px;margin-left:-8px;background:linear-gradient(#5b6b9a,#12246B);border-radius:8px}
+.bal .base{position:absolute;left:50%;bottom:0;width:180px;height:18px;margin-left:-90px;background:#12246B;border-radius:9px}
+.bal .beam{position:absolute;left:8%;right:8%;top:40px;height:12px;background:#12246B;border-radius:6px;transition:transform .8s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 50%}
+.bal .beam::after{content:"";position:absolute;left:50%;top:-10px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--y);border:4px solid #12246B}
+.pan{position:absolute;top:56px;width:40%;min-height:150px;border:3px solid var(--line);border-radius:0 0 60px 60px;background:#fff;padding:8px;text-align:center;cursor:pointer;font:inherit;color:var(--ink);transition:transform .8s cubic-bezier(.3,1.4,.5,1),border-color .3s}
+.pan.l{left:2%}.pan.r{right:2%}
+.pan b{display:block;font:600 clamp(18px,1.3vw,22px) Fredoka}
+.pan .n{font:700 clamp(30px,2.4vw,42px) Fredoka}
+.pan.ready{border-style:dashed;border-color:var(--v)}
+.pan.ok{border-color:var(--g)}.pan.bad{border-color:var(--r);animation:shake .4s}
+.chipsB{display:flex;flex-wrap:wrap;gap:8px;min-height:60px}
+.chipsB button{min-height:46px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font:700 clamp(15px,1.05vw,18px) Nunito;color:var(--ink);cursor:pointer;transition:all .25s}
+.chipsB button.sel{border-color:var(--v);background:#f1edff;transform:translateY(-4px) scale(1.04);box-shadow:0 8px 16px #7b5ce033}
+/* mitos */
+.myth{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:all .3s}
+.myth p{margin:0;font:600 clamp(17px,1.25vw,21px) Fredoka;flex:1}
+.myth .mb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.myth .mb button{min-height:42px;border-radius:10px;border:2px solid var(--line);background:#f6f8fd;font:800 15px Nunito;color:var(--ink);cursor:pointer}
+.myth .ex{display:none;font-size:clamp(14px,1vw,17px);font-weight:700}
+.myth.done .ex{display:block;animation:up .4s}.myth.done .mb{display:none}
+.myth.ok{border-color:var(--g);background:#f0fbf2}.myth.no{border-color:var(--r);background:#fdf1f1}
+.myth .tag{align-self:flex-start;font:800 13px Nunito;padding:2px 10px;border-radius:12px;color:#fff;display:none}
+.myth.done .tag{display:inline-block}
+/* uso responsable */
+.pub{display:grid;gap:8px}
+.pub>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700;transition:all .3s}
+.pub>div .bt{display:flex;gap:6px}
+.pub>div .bt button{min-width:64px;min-height:42px;border-radius:10px;border:2px solid var(--line);background:#f6f8fd;font:800 15px Nunito;cursor:pointer;color:var(--ink)}
+.pub>div small{grid-column:1/-1;color:var(--mute);display:none}
+.pub>div.done small{display:block;animation:up .4s}.pub>div.done .bt{display:none}
+.pub>div.ok{border-color:var(--g);background:#f0fbf2}.pub>div.no{border-color:var(--r);background:#fdf1f1}
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.rules li{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:700}
+.rules li span{font-size:30px}
+/* herramientas */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tools div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px}
+.tools b{display:block;font:600 clamp(18px,1.3vw,22px) Fredoka}
+.tools small{color:var(--mute);font-weight:700;font-size:clamp(14px,1vw,17px)}
+/* cierre */
+.fin .pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.fin .pills span{font:800 clamp(15px,1.15vw,20px) Nunito;background:#ffffff1f;border:1px solid #ffffff40;border-radius:30px;padding:6px 16px;opacity:0;transform:translateY(14px)}
+.slide.on .fin .pills span{animation:upIn .5s ease-out forwards;animation-delay:calc(.6s + var(--i)*.12s)}
+@keyframes upIn{to{opacity:1;transform:none}}
+.fin .q{margin-top:22px;font:600 clamp(20px,1.7vw,30px) Fredoka;color:#dbe6ff}
+@media(max-width:600px){.cols,.sn,.tools{grid-template-columns:minmax(0,1fr)}.bal{height:220px}}
 </style>
 </head>
 <body>
@@ -351,7 +411,28 @@ nav .right{display:flex;gap:8px;align-items:center}
  </div>
 </section>
 
-<!-- 4 IMPORTANCIA -->
+<!-- 4 ¿SIRVE PARA ESTO? -->
+<section class="slide" data-t="¿Sirve para esto?">
+ <header class="hd"><h2>¿Sirve Google Sites para esto?</h2><small>Decide en cada caso: ¿sí o no?</small></header>
+ <div class="body two">
+  <div class="rv">
+   <div class="row" style="justify-content:space-between;margin:0 0 10px"><b id="snN"></b><span class="score">Aciertos: <span id="snS">0</span></span></div>
+   <div class="prog-q" id="snP"></div>
+   <div class="sit" id="snQ"></div>
+   <div class="sn" id="snA"><button data-v="1">✅ Sí, sirve</button><button data-v="0">❌ No es buena opción</button></div>
+   <div class="fbk" id="snF"></div>
+   <button class="btn ghost" id="snR" style="display:none">↻ Jugar otra vez</button>
+  </div>
+  <div class="cols rv" style="--i:1">
+   <div class="panel"><h3 style="color:#17762F">✅ Sirve para…</h3><ul id="snY"></ul></div>
+   <div class="panel"><h3 style="color:var(--r)">❌ No es para…</h3><ul id="snNo"></ul></div>
+   <div class="good" style="grid-column:1/-1">Google Sites es ideal para <b>mostrar e informar</b>. Para vender, chatear o crear apps se necesitan otras plataformas.</div>
+  </div>
+ </div>
+</section>
+
+
+<!-- 5 IMPORTANCIA -->
 <section class="slide" data-t="Importancia">
  <header class="hd"><h2>¿Por qué es importante?</h2><small>Compara Google Sites con otras formas de hacer una web</small></header>
  <div class="body two n">
@@ -367,7 +448,7 @@ nav .right{display:flex;gap:8px;align-items:center}
  </div>
 </section>
 
-<!-- 5 VENTAJAS -->
+<!-- 6 VENTAJAS -->
 <section class="slide" data-t="Ventajas">
  <header class="hd"><h2>Ventajas de Google Sites</h2><small>Toca cada tarjeta para descubrirla</small></header>
  <div class="body">
@@ -376,117 +457,46 @@ nav .right{display:flex;gap:8px;align-items:center}
  </div>
 </section>
 
-<!-- 6 INTERFAZ -->
-<section class="slide" data-t="La pantalla de Sites">
- <header class="hd"><h2>Conoce la pantalla de edición</h2><small>Toca cada parte del editor</small> <span class="cnt" id="edC">0 de 9</span></header>
+<!-- 7 DESVENTAJAS -->
+<section class="slide" data-t="Desventajas">
+ <header class="hd"><h2>Desventajas y límites</h2><small>Toca cada tarjeta: ninguna herramienta es perfecta</small></header>
+ <div class="body neg">
+  <div class="grid g4 rv" id="dsG"></div>
+  <div class="row rv" style="--i:2"><button class="btn" id="dsAll" style="background:var(--r);border-color:var(--r)">↻ Voltear todas</button><span class="warn" style="flex:1">Una desventaja no hace mala a la herramienta: solo dice <b>para qué no fue creada</b>.</span></div>
+ </div>
+</section>
+
+<!-- 8 BALANZA -->
+<section class="slide" data-t="Ventaja o desventaja">
+ <header class="hd"><h2>¿Ventaja o desventaja?</h2><small>Toca una frase y luego el plato correcto</small> <span class="cnt" id="blC">0 de 10</span></header>
  <div class="body two n">
-  <div class="ed rv" id="ed">
-   <div class="tb">
-    <span class="lg"></span>
-    <span class="nm pick" data-k="nombre">Sitio sin título</span>
-    <span class="ic pick" data-k="deshacer">↶</span>
-    <span class="ic pick" data-k="vista">👁</span>
-    <span class="ic pick" data-k="compartir">👤+</span>
-    <span class="ic pick" data-k="config">⚙</span>
-    <span class="pub pick" data-k="publicar">Publicar</span>
+  <div class="rv">
+   <div class="bal">
+    <div class="beam" id="blBeam"></div>
+    <div class="post"></div><div class="base"></div>
+    <button class="pan l" id="blV" data-k="1"><b>👍 Ventajas</b><span class="n" id="blVn">0</span></button>
+    <button class="pan r" id="blD" data-k="0"><b>👎 Desventajas</b><span class="n" id="blDn">0</span></button>
    </div>
-   <div class="wk">
-    <div class="cv"><div class="pg pick" data-k="cabecera" style="background:linear-gradient(135deg,#12246B,#7B5CE0);color:#fff;padding:26px 18px"><b style="font:700 26px Fredoka">Título de tu página</b></div>
-     <div class="pg pick" data-k="lienzo" style="margin-top:10px;padding:16px;min-height:130px;color:var(--mute);font-weight:700">Aquí va tu contenido: textos, imágenes, videos…<div class="ln" style="height:9px;border-radius:5px;background:#e3e9f5;margin-top:10px;width:80%"></div><div style="height:9px;border-radius:5px;background:#e3e9f5;margin-top:8px;width:60%"></div></div></div>
-    <div class="sb">
-     <div class="tabs"><span class="on pick" data-k="insertar">Insertar</span><span class="pick" data-k="paginas">Páginas</span><span class="pick" data-k="temas">Temas</span></div>
-     <div class="tg"><span>T Cuadro de texto</span><span>🖼 Imágenes</span><span>&lt;&gt; Insertar</span><span>☁ Drive</span><span>▦ Diseños</span><span>▶ YouTube</span></div>
-    </div>
-   </div>
+   <p class="note" id="blM" style="text-align:center;font-weight:700">Toca una frase para tomarla.</p>
   </div>
   <div class="rv" style="--i:1">
-   <div class="panel" id="edP" style="min-height:240px"><h3>👆 Toca una parte</h3><p style="margin:0;color:var(--mute)">El editor de Sites tiene tres zonas: la <b>barra superior</b>, el <b>lienzo</b> (tu página) y el <b>panel derecho</b> con Insertar, Páginas y Temas.</p></div>
-   <div class="warn" style="margin-top:12px">Para entrar: abre <b>sites.google.com</b> o, en Drive, toca <b>Nuevo → Más → Google Sites</b>.</div>
+   <div class="chipsB" id="blF"></div>
+   <div class="good" id="blEnd" style="margin-top:14px" hidden></div>
+   <div class="row"><button class="btn ghost" id="blR">↻ Reiniciar</button></div>
   </div>
  </div>
 </section>
 
-<!-- 7 CREAR PASO A PASO -->
-<section class="slide" data-t="Crea tu sitio paso a paso">
- <header class="hd"><h2>Hazlo conmigo: crea un sitio</h2><small>Toca lo que parpadea en el simulador</small></header>
- <div class="body two w">
-  <div class="rv">
-   <ol class="steps" id="psL">
-    <li>Entra a sites.google.com con tu cuenta</li>
-    <li>Toca «+» para crear un sitio en blanco</li>
-    <li>Ponle nombre al archivo del sitio</li>
-    <li>Escribe el título de la página</li>
-    <li>Agrega un cuadro de texto desde Insertar</li>
-    <li>Toca Publicar y elige la dirección web</li>
-   </ol>
-   <div class="row"><button class="btn ghost" id="psR">↻ Empezar de nuevo</button><span class="note" id="psM" style="margin:0"></span></div>
-  </div>
-  <div class="sim rv" style="--i:1" id="psS"></div>
+<!-- 9 MITOS -->
+<section class="slide" data-t="Mitos y realidades">
+ <header class="hd"><h2>Mitos y realidades</h2><small>¿Es mito o es realidad? Toca tu respuesta</small> <span class="cnt" id="myC">0 de 8</span></header>
+ <div class="body">
+  <div class="grid g4 rv" id="myG"></div>
  </div>
 </section>
 
-<!-- 8 TEMAS -->
-<section class="slide" data-t="Temas y diseño">
- <header class="hd"><h2>Temas: el diseño en un clic</h2><small>Cambia el tema, el color y la cabecera</small></header>
- <div class="body two w">
-  <div class="rv">
-   <h3>🎨 Tema</h3>
-   <div class="thm" id="thB"></div>
-   <h3>Color</h3>
-   <div class="dots" id="thD"></div>
-   <h3>Tipo de cabecera</h3>
-   <div class="chips" id="thH"></div>
-   <p class="note" id="thN"></p>
-  </div>
-  <div class="site rv" style="--i:1" id="thS">
-   <div class="bar"><i></i><i></i><i></i><div class="url">sites.google.com/view/<b>feria-ciencias</b></div></div>
-   <div class="hdr" id="thHd"><h4>Feria de Ciencias 2026</h4><p>Liceo Juan Pablo Duarte</p></div>
-   <div class="nv"><span class="sitename">Feria</span><span class="on">Inicio</span><span>Proyectos</span><span>Horario</span><span>Galería</span></div>
-   <div class="ct"><div class="cards"><div class="card"><b>🔬</b>Química</div><div class="card"><b>🌱</b>Biología</div><div class="card"><b>⚡</b>Física</div></div><div><span class="sbtn">Inscribe tu proyecto</span></div></div>
-  </div>
- </div>
-</section>
 
-<!-- 9 INSERTAR -->
-<section class="slide" data-t="Insertar contenido">
- <header class="hd"><h2>Insertar contenido</h2><small>Toca un elemento y agrégalo a tu página</small></header>
- <div class="body two w">
-  <div class="rv">
-   <div class="ins" id="inB"></div>
-   <div class="panel" id="inP" style="margin-top:12px;min-height:110px"><h3>👆 Toca un elemento</h3><p style="margin:0;color:var(--mute)">En el editor real están en la pestaña <b>Insertar</b> del panel derecho.</p></div>
-   <div class="row"><button class="btn ghost" id="inR">🗑 Vaciar página</button></div>
-  </div>
-  <div class="site rv" style="--i:1" id="inPage">
-   <div class="bar"><i></i><i></i><i></i><div class="url">sites.google.com/view/<b>portafolio-ana</b></div></div>
-   <div class="hdr" style="min-height:90px;padding:18px"><h4>Portafolio de Ana</h4></div>
-   <div class="ct" id="inC"></div>
-  </div>
- </div>
-</section>
-
-<!-- 10 PÁGINAS -->
-<section class="slide" data-t="Páginas y menú">
- <header class="hd"><h2>Páginas y menú de navegación</h2><small>Agrega páginas y cambia dónde aparece el menú</small></header>
- <div class="body two w">
-  <div class="rv">
-   <div class="panel">
-    <h3>📄 Páginas del sitio</h3>
-    <input id="pgI" maxlength="18" placeholder="Nombre de la página nueva" style="width:100%;margin-top:4px"><div class="row" style="margin-top:8px"><button class="btn v" id="pgA">+ Página</button><button class="btn ghost" id="pgS" title="Agregar como subpágina de la última página principal">+ Subpágina</button></div>
-    <div class="pglist" id="pgL"></div>
-   </div>
-   <h3 style="margin-top:12px">Menú de navegación</h3>
-   <div class="chips" id="pgN"><button class="on" data-m="top">⬆ Superior</button><button data-m="side">⬅ Lateral</button></div>
-   <div class="good" id="pgT">Tip: entre <b>4 y 7 páginas</b> en el menú. Más que eso confunde al visitante.</div>
-  </div>
-  <div class="site rv" style="--i:1" id="pgSite">
-   <div class="bar"><i></i><i></i><i></i><div class="url">sites.google.com/view/<b>colmado-don-pepe</b>/<span id="pgU">inicio</span></div></div>
-   <div class="hdr" style="min-height:96px;--sa:#2BB34A;--sh:#14532d"><h4>Colmado Don Pepe</h4><p>Todo lo del barrio, a domicilio</p></div>
-   <div class="lay"><div class="nv" id="pgV"></div><div class="ct" style="min-height:300px;align-content:start"><h3 id="pgH" style="font-size:24px;color:#14532d"></h3><div class="ln" style="width:92%"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:65%"></div></div></div>
-  </div>
- </div>
-</section>
-
-<!-- 11 USABILIDAD -->
+<!-- 10 USABILIDAD -->
 <section class="slide" data-t="Usabilidad">
  <header class="hd"><h2>Usabilidad: ¿qué está mal en esta página?</h2><small>Toca los 6 errores</small> <span class="cnt" id="usbC">0 de 6</span></header>
  <div class="body two n">
@@ -509,7 +519,7 @@ nav .right{display:flex;gap:8px;align-items:center}
  </div>
 </section>
 
-<!-- 12 DISPOSITIVOS -->
+<!-- 11 DISPOSITIVOS -->
 <section class="slide" data-t="Se adapta a cada pantalla">
  <header class="hd"><h2>Tu sitio se adapta a cada pantalla</h2><small>Cambia el dispositivo, como en Vista previa 👁</small></header>
  <div class="body two n">
@@ -532,40 +542,40 @@ nav .right{display:flex;gap:8px;align-items:center}
  </div>
 </section>
 
-<!-- 13 PUBLICAR -->
-<section class="slide" data-t="Publicar y compartir">
- <header class="hd"><h2>Publicar y compartir</h2><small>Elige la dirección, quién lo ve y publica</small></header>
- <div class="body two">
-  <div class="pubd rv">
-   <h3>🚀 Publicar sitio</h3>
-   <b style="color:var(--mute)">Dirección web</b>
-   <div class="ad" id="pbA" style="margin-top:6px"><span>sites.google.com/view/</span><input id="pbI" value="portafolio-ana" maxlength="30" aria-label="Dirección web"></div>
-   <p class="note" id="pbM" style="margin:6px 0 0"></p>
-   <b style="color:var(--mute);display:block;margin-top:12px">¿Quién puede ver el sitio publicado?</b>
-   <div class="vis" id="pbV"></div>
-   <div class="row"><button class="btn v" id="pbB">Publicar</button><button class="btn ghost" id="pbE">✏️ Editar algo</button></div>
-  </div>
+<!-- 12 USO RESPONSABLE -->
+<section class="slide" data-t="Uso responsable">
+ <header class="hd"><h2>Uso responsable: ¿lo publicarías?</h2><small>Tu sitio puede verlo mucha gente: decide con cuidado</small> <span class="cnt" id="rpC">0 de 8</span></header>
+ <div class="body two n">
+  <div class="pub rv" id="rpL"></div>
   <div class="rv" style="--i:1">
-   <div class="live off" id="pbL">⚪ El sitio todavía no está publicado.</div>
-   <div class="panel" style="margin-top:12px">
-    <h3>👥 Compartir para editar</h3>
-    <p style="margin:0 0 6px">Con el botón <b>👤+</b> invitas a tu equipo como <b>Editor</b>: pueden cambiar el sitio contigo, al mismo tiempo.</p>
-    <p style="margin:0">El público solo <b>ve</b> la versión publicada; nunca ve tus borradores.</p>
-   </div>
-   <div class="warn" style="margin-top:12px">Los cambios que haces <b>no se ven en internet</b> hasta que vuelves a tocar <b>Publicar</b>.</div>
+   <h3>⭐ Reglas de oro</h3>
+   <ul class="rules">
+    <li><span>🏠</span>Nunca publiques tu dirección, cédula ni teléfono personal.</li>
+    <li><span>📸</span>Pide permiso antes de subir fotos de otras personas.</li>
+    <li><span>©️</span>Usa imágenes y música libres o propias, y da el crédito.</li>
+    <li><span>🔒</span>Si es solo para tu grupo, publícalo como restringido.</li>
+   </ul>
   </div>
  </div>
 </section>
 
-<!-- 14 POR QUÉ UN OFIMÁTICO -->
+<!-- 13 POR QUÉ UN OFIMÁTICO -->
 <section class="slide" data-t="¿Por qué un ofimático?">
- <header class="hd"><h2>¿Por qué un ofimático debe conocerla?</h2><small>Voltea las razones y juega: ¿qué herramienta usarías?</small></header>
+ <header class="hd"><h2>¿Por qué un ofimático debe conocerla?</h2><small>Voltea cada razón</small></header>
+ <div class="body two w">
+  <div class="rv">
+   <figure class="ph"><img data-k="oficina" src="img/oficina.jpg" alt="Profesional tomando notas en una oficina moderna"><span class="lbl">en la oficina</span></figure>
+   <p class="lead" style="margin:14px 0 0">El ofimático organiza la información de la oficina. Google Sites le permite <b>reunirla, presentarla y compartirla</b> en un solo lugar.</p>
+  </div>
+  <div class="grid g2 rv" style="--i:1" id="ofG"></div>
+ </div>
+</section>
+
+<!-- 14 QUÉ HERRAMIENTA -->
+<section class="slide" data-t="¿Qué herramienta usarías?">
+ <header class="hd"><h2>¿Qué herramienta usarías?</h2><small>Cada tarea tiene su herramienta de Google</small></header>
  <div class="body two">
   <div class="rv">
-   <figure class="ph" style="aspect-ratio:2.6/1"><img data-k="oficina" src="img/oficina.jpg" alt="Profesional tomando notas en una oficina moderna"><span class="lbl">en la oficina</span></figure>
-   <div class="grid g2" id="ofG" style="margin-top:12px"></div>
-  </div>
-  <div class="rv" style="--i:1">
    <div class="row" style="justify-content:space-between;margin:0 0 10px"><b id="gmN"></b><span class="score">Puntos: <span id="gmS">0</span></span></div>
    <div class="prog-q" id="gmP"></div>
    <div class="sit" id="gmQ"></div>
@@ -573,17 +583,23 @@ nav .right{display:flex;gap:8px;align-items:center}
    <div class="fbk" id="gmF"></div>
    <button class="btn ghost" id="gmR" style="display:none">↻ Jugar otra vez</button>
   </div>
+  <div class="tools rv" style="--i:1">
+   <div><b>🌐 Sites</b><small>Mostrar e informar: una página con todo reunido.</small></div>
+   <div><b>📝 Docs</b><small>Escribir textos: actas, informes, cartas.</small></div>
+   <div><b>☰ Formularios</b><small>Recoger datos: encuestas, inscripciones, pedidos.</small></div>
+   <div><b>📁 Drive</b><small>Guardar y organizar archivos en carpetas.</small></div>
+  </div>
  </div>
 </section>
 
-<!-- 15 CIERRE Y MISIÓN -->
-<section class="slide" data-t="Tu misión">
+<!-- 15 CIERRE -->
+<section class="slide" data-t="Cierre">
  <div class="fin">
   <div>
-   <div class="k1">Hazlo tú · Práctica</div>
-   <h1>Crea tu <em>portafolio</em> en Google Sites</h1>
-   <ul class="mis" id="msL"></ul>
-   <div class="mbar"><i id="msB"></i></div>
+   <div class="k1">Gestión de Herramientas Digitales</div>
+   <h1>Google Sites: <em>tu página, tu enlace</em></h1>
+   <div class="pills"><span style="--i:0">🌐 Qué es</span><span style="--i:1">🎯 Usos</span><span style="--i:2">👍 Ventajas</span><span style="--i:3">👎 Desventajas</span><span style="--i:4">🧠 Mitos</span><span style="--i:5">🧭 Usabilidad</span><span style="--i:6">🛡️ Uso responsable</span><span style="--i:7">💼 Ofimática</span></div>
+   <p class="q">💬 Para pensar: si hoy crearas un sitio, ¿para qué lo usarías?</p>
    <div class="prof"><b>JF</b>Prof. Jarlin Figueroa</div>
   </div>
   <div>
@@ -599,6 +615,7 @@ nav .right{display:flex;gap:8px;align-items:center}
   </div>
  </div>
 </section>
+
 
 </div>
 <svg id="cursor" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6 14 52 26 41 34 59 42 55 34 38 50 38z" fill="#fff" stroke="#7B5CE0" stroke-width="4" stroke-linejoin="round"/></svg>
@@ -662,7 +679,7 @@ const S={
 const updSnd=()=>{$('#snd').textContent=muted?'✕':'♪';$('#snd').setAttribute('aria-label',muted?'Activar sonido':'Silenciar')};
 $('#snd').onclick=()=>{muted=!muted;try{localStorage.setItem('ghd-sites-mute',muted?'1':'0')}catch(e){}updSnd();updAudio();if(!muted)S.click()};updSnd();
 $('#sndHint').onclick=()=>{if(muted){muted=false;try{localStorage.setItem('ghd-sites-mute','0')}catch(e){}updSnd()}unlockAudio();setTimeout(()=>S.ok(),150)};
-const OWN='#sndHint,#prev,#next,#snd,#fs,#start,.flip,.ans button,#party,.pick,#psS,#inB button,#thB button,#thD button,.bad,#pbB,#pgA,#pgS,#tl button,.mis li,#usbH';
+const OWN='#sndHint,#prev,#next,#snd,#fs,#start,.flip,.ans button,#party,.pick,#psS,#inB button,#thB button,#thD button,.bad,#pbB,#pgA,#pgS,#tl button,.mis li,#usbH,.sn button,.pan,#blF button,.myth button,#rpL button,#gmA button';
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.closest(OWN))return;if(b.closest('.chips'))S.click();else S.tap()},true);
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('button,a,.flip,.pick,.sus');if(b&&!b.contains(e.relatedTarget))S.hover()});
 document.addEventListener('input',e=>{if(e.target.matches('input'))S.key()});
@@ -737,7 +754,7 @@ const usShow=i=>{const u=US[i];pickOne('#usC button',$$('#usC button')[i]);const
  $('#usP').innerHTML=`<h3>${u[0]}</h3><p style="margin:0">${u[9]}</p>`;requestAnimationFrame(fit)};
 $$('#usC button').forEach(b=>b.onclick=()=>{usShow(+b.dataset.i);S.whoosh()});usShow(0);
 
-/* ---------- 4 importancia ---------- */
+/* ---------- 5 importancia ---------- */
 flips('#imG',[['🌐','Presencia en internet','Hoy, quien no aparece en internet casi no existe. Sites da esa presencia gratis.'],['⏱️','Rapidez','Un sitio sencillo se publica en una clase, no en semanas.'],
  ['🤝','Información en un solo lugar','Documentos, videos, formularios y calendarios reunidos bajo un enlace.'],['🎓','Competencia digital','Saber crear y publicar contenido es una habilidad que piden escuelas y empleos.']]);
 const CK=['Facilidad','Costo bajo','Rapidez','Integración con Google','Libertad de diseño'];
@@ -749,120 +766,13 @@ const cmShow=i=>{const c=CM[i];pickOne('#cmC button',$$('#cmC button')[i]);c[1].
 $$('#cmC button').forEach(b=>b.onclick=()=>{cmShow(+b.dataset.i);S.pop(+b.dataset.i*2)});
 enter['Importancia']=()=>{CK.forEach((_,k)=>$('#cmI'+k).style.width=0);setTimeout(()=>cmShow(0),500)};
 
-/* ---------- 5 ventajas ---------- */
+/* ---------- 6 ventajas ---------- */
 flips('#vnG',[['🆓','Gratis','Solo necesitas una cuenta de Google. No pagas hosting ni dominio.'],['🧩','Sin código','Todo con clics y arrastrando bloques.'],['📱','Se adapta solo','Se ve bien en computadora, tableta y celular sin hacer nada extra.'],
  ['🔗','Conecta con Google','Inserta Docs, Hojas, Presentaciones, Formularios, YouTube, Maps y Calendar.'],['👥','Trabajo en equipo','Varias personas editan el mismo sitio al mismo tiempo.'],['💾','Guardado automático','Cada cambio se guarda en Drive; hay historial de versiones.'],
  ['🔒','Control de acceso','Decides si lo ve todo el mundo, solo tu organización o personas específicas.'],['🎨','Temas listos','Diseños profesionales con un clic; cambias colores y letras al instante.']]);
 $('#vnAll').onclick=()=>{const fl=$$('#vnG .flip'),any=fl.some(f=>!f.classList.contains('on'));fl.forEach((f,i)=>setTimeout(()=>{f.classList.toggle('on',any);S.pop(i)},i*90))};
 
-/* ---------- 6 interfaz ---------- */
-const ED={nombre:['📝 Nombre del archivo','Es el nombre con el que el sitio se guarda en tu Drive. No es lo que ven los visitantes.'],
- deshacer:['↶ Deshacer y rehacer','Si te equivocas, deshaces el último cambio. También funciona Ctrl + Z.'],
- vista:['👁 Vista previa','Muestra cómo verán el sitio los visitantes, en computadora, tableta o teléfono.'],
- compartir:['👤+ Compartir con otros','Invita a compañeros como editores para construir el sitio en equipo.'],
- config:['⚙ Configuración','Navegación (menú arriba o al lado), logotipo, ícono de pestaña, banner de avisos y más.'],
- publicar:['🚀 Publicar','Pone tu sitio en internet. Eliges la dirección web y quién puede verlo.'],
- cabecera:['🖼 Cabecera','La parte de arriba de la página: título e imagen de fondo. Puede ser Portada, Banner grande, Banner o Solo título.'],
- lienzo:['📄 Lienzo','Tu página. Aquí arrastras y acomodas los bloques. Haz doble clic para insertar rápido.'],
- insertar:['➕ Insertar','Cuadros de texto, imágenes, botones, videos de YouTube, mapas, archivos de Drive y más.'],
- paginas:['📑 Páginas','Crea páginas y subpáginas. Cada una aparece en el menú de navegación.'],
- temas:['🎨 Temas','Cambia el estilo de todo el sitio: colores, tipo de letra y formas.']};
-const edSeen=new Set();
-$$('#ed .pick').forEach(p=>p.onclick=()=>{const k=p.dataset.k;pickOne('#ed .pick',p);p.classList.add('seen');
- if(['insertar','paginas','temas'].includes(k))$$('#ed .tabs span').forEach(t=>t.classList.toggle('on',t===p));
- edSeen.add(k);const n=Math.min(edSeen.size,9);$('#edC').textContent=`${n} de 9`;
- $('#edP').innerHTML=`<h3>${ED[k][0]}</h3><p style="margin:0">${ED[k][1]}</p>`;S.pop(edSeen.size);
- if(edSeen.size===9&&!$('#ed').dataset.done){$('#ed').dataset.done=1;setTimeout(()=>{S.ok();toast('⭐ ¡Ya conoces el editor!')},300)}});
-
-/* ---------- 7 crear paso a paso ---------- */
-let ps=0,psName='',psTitle='';
-const psMsg=['Toca «Ir» para abrir Google Sites.','Toca el «+» para crear un sitio en blanco.','Toca «Sitio sin título» para ponerle nombre.','Toca el título de la cabecera y escribe uno.','En Insertar, toca «Cuadro de texto».','Toca «Publicar».','✔ ¡Listo! Creaste y publicaste tu sitio.'];
-const edTop=()=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)"><span style="width:22px;height:28px;border-radius:4px;background:var(--v)"></span><b id="psNm" style="font:600 16px Fredoka;margin-right:auto;padding:2px 6px;border-radius:6px;cursor:pointer">${esc(psName||'Sitio sin título')}</b><span>↶ 👁 👤+ ⚙</span><span id="psPub" style="background:var(--v);color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer">Publicar</span></div>`;
-const psDraw=()=>{$$('#psL li').forEach((l,i)=>{l.classList.toggle('on',i===ps);l.classList.toggle('done',i<ps)});$('#psM').textContent=psMsg[ps];
- const url=ps===0?'':ps===1?'sites.google.com':ps<6?'sites.google.com/d/…/edit':'sites.google.com/view/'+slug(psName||'mi-sitio');
- let h='';
- if(ps===0)h=`<div style="display:grid;place-items:center;flex:1;gap:12px;text-align:center"><div style="font:700 44px Fredoka;color:var(--b)">Google</div><div style="display:flex;gap:8px;width:min(100%,420px)"><input id="psQ" value="sites.google.com" style="flex:1" aria-label="Barra de direcciones"><button class="btn hint" id="psGo">Ir</button></div></div>`;
- else if(ps===1)h=`<b style="font:600 20px Fredoka">Crear un sitio nuevo</b><div style="display:flex;gap:12px;flex-wrap:wrap"><div style="text-align:center"><div class="tile hint" id="psPlus">+</div><small><b>En blanco</b></small></div><div style="text-align:center"><div class="tpl"></div><small>Portafolio</small></div><div style="text-align:center"><div class="tpl"></div><small>Evento</small></div></div><b style="color:var(--mute)">Sitios recientes</b><div class="ln" style="height:10px;border-radius:5px;background:#e3e9f5;width:70%"></div>`;
- else{h=edTop()+`<div style="background:#eef2f9;padding:12px;flex:1;display:flex;flex-direction:column;gap:10px"><div style="background:linear-gradient(135deg,#12246B,#7B5CE0);color:#fff;border-radius:6px;padding:26px 16px"><b id="psTt" style="font:700 26px Fredoka;cursor:pointer;padding:2px 6px;border-radius:6px">${esc(psTitle||'Título de tu página')}</b></div><div id="psCt" style="background:#fff;border-radius:6px;padding:12px;min-height:70px;color:var(--mute);font-weight:700">${ps>4?'<div class="blk" style="color:var(--ink)">¡Hola! Este es mi primer sitio web. Aquí compartiré mis trabajos de la clase.</div>':'Haz doble clic para insertar contenido'}</div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap"><span id="psTx" style="border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">T Cuadro de texto</span><span style="border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-weight:700">🖼 Imágenes</span><span style="border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-weight:700">▶ YouTube</span></div></div>`}
- $('#psS').innerHTML=`<div class="bar"><i></i><i></i><i></i><div class="url">${url||'&nbsp;'}</div></div><div class="sc">${h}</div>`;
- const hint=id=>{const e=$(id);if(e)e.classList.add('hint')};
- if(ps===0)$('#psGo').onclick=()=>{S.whoosh();ps=1;psDraw()};
- if(ps===1)$('#psPlus').onclick=()=>{S.pop(3);ps=2;psDraw()};
- if(ps===2){hint('#psNm');$('#psNm').onclick=()=>psAsk('Nombre del sitio','Portafolio de Ana',v=>{psName=v;ps=3;psDraw()})}
- if(ps===3){hint('#psTt');$('#psTt').onclick=()=>psAsk('Título de la página','Bienvenidos a mi portafolio',v=>{psTitle=v;ps=4;psDraw()})}
- if(ps===4){hint('#psTx');$('#psTx').onclick=()=>{S.drop();ps=5;psDraw()}}
- if(ps===5){hint('#psPub');$('#psPub').onclick=()=>psAsk('Dirección web: sites.google.com/view/',slug(psName||'mi-sitio'),v=>{psName=psName||v;S.publish();ps=6;psDraw();$('#psS .url').textContent='sites.google.com/view/'+slug(v);toast('🚀 ¡Sitio publicado!');setTimeout(()=>{S.party();confetti()},700)})}
- requestAnimationFrame(fit)};
-const psAsk=(lbl,def,cb)=>{S.tap();const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div><b>${esc(lbl)}</b><input value="${esc(def)}" maxlength="34"><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost">Cancelar</button><button class="btn v">Aceptar</button></div></div>`;
- $('#psS .sc').appendChild(d);const i=d.querySelector('input');i.focus();i.select();
- const ok=()=>{const v=i.value.trim();if(!v){S.edge();return}d.remove();S.ok();cb(v)};
- d.querySelector('.btn.v').onclick=ok;d.querySelector('.btn.ghost').onclick=()=>{d.remove();S.edge()};i.onkeydown=e=>{if(e.key==='Enter')ok()}};
-$('#psR').onclick=()=>{ps=0;psName='';psTitle='';S.whoosh();psDraw()};psDraw();
-
-/* ---------- 8 temas ---------- */
-const TH=[['Simple','Fredoka',['#1E6FE0','#12246B'],['#2BB34A','#14532d'],['#E5484D','#7f1d1d']],['Aristotle','Merriweather',['#0E7490','#083344'],['#7B5CE0','#2a1f6b'],['#B45309','#451a03']],
- ['Diplomat','Playfair Display',['#334155','#0f172a'],['#9f1239','#4c0519'],['#166534','#052e16']],['Vision','Oswald',['#F59E0B','#78350f'],['#06B6D4','#164e63'],['#EC4899','#831843']],
- ['Level','Nunito',['#4F46E5','#1e1b4b'],['#0D9488','#134e4a'],['#EA580C','#7c2d12']],['Impression','Fredoka',['#DB2777','#500724'],['#2563EB','#172554'],['#65A30D','#1a2e05']]];
-const HT=[['Portada',230,'Ocupa casi toda la pantalla: ideal para la página de inicio.'],['Banner grande',170,'Cabecera alta con imagen o color de fondo.'],['Banner',120,'Cabecera más baja: deja más espacio al contenido.'],['Solo título',0,'Sin imagen de fondo: solo el título. Limpio y rápido.']];
-let thI=0,thC=0,thH=1;
-$('#thB').innerHTML=TH.map((t,i)=>`<button data-i="${i}" style="font-family:'${t[1]}'"><i style="background:linear-gradient(135deg,${t[2][1]},${t[2][0]})"></i>${t[0]}</button>`).join('');
-$('#thH').innerHTML=HT.map((h,i)=>`<button data-i="${i}">${h[0]}</button>`).join('');
-const thDraw=()=>{const t=TH[thI],c=t[2+thC],s=$('#thS'),hd=$('#thHd');s.style.setProperty('--sa',c[0]);s.style.setProperty('--sh',c[1]);s.style.setProperty('--sf',`'${t[1]}'`);
- pickOne('#thB button',$$('#thB button')[thI]);pickOne('#thH button',$$('#thH button')[thH]);
- $('#thD').innerHTML=[2,3,4].map((k,j)=>`<button data-j="${j}" class="${j===thC?'on':''}" style="background:${t[k][0]}" aria-label="Color ${j+1}"></button>`).join('');
- $$('#thD button').forEach(b=>b.onclick=()=>{thC=+b.dataset.j;S.pop(thC*3);thDraw()});
- const H=HT[thH];if(H[1]){hd.style.minHeight=H[1]+'px';hd.style.background='';hd.style.color='';hd.style.padding=''}else{hd.style.minHeight='0';hd.style.background='#fff';hd.style.color=c[1];hd.style.padding='16px 22px'}
- $('#thN').innerHTML=`<b>${t[0]}</b> con cabecera <b>${H[0]}</b>: ${H[2]}`;requestAnimationFrame(fit)};
-$$('#thB button').forEach(b=>b.onclick=()=>{thI=+b.dataset.i;thC=0;S.whoosh();thDraw()});
-$$('#thH button').forEach(b=>b.onclick=()=>{thH=+b.dataset.i;thDraw()});thDraw();
-
-/* ---------- 9 insertar ---------- */
-const IN=[['T','Cuadro de texto','Títulos y párrafos. Usa Título, Encabezado y Texto normal para ordenar.','<div class="bi"><b style="font-size:18px">Sobre mí</b><div class="ln" style="width:90%"></div><div class="ln" style="width:70%"></div></div>'],
- ['🖼','Imagen','Sube una foto, tómala de Drive o búscala en Google con licencia libre.','<div class="bi img">🖼</div>'],
- ['🔘','Botón','Un botón que lleva a otra página o enlace. Su texto debe decir a dónde lleva.','<div style="text-align:center"><span class="sbtn">Descargar mi CV</span></div>'],
- ['➖','Divisor','Una línea para separar secciones de la página.','<div class="bi hr"></div>'],
- ['▶','YouTube','Inserta un video de YouTube que se reproduce dentro de tu sitio.','<div class="bi vid">▶</div>'],
- ['📍','Mapa','Muestra una ubicación de Google Maps: tu escuela o tu negocio.','<div class="bi map">📍</div>'],
- ['🗓','Calendario','Un Google Calendar con fechas de entregas o eventos que se actualiza solo.','<div class="bi">🗓 Calendario · <span style="color:var(--mute)">Jue 10: entrega del proyecto</span></div>'],
- ['☰','Formulario','Un Google Forms para encuestas, inscripciones o pedidos.','<div class="bi">☰ Formulario de contacto<div style="background:#fff;border-radius:6px;height:22px;margin-top:6px"></div></div>'],
- ['📄','Docs / Hojas','Un documento, hoja de cálculo o presentación de Drive, siempre actualizado.','<div class="bi">📊 Hoja de cálculo · Mis notas<div class="ln" style="width:95%"></div><div class="ln" style="width:95%"></div></div>'],
- ['🎠','Carrusel','Varias imágenes que pasan una tras otra.','<div class="bi img">◀ 📸 ▶</div>'],
- ['▾','Contraíble','Texto que se abre y se cierra al tocarlo; perfecto para preguntas frecuentes.','<div class="bi">▾ ¿Cómo me contactas?</div>'],
- ['≡','Índice','Tabla de contenido que se arma sola con los títulos de la página.','<div class="bi">≡ Contenido: Sobre mí · Proyectos · Contacto</div>']];
-$('#inB').innerHTML=IN.map((x,i)=>`<button data-i="${i}"><span>${x[0]}</span>${x[1]}</button>`).join('');
-const inEmpty='<div style="border:2px dashed #cfd8ea;border-radius:12px;padding:20px;text-align:center;color:var(--mute);font-weight:700">Página vacía: toca un elemento a la izquierda</div>';
-$('#inC').innerHTML=inEmpty;let inN=0;
-$$('#inB button').forEach(b=>b.onclick=()=>{const x=IN[+b.dataset.i],c=$('#inC');if(!inN)c.innerHTML='';if(inN>=8){c.firstElementChild.remove();inN--}
- const d=document.createElement('div');d.className='blk';d.innerHTML=x[3].replace(/^<div class="bi/,`<div class="bi`);d.firstElementChild.insertAdjacentHTML('beforeend',`<span class="t" style="position:absolute;right:8px;top:6px;font:800 11px Nunito;color:#fff;background:var(--v);padding:1px 8px;border-radius:10px">${esc(x[1])}</span>`);
- d.firstElementChild.style.position='relative';c.appendChild(d);c.scrollTop=c.scrollHeight;inN++;b.classList.add('used');S.drop();S.pop(+b.dataset.i);
- $('#inP').innerHTML=`<h3>${x[0]} ${x[1]}</h3><p style="margin:0">${x[2]}</p>`;requestAnimationFrame(fit)});
-$('#inR').onclick=()=>{inN=0;$('#inC').innerHTML=inEmpty;$$('#inB button').forEach(b=>b.classList.remove('used'));S.whoosh()};
-
-/* ---------- 10 páginas ---------- */
-let PG=[['Inicio',0],['Productos',0],['Bebidas',1],['Contacto',0]],pgOn=0,pgMode='top';
-const pgDraw=()=>{$('#pgL').innerHTML=PG.map((p,i)=>`<div class="${p[1]?'sub':''}">${p[1]?'↳':'📄'} ${esc(p[0])}${i===0?'<small>🏠 Página principal</small>':`<button data-i="${i}" aria-label="Quitar">✕</button>`}</div>`).join('');
- $$('#pgL button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;let n=1;if(!PG[i][1])while(PG[i+n]&&PG[i+n][1])n++;PG.splice(i,n);pgOn=0;S.edge();pgDraw()});
- const s=$('#pgSite');s.classList.toggle('side',pgMode==='side');
- const subs=i=>{const r=[];for(let k=i+1;PG[k]&&PG[k][1];k++)r.push(k);return r};
- let nv=`<span class="sitename">Don Pepe</span>`;
- PG.forEach((p,i)=>{if(pgMode==='side'){nv+=`<span data-i="${i}" class="${i===pgOn?'on':''} ${p[1]?'sb':''}">${esc(p[0])}</span>`;return}if(p[1])return;const ss=subs(i);
-  if(!ss.length){nv+=`<span data-i="${i}" class="${i===pgOn?'on':''}">${esc(p[0])}</span>`;return}
-  const act=i===pgOn||ss.includes(pgOn);nv+=`<span class="dd ${act?'on':''}"><span data-i="${i}" style="padding:0">${esc(p[0])}</span> <span class="tg" style="padding:0">▾</span><span class="ddm">${ss.map(k=>`<span data-i="${k}" class="${k===pgOn?'on':''}">${esc(PG[k][0])}</span>`).join('')}</span></span>`});
- $('#pgV').innerHTML=nv;
- $$('#pgV .dd .tg').forEach(t=>t.onclick=e=>{e.stopPropagation();t.parentElement.classList.toggle('open');S.click()});
- $$('#pgV span[data-i]').forEach(x=>x.onclick=e=>{e.stopPropagation();pgOn=+x.dataset.i;S.tap();pgDraw()});
- const p=PG[pgOn]||PG[0];$('#pgH').textContent=p[0];let par='';if(p[1])for(let k=pgOn;k>=0;k--)if(!PG[k][1]){par=slug(PG[k][0])+'/';break}
- $('#pgU').textContent=pgOn===0?'inicio':par+slug(p[0]);
- const top=PG.filter(x=>!x[1]).length;$('#pgT').className=top>7?'warn':'good';$('#pgT').innerHTML=top>7?`⚠ Ya tienes <b>${top} páginas principales</b>. Agrupa algunas como subpáginas.`:`Tip: entre <b>4 y 7 páginas</b> en el menú. Tienes <b>${top}</b> principales y <b>${PG.length-top}</b> subpáginas.`;requestAnimationFrame(fit)};
-const pgAdd=sub=>{const v=$('#pgI').value.trim();if(!v){S.edge();$('#pgI').focus();toast('Escribe el nombre de la página');return}
- if(PG.some(p=>p[0].toLowerCase()===v.toLowerCase())){S.no();toast('Ya existe una página con ese nombre');return}
- if(sub&&PG.length<2){S.no();toast('Primero crea una página principal además de Inicio');return}
- PG.push([v,sub?1:0]);pgOn=PG.length-1;$('#pgI').value='';S.pop(PG.length);S.drop();pgDraw()};
-$('#pgA').onclick=()=>pgAdd(0);$('#pgS').onclick=()=>pgAdd(1);$('#pgI').onkeydown=e=>{if(e.key==='Enter')pgAdd(0)};
-$$('#pgN button').forEach(b=>b.onclick=()=>{pgMode=b.dataset.m;pickOne('#pgN button',b);S.whoosh();pgDraw()});pgDraw();
-
-/* ---------- 11 usabilidad ---------- */
+/* ---------- 10 usabilidad ---------- */
 const UE=[['Título gritando','«BIENVENIDOS!!!!!» no dice qué es el sitio y amarillo sobre colores fuertes casi no se lee.','Pon un título claro: «Club de Robótica del Liceo».'],
  ['Menú con 11 páginas','Demasiadas opciones: el visitante no sabe dónde tocar.','Deja 4–7 páginas y agrupa el resto como subpáginas.'],
  ['Párrafo largo en MAYÚSCULAS','Cansa la vista y parece que estás gritando.','Usa frases cortas, minúsculas y separa en párrafos o viñetas.'],
@@ -877,48 +787,101 @@ $('.bad').addEventListener('click',e=>{if(!e.target.closest('.sus'))S.no()});
 $('#usbR').onclick=()=>{ueF=[];$$('.bad .sus').forEach(s=>{s.classList.remove('found');delete s.dataset.n});S.whoosh();ueDraw()};
 $('#usbH').onclick=()=>{S.tap();const left=$$('.bad .sus').filter(s=>!s.classList.contains('found'));if(!left.length)return;const s=left[0];s.classList.add('hint');setTimeout(()=>s.classList.remove('hint'),2200)};ueDraw();
 
-/* ---------- 12 dispositivos ---------- */
+/* ---------- 11 dispositivos ---------- */
 const DV={pc:['🖥 Computadora','Menú completo arriba y tres tarjetas en fila. Hay espacio de sobra.'],tab:['📱 Tableta','Las tarjetas se acomodan en dos columnas para que no queden apretadas.'],tel:['📲 Teléfono','El menú se esconde en el botón ☰ y todo queda en una sola columna. Toca ☰ para abrirlo.']};
 $$('#dvC button').forEach(b=>b.onclick=()=>{const d=b.dataset.d;pickOne('#dvC button',b);$('#dvF').className='frame '+(d==='pc'?'':d);$('#dvP').innerHTML=`<h3>${DV[d][0]}</h3><p style="margin:0">${DV[d][1]}</p>`;S.whoosh();setTimeout(fit,650)});
 $('#dvH').onclick=()=>{$('#dvF').classList.toggle('open');S.tap()};$('#dvP').innerHTML=`<h3>${DV.pc[0]}</h3><p style="margin:0">${DV.pc[1]}</p>`;
 
-/* ---------- 13 publicar ---------- */
-const VI=[['🌍','Todos','Cualquier persona en internet con el enlace.'],['🏫','Tu organización','Solo cuentas de tu escuela o empresa.'],['🔒','Restringido','Solo las personas que tú agregues.']];
-let pbVi=0,pbPub=false;
-$('#pbV').innerHTML=VI.map((v,i)=>`<button data-i="${i}" class="${i?'':'on'}"><i>${v[0]}</i><span><b>${v[1]}</b><br><small style="color:var(--mute)">${v[2]}</small></span></button>`).join('');
-$$('#pbV button').forEach(b=>b.onclick=()=>{pbVi=+b.dataset.i;pickOne('#pbV button',b);S.click()});
-const pbChk=()=>{const v=$('#pbI').value,ok=/^[a-z0-9-]{3,}$/.test(v);$('#pbA').classList.toggle('bad',!ok);
- $('#pbM').innerHTML=ok?`✔ Así quedará: <b style="color:var(--v)">sites.google.com/view/${esc(v)}</b>`:`✘ Usa solo minúsculas, números y guiones (sin espacios ni tildes). Sugerencia: <b>${esc(slug(v)||'mi-sitio')}</b>`;return ok};
-$('#pbI').oninput=pbChk;pbChk();
-$('#pbB').onclick=()=>{if(!pbChk()){S.no();$('#pbA').animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});return}
- pbPub=true;S.publish();const L=$('#pbL');L.className='live on';L.innerHTML=`🟢 Publicado · ${VI[pbVi][0]} ${VI[pbVi][1]}<br><span style="font:500 15px var(--mono)">sites.google.com/view/${esc($('#pbI').value)}</span>`;toast('🚀 ¡Sitio publicado!');setTimeout(confetti,300)};
-$('#pbE').onclick=()=>{if(!pbPub){toast('Primero publica el sitio');S.edge();return}const L=$('#pbL');L.className='live chg';L.innerHTML='🟡 Hay cambios sin publicar. Los visitantes aún ven la versión anterior. Toca Publicar otra vez.';S.drop()};
+/* ---------- 4 ¿sirve para esto? ---------- */
+const SN=[['El portafolio de un estudiante para pedir una pasantía',1,'Perfecto: muestras tus trabajos con un solo enlace.'],
+ ['Una tienda en línea que cobra con tarjeta',0,'Sites no trae carrito ni pagos. Para vender se usan Shopify, Wix o similares.'],
+ ['La página del club de lectura del liceo',1,'Ideal: información, fechas y fotos del club en un solo lugar.'],
+ ['Una red social con perfiles y mensajes privados',0,'Sites no tiene usuarios, chats ni perfiles para los visitantes.'],
+ ['El portal interno de una oficina con políticas y formularios',1,'Es uno de sus usos más comunes: la intranet de la empresa.'],
+ ['Un blog donde los lectores dejan comentarios',0,'Los visitantes no pueden comentar. Para un blog es mejor Blogger o WordPress.'],
+ ['La página de un evento con mapa, programa y formulario',1,'Muy útil: inserta Google Maps y un Formulario de confirmación.'],
+ ['Una aplicación para pedir comida a domicilio',0,'Una app necesita programación y bases de datos; Sites solo hace páginas informativas.']];
+let si=0,ss=0,sl=false,sT=0;
+const snBar=()=>$('#snP').innerHTML=SN.map((q,i)=>`<i class="${i<si?(q.r?'ok':'no'):''}"></i>`).join('');
+const snDraw=()=>{sl=false;const q=SN[si];$('#snN').textContent=`Caso ${si+1} de ${SN.length}`;$('#snQ').className='sit';$('#snQ').textContent=q[0];$('#snF').textContent='';$('#snR').style.display='none';$('#snA').style.display='';
+ $$('#snA button').forEach(b=>b.className='');snBar();requestAnimationFrame(fit)};
+$$('#snA button').forEach(b=>b.onclick=()=>{if(sl)return;sl=true;const q=SN[si],ok=+b.dataset.v===q[1];q.r=ok;b.classList.add(ok?'ok':'no');$$('#snA button')[q[1]?0:1].classList.add('ok');$('#snQ').classList.add(ok?'ok':'no');
+ if(ok)ss++;ok?S.ok():S.no();$('#snS').textContent=ss;$('#snF').textContent=(ok?'✔ ':'✘ ')+q[2];
+ const li=document.createElement('li');li.textContent=q[0];$(q[1]?'#snY':'#snNo').appendChild(li);
+ const tk=sT;setTimeout(()=>{if(tk!==sT)return;si++;if(si<SN.length)snDraw();else{snBar();$('#snQ').className='sit ok';$('#snQ').textContent=`Resultado: ${ss} de ${SN.length}`;$('#snA').style.display='none';$('#snF').textContent=ss>=6?'¡Excelente! Ya sabes cuándo usar Google Sites.':'¡Bien! Repasa las listas de la derecha.';$('#snR').style.display='';if(ss>=6){S.party();confetti()}}requestAnimationFrame(fit)},2600)});
+$('#snR').onclick=()=>{sT++;si=0;ss=0;SN.forEach(q=>delete q.r);$('#snS').textContent=0;$('#snY').innerHTML='';$('#snNo').innerHTML='';S.whoosh();snDraw()};snDraw();
 
-/* ---------- 14 por qué un ofimático ---------- */
-flips('#ofG',[['🏢','Intranets','Las oficinas usan Sites para portales internos de empleados.'],['🗂️','Centraliza','Une documentos, formularios y calendarios en un solo enlace.'],
- ['💼','Empleabilidad','Google Workspace es común en empresas: saber usarlo suma puntos.'],['💸','Ahorra costos','La empresa no paga diseñador ni hosting para lo básico.']]);
+/* ---------- 7 desventajas ---------- */
+flips('#dsG',[['🎨','Diseño limitado','Pocos temas y menos libertad para acomodar todo a tu gusto que en Wix o programando.'],['🛒','Sin tienda en línea','No trae carrito de compras ni pagos con tarjeta.'],
+ ['💬','Sin comentarios','Los visitantes no pueden comentar y no tiene un blog incorporado.'],['📶','Necesita internet','Para editar y para ver el sitio hace falta conexión.'],
+ ['🏷️','Dominio propio aparte','Una dirección como www.minegocio.com hay que comprarla por separado.'],['🔎','Poco visible en buscadores','Tiene pocas herramientas para aparecer arriba en Google y estadísticas básicas.'],
+ ['🧩','Sin complementos','No se pueden instalar extensiones como en WordPress.'],['🔐','Depende de tu cuenta','El sitio vive en tu Drive: si pierdes la cuenta, pierdes el sitio.']]);
+$('#dsAll').onclick=()=>{const fl=$$('#dsG .flip'),any=fl.some(f=>!f.classList.contains('on'));fl.forEach((f,i)=>setTimeout(()=>{f.classList.toggle('on',any);S.pop(i)},i*90))};
+
+/* ---------- 8 balanza ---------- */
+const BL=[['Es gratis',1],['Pocas opciones de diseño',0],['No hay que programar',1],['No permite vender con pagos en línea',0],['Se ve bien en el celular',1],
+ ['Los visitantes no pueden comentar',0],['Varias personas editan a la vez',1],['Necesita conexión a internet',0],['Se conecta con Drive, YouTube y Maps',1],['El dominio propio se compra aparte',0]];
+let blOrd=[],blSel=null,blIn=[[],[]];
+const blShuffle=()=>{blOrd=BL.map((_,i)=>i).sort(()=>Math.random()-.5)};
+const blDraw=()=>{const left=blOrd.filter(i=>!blIn[0].includes(i)&&!blIn[1].includes(i));
+ $('#blF').innerHTML=left.map(i=>`<button data-i="${i}" class="${blSel===i?'sel':''}">${BL[i][0]}</button>`).join('');
+ $$('#blF button').forEach(b=>b.onclick=()=>{blSel=+b.dataset.i;S.click();$('#blM').textContent=`Tomaste «${BL[blSel][0]}». ¿A qué plato va?`;blDraw()});
+ $('#blVn').textContent=blIn[1].length;$('#blDn').textContent=blIn[0].length;const n=blIn[0].length+blIn[1].length;$('#blC').textContent=`${n} de 10`;
+ const d=(blIn[0].length-blIn[1].length)*4;$('#blBeam').style.transform=`rotate(${-d}deg)`;$('#blV').style.transform=`translateY(${d*2.4}px)`;$('#blD').style.transform=`translateY(${-d*2.4}px)`;
+ $$('.pan').forEach(p=>p.classList.toggle('ready',blSel!==null));
+ if(n===10){$('#blEnd').hidden=false;$('#blEnd').innerHTML='⚖️ <b>5 ventajas y 5 desventajas</b>: la balanza queda pareja. Lo importante es elegir Google Sites <b>cuando sus ventajas pesan más</b> para lo que necesitas.'}else $('#blEnd').hidden=true;requestAnimationFrame(fit)};
+$$('.pan').forEach(p=>p.onclick=()=>{if(blSel===null){S.edge();$('#blM').textContent='Primero toca una frase.';return}const k=+p.dataset.k;
+ if(BL[blSel][1]===k){blIn[k].push(blSel);blSel=null;S.drop();setTimeout(S.ok,150);$('#blM').textContent='✔ ¡Correcto!';p.classList.add('ok');setTimeout(()=>p.classList.remove('ok'),700);blDraw();if(blIn[0].length+blIn[1].length===10){S.party();confetti()}}
+ else{S.no();p.classList.add('bad');$('#blM').textContent=`✘ «${BL[blSel][0]}» no va ahí. Piénsalo otra vez.`;setTimeout(()=>p.classList.remove('bad'),450)}});
+$('#blR').onclick=()=>{blSel=null;blIn=[[],[]];blShuffle();$('#blM').textContent='Toca una frase para tomarla.';S.whoosh();blDraw()};blShuffle();blDraw();
+
+/* ---------- 9 mitos ---------- */
+const MY=[['Hay que saber programar para usar Google Sites.',0,'Se hace con clics y bloques, como una presentación.'],['Es gratis con una cuenta de Google.',1,'No pagas hosting ni plan mensual.'],
+ ['Solo se ve bien en computadoras.',0,'Se adapta solo a tableta y celular.'],['Sirve para montar una tienda con pagos en línea.',0,'No trae carrito ni pagos con tarjeta.'],
+ ['Varias personas pueden editar el mismo sitio.',1,'Se comparte como editor, igual que un Doc.'],['Todo lo que publiques lo verá cualquier persona.',0,'Tú decides: todos, tu organización o solo quien agregues.'],
+ ['Para editar el sitio necesitas internet.',1,'Se edita en línea desde el navegador.'],['El dominio propio .com viene gratis con Sites.',0,'La dirección gratis es sites.google.com/view/…; un .com se compra aparte.']];
+let myN=0,myOk=0;
+$('#myG').innerHTML=MY.map((m,i)=>`<div class="myth" data-i="${i}"><span class="tag"></span><p>«${m[0]}»</p><div class="mb"><button data-v="0">🦄 Mito</button><button data-v="1">✅ Realidad</button></div><div class="ex">${m[2]}</div></div>`).join('');
+$$('#myG .mb button').forEach(b=>b.onclick=()=>{const c=b.closest('.myth'),m=MY[+c.dataset.i],ok=+b.dataset.v===m[1];c.classList.add('done',ok?'ok':'no');
+ const t=c.querySelector('.tag');t.textContent=(ok?'✔ ':'✘ ')+(m[1]?'Realidad':'Mito');t.style.background=ok?'var(--g)':'var(--r)';ok?S.ok():S.no();myN++;if(ok)myOk++;
+ $('#myC').textContent=`${myN} de 8`;if(myN===8){setTimeout(()=>{toast(`🧠 Acertaste ${myOk} de 8`);if(myOk>=6){S.party();confetti()}},500)}requestAnimationFrame(fit)});
+
+/* ---------- 12 uso responsable ---------- */
+const RP=[['Tus proyectos y trabajos de la clase',1,'Sí: es justo para lo que sirve un portafolio.'],['La dirección exacta de tu casa',0,'No: es un dato privado que pone en riesgo tu seguridad.'],
+ ['Un correo de estudio para que te contacten',1,'Sí: mejor un correo de estudio que tus datos personales.'],['Tu número de cédula',0,'No: con ese dato pueden suplantar tu identidad.'],
+ ['Una foto de tu grupo sin pedirles permiso',0,'No: cada persona decide si quiere aparecer en internet.'],['Tus habilidades: Excel, Drive y Sites',1,'Sí: muestra lo que sabes hacer.'],
+ ['Una canción famosa de fondo, sin permiso',0,'No: tiene derechos de autor.'],['Imágenes libres con su crédito',1,'Sí: así respetas al autor.']];
+let rpN=0;
+$('#rpL').innerHTML=RP.map((r,i)=>`<div data-i="${i}"><span>${r[0]}</span><span class="bt"><button data-v="1">✅ Sí</button><button data-v="0">🚫 No</button></span><small>${r[2]}</small></div>`).join('');
+$$('#rpL button').forEach(b=>b.onclick=()=>{const d=b.closest('[data-i]'),r=RP[+d.dataset.i],ok=+b.dataset.v===r[1];d.classList.add('done',ok?'ok':'no');ok?S.ok():S.no();rpN++;$('#rpC').textContent=`${rpN} de 8`;
+ if(rpN===8)setTimeout(()=>toast('🛡️ ¡Ya sabes qué publicar y qué no!'),400);requestAnimationFrame(fit)});
+
+/* ---------- 13 ofimático ---------- */
+flips('#ofG',[['🏢','Intranets','Las oficinas crean portales internos con políticas, directorio y formularios.'],['🗂️','Centraliza','Une documentos, hojas, calendarios y formularios en un solo enlace.'],
+ ['💼','Empleabilidad','Muchas empresas trabajan con Google Workspace: saber usarlo suma puntos.'],['💸','Ahorra costos','La empresa no paga diseñador ni hosting para lo básico.'],
+ ['📢','Comunica','Publica avisos, horarios y noticias para todo el equipo.'],['📊','Presenta resultados','Muestra informes y gráficos de Hojas de cálculo a la gerencia, siempre actualizados.']]);
+
+/* ---------- 14 qué herramienta ---------- */
 const GM=[['Tu jefe quiere un portal con las políticas, el directorio y los formularios de la empresa.',0],['Necesitas recoger la talla de camiseta de 40 empleados.',2],
  ['Debes redactar un acta de reunión y que dos compañeros la corrijan.',1],['Quieres guardar las facturas escaneadas del mes en carpetas.',3],
- ['Un cliente pide ver el catálogo de productos con fotos desde su celular.',0],['El equipo debe escribir juntos un informe de ventas de 3 páginas.',1]];
+ ['Un cliente quiere ver el catálogo de productos con fotos desde su celular.',0],['El equipo debe escribir juntos un informe de ventas de 3 páginas.',1],
+ ['La escuela quiere saber qué deporte prefieren los estudiantes.',2],['El club de robótica quiere mostrar sus proyectos y premios al público.',0]];
 const GO=[['🌐','Sites'],['📝','Docs'],['☰','Formularios'],['📁','Drive']];
 let gi=0,gs=0,gl=false,gT=0;
 const gmBar=()=>$('#gmP').innerHTML=GM.map((q,i)=>`<i class="${i<gi?(q.r?'ok':'no'):''}"></i>`).join('');
-const gmDraw=()=>{gl=false;const q=GM[gi];$('#gmN').textContent=`¿Qué herramienta usarías? ${gi+1} de ${GM.length}`;$('#gmQ').className='sit';$('#gmQ').textContent=q[0];$('#gmF').textContent='';$('#gmR').style.display='none';gmBar();
+const gmDraw=()=>{gl=false;const q=GM[gi];$('#gmN').textContent=`Tarea ${gi+1} de ${GM.length}`;$('#gmQ').className='sit';$('#gmQ').textContent=q[0];$('#gmF').textContent='';$('#gmR').style.display='none';gmBar();
  $('#gmA').style.display='';$('#gmA').innerHTML=GO.map((o,i)=>`<button data-i="${i}">${o[0]} ${o[1]}</button>`).join('');
  $$('#gmA button').forEach(b=>b.onclick=()=>{if(gl)return;gl=true;const ok=+b.dataset.i===q[1];q.r=ok;b.classList.add(ok?'ok':'no');$$('#gmA button')[q[1]].classList.add('ok');$('#gmQ').classList.add(ok?'ok':'no');
-  if(ok)gs++;try{ok?S.ok():S.no()}catch(e){}$('#gmS').textContent=gs;$('#gmF').textContent=ok?'✔ ¡Correcto!':`✘ Mejor con ${GO[q[1]][1]}.`;
-  const tk=gT;setTimeout(()=>{if(tk!==gT)return;gi++;if(gi<GM.length)gmDraw();else{gmBar();$('#gmQ').className='sit ok';$('#gmQ').textContent=`Resultado: ${gs} de ${GM.length}`;$('#gmA').style.display='none';$('#gmF').textContent=gs>=5?'¡Excelente! Ya piensas como un ofimático.':'¡Bien! Cada herramienta tiene su momento.';$('#gmR').style.display='';if(gs>=5){S.party();confetti()}}requestAnimationFrame(fit)},1600)})};
+  if(ok)gs++;ok?S.ok():S.no();$('#gmS').textContent=gs;$('#gmF').textContent=ok?'✔ ¡Correcto!':`✘ Mejor con ${GO[q[1]][1]}.`;
+  const tk=gT;setTimeout(()=>{if(tk!==gT)return;gi++;if(gi<GM.length)gmDraw();else{gmBar();$('#gmQ').className='sit ok';$('#gmQ').textContent=`Resultado: ${gs} de ${GM.length}`;$('#gmA').style.display='none';$('#gmF').textContent=gs>=6?'¡Excelente! Ya piensas como un ofimático.':'¡Bien! Cada herramienta tiene su momento.';$('#gmR').style.display='';if(gs>=6){S.party();confetti()}}requestAnimationFrame(fit)},1600)})};
 $('#gmR').onclick=()=>{gT++;gi=0;gs=0;GM.forEach(q=>delete q.r);$('#gmS').textContent=0;gmDraw()};gmDraw();
 
-/* ---------- 15 misión ---------- */
-const MS=['Crea un sitio nuevo llamado «Portafolio de» y tu nombre','Elige un tema y una cabecera tipo Banner','Agrega las páginas Inicio, Mis trabajos y Contacto','En Inicio: un cuadro de texto «Sobre mí» y una imagen','En Mis trabajos: inserta un archivo de tu Drive','Revisa en Vista previa 👁 cómo se ve en el teléfono','Publícalo y envía el enlace a tu profesor'];
-const msOn=new Set();
-$('#msL').innerHTML=MS.map((m,i)=>`<li data-i="${i}"><b>${i+1}</b>${m}</li>`).join('');
-$$('#msL li').forEach(l=>l.onclick=()=>{const i=+l.dataset.i;msOn.has(i)?msOn.delete(i):msOn.add(i);l.classList.toggle('on');l.querySelector('b').textContent=msOn.has(i)?'✓':i+1;
- $('#msB').style.width=msOn.size/MS.length*100+'%';if(msOn.has(i))S.pop(msOn.size);else S.edge();if(msOn.size===MS.length){S.publish();setTimeout(confetti,400);toast('🏆 ¡Misión cumplida!')}});
+/* ---------- 15 cierre ---------- */
 $('#msI').oninput=()=>{const v=$('#msI').value.trim();$('#msT').textContent='Portafolio de '+(v||'Tu Nombre');$('#msU').textContent='portafolio-'+(slug(v)||'tunombre')};
-$('#party').onclick=()=>{S.party();confetti();toast('🌐 ¡A crear tu sitio!')};
+$('#party').onclick=()=>{S.party();confetti();toast('🌐 ¡Gracias por participar!')};
 $('#crB').onclick=()=>{$('#crL').hidden=!$('#crL').hidden};
+let finT=[];enter['Cierre']=()=>{finT.forEach(clearTimeout);finT=[setTimeout(()=>{if(slides[cur].dataset.t==='Cierre'){S.publish();setTimeout(confetti,500)}},700)]};
+
 
 /* ---------- inicio ---------- */
 const h0=parseInt((location.hash.match(/^#l(\d+)$/)||[])[1]);go(h0?h0-1:0,true);
