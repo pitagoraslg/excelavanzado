@@ -57,8 +57,10 @@ main{height:calc(100dvh - 78px);padding:16px}
 .bwrap h3 small{font:800 clamp(13px,.9vw,16px) Nunito;color:var(--mute)}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.6vw,12px);perspective:800px;container-type:inline-size}
 .t{aspect-ratio:1.45;border-radius:12px;color:#fff;display:grid;place-items:center;text-align:center;padding:4px;font:800 clamp(12px,2.5cqi,26px)/1.1 Nunito;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;box-shadow:0 4px 0 #0003,inset 0 -3px 0 #0002;text-shadow:0 1px 2px #0004}
-.t.fl{animation:flp .32s ease-out}
-@keyframes flp{0%{transform:rotateX(90deg);filter:brightness(1.4)}100%{transform:none}}
+.t span{display:block}
+.t.fl span{animation:blink .5s linear}
+@keyframes blink{0%{opacity:0}20%{opacity:1}40%{opacity:.1}60%{opacity:1}80%{opacity:.35}100%{opacity:1}}
+.t{transition:background-color .2s}
 .board.off .t{filter:grayscale(.85)}
 .panel{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;max-height:calc(100dvh - 112px);overflow:auto}
 .panel h3{font-size:clamp(20px,1.6vw,28px);margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
@@ -193,7 +195,7 @@ function vistaJuego(){if(vista!=='juego'){vista='juego';shown=-1;
    <div class="board" id="board">${Array.from({length:N},()=>'<div class="t"></div>').join('')}</div></div>
    <div class="panel"><h3>Ranking en vivo <small id="rkN"></small></h3><div class="rk" id="rk"></div></div></div>`}
   pintarRanking();$('#board').classList.toggle('off',terminado())}
-function pintarTablero(tick){shown=tick;const c=ATRAPA.tablero(E.ronda,tick);$$('#board .t').forEach((t,i)=>{t.style.background=c[i].c;t.textContent=c[i].w;t.classList.remove('fl');void t.offsetWidth;t.classList.add('fl')});
+function pintarTablero(tick){shown=tick;const c=ATRAPA.tablero(E.ronda,tick);$$('#board .t').forEach((t,i)=>{t.style.background=c[i].c;t.innerHTML=`<span>${esc(c[i].w)}</span>`;t.classList.remove('fl');void t.offsetWidth;t.classList.add('fl')});
   const nd=c.filter(x=>x.d).length;$('#tkN').textContent=`ronda de palabras n.º ${tick+1}`}
 function pintarRanking(){const R=ATRAPA.ranking(J);$('#rkN').textContent=`${R.length} jugadores`;
   $('#rk').innerHTML=R.map((r,k)=>`<div class="${r.p>=META?'fin':''} ${(prevPts[r.id]!==undefined&&r.p>prevPts[r.id])?'up':''}"><span class="bar" style="width:${Math.min(100,r.p/META*100)}%"></span><span class="pos">${r.p>=META?'🏁':r.p>0&&k<3?['🥇','🥈','🥉'][k]:k+1}</span><span class="n"><i style="background:${ATRAPA.color(r.id)}"></i>${esc(r.n)}</span><span class="p">${r.p}<small>${r.p>=META?marca(r.t):`✔${r.ok} ✖${r.mal}`}</small></span></div>`).join('')||'<p style="color:var(--mute)">Nadie conectado.</p>';

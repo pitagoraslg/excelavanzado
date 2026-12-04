@@ -64,15 +64,21 @@ button{font:inherit;cursor:pointer}
 .goal{text-align:center;font:700 clamp(15px,2.2vw,20px) Fredoka;margin:0 0 8px}
 .goal em{font-style:normal;color:var(--g)}
 .board{--bw:min(calc(100vw - 24px),900px);width:var(--bw);margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1vw,10px);container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none;perspective:700px}
-.board.shake{animation:shk .35s}
+.board.shake{animation:redf .45s}
+@keyframes redf{0%,60%{outline:4px solid var(--r);outline-offset:5px;border-radius:12px}}
 @keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .t{position:relative;aspect-ratio:1.3;border:0;border-radius:clamp(8px,1.6cqi,14px);color:#fff;padding:4px;display:grid;place-items:center;text-align:center;font:800 clamp(10px,2.9cqi,24px)/1.1 Nunito;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;box-shadow:0 4px 0 #0003,inset 0 -3px 0 #0002;transition:transform .08s,filter .2s;text-shadow:0 1px 2px #0004}
-.t:active{transform:scale(.94)}
-.t.fl{animation:flp .32s ease-out}
-@keyframes flp{0%{transform:rotateX(90deg);filter:brightness(1.4)}100%{transform:none}}
+.t:active{filter:brightness(1.15)}
+.t span{display:block}
+.t.fl span{animation:blink .5s linear}
+@keyframes blink{0%{opacity:0}20%{opacity:1}40%{opacity:.1}60%{opacity:1}80%{opacity:.35}100%{opacity:1}}
+.t{transition:background-color .2s,filter .2s}
+.terms{display:flex;flex-wrap:wrap;gap:5px}
+.terms span{background:#e5f6ec;color:#127a43;border:1px solid #bfe6cf;border-radius:14px;padding:2px 9px;font-weight:800;font-size:13px;transition:all .3s}
+.terms span.got{background:var(--g);color:#fff;border-color:var(--g)}
 .t.got{background:#fff!important;color:var(--g);box-shadow:0 0 0 4px var(--g);text-shadow:none}
 .t.got::after{content:"+1";position:absolute;top:-6px;right:-4px;background:var(--g);color:#fff;border-radius:10px;padding:0 6px;font:800 13px Nunito;animation:pf .6s ease-out}
-.t.bad{background:#fff!important;color:var(--r);box-shadow:0 0 0 4px var(--r);text-shadow:none;animation:shk .3s}
+.t.bad{background:#fff!important;color:var(--r);box-shadow:0 0 0 4px var(--r);text-shadow:none}
 .t.bad::after{content:"−1";position:absolute;top:-6px;right:-4px;background:var(--r);color:#fff;border-radius:10px;padding:0 6px;font:800 13px Nunito;animation:pf .6s ease-out}
 @keyframes pf{from{transform:translateY(8px) scale(.5);opacity:0}}
 .board.off .t{filter:grayscale(.85) brightness(1.05);pointer-events:none}
@@ -188,6 +194,7 @@ button{font:inherit;cursor:pointer}
    <div class="leg"><span>✅ Drive +1</span><span>❌ Otra cosa −1</span><span id="lgS">✔ 0 · ✖ 0</span></div>
   </div>
   <div class="side">
+   <div class="panel"><h3>Términos de Google Drive <small id="tmN"></small></h3><p class="help" style="text-align:left;margin:0 0 8px">Solo estas palabras suman. En verde, las que ya atrapaste.</p><div class="terms" id="terms"></div></div>
    <div class="panel"><h3>Ranking en vivo <small id="rkN"></small></h3><div class="rk" id="rk"></div></div>
   </div>
  </div>
@@ -257,7 +264,7 @@ function practicar(){const n=$('#nom').value.trim().replace(/\s+/g,' ')||'Tú';
   me={ronda:'p'+Date.now(),id:'yo',n};try{localStorage.setItem(LS+':pn',n)}catch(e){}
   E={ronda:me.ronda,iniciado:true,inicio:Date.now()+CUENTA,dur:DUR0};J={yo:{n,c:0,p:0,ok:0,mal:0,t:0}};
   yo={p:0,ok:0,mal:0,t:0};cargado=true;metaShown=false;wasOver=false;endClosed=false;cdShown=-1;shown=-1;cel=null;lastSec=null;
-  bEl.classList.remove('off');$('#ovEnd').classList.remove('on');musica.stop();ATRAPA.unlock();render()}
+  bEl.classList.remove('off');$('#ovEnd').classList.remove('on');musica.stop();ATRAPA.unlock();atr.clear();pintarTerms();render()}
 if(PRACT){try{const pn=localStorage.getItem(LS+':pn');if(pn)$('#nom').value=pn}catch(e){}
   $('#sJoin .sub').innerHTML='<b>Modo práctica</b>: juega solo para entrenar. Atrapa <b>30 términos de Google Drive</b> en 2 minutos.';
   $('#sJoin label').textContent='Tu nombre (opcional)';$('#bJoin').textContent='▶ Practicar';
@@ -280,13 +287,15 @@ $('#nom').addEventListener('keydown',e=>{if(e.key==='Enter')$('#bJoin').click()}
 const bEl=$('#board');
 bEl.innerHTML=Array.from({length:N},(_,i)=>`<button class="t" data-i="${i}" style="background:#9aa4b8"><span></span></button>`).join('');
 const tiles=$$('#board .t');
+const atr=new Set(),TERMS=[...ATRAPA.DRIVE].sort((a,b)=>a.localeCompare(b,'es'));
+const pintarTerms=()=>{$('#terms').innerHTML=TERMS.map(w=>`<span class="${atr.has(w)?'got':''}">${esc(w)}</span>`).join('');$('#tmN').textContent=`${atr.size}/${TERMS.length}`};pintarTerms();
 const terminado=()=>{if(!E.iniciado||!E.inicio)return false;if(now()>=E.inicio+DUR())return true;const L=Object.values(J).filter(j=>j&&j.n);return L.length>0&&L.every(j=>(j.p||0)>=META)};
 const jugando=()=>E.iniciado&&!E.final&&E.inicio&&now()>=E.inicio&&!terminado()&&yo.p<META;
 function pintarTablero(tick){cel=ATRAPA.tablero(E.ronda,tick);shown=tick;caught=new Set();
   tiles.forEach((t,i)=>{const c=cel[i];t.className='t';t.style.background=c.c;t.firstChild.textContent=c.w;void t.offsetWidth;t.classList.add('fl')})}
 bEl.addEventListener('pointerdown',e=>{const t=e.target.closest('.t');if(!t||!cel||!jugando())return;e.preventDefault();
   const i=+t.dataset.i;if(caught.has(i))return;caught.add(i);const c=cel[i];
-  if(c.d){yo.p++;yo.ok++;t.classList.add('got');S.atrapa(yo.p)}
+  if(c.d){yo.p++;yo.ok++;t.classList.add('got');S.atrapa(yo.p);atr.add(c.w);pintarTerms()}
   else{yo.p=Math.max(0,yo.p-1);yo.mal++;t.classList.add('bad');S.mal();bEl.classList.remove('shake');void bEl.offsetWidth;bEl.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(60)}catch(_){}}
   yo.t=now()-E.inicio;
   const pb=$('#pBox');pb.classList.remove('bump','down');void pb.offsetWidth;pb.classList.add(c.d?'bump':'down');setTimeout(()=>pb.classList.remove('down'),400);
@@ -342,7 +351,7 @@ $('#eV').onclick=()=>{if(PRACT){practicar();return}endClosed=true;$('#ovEnd').cl
 
 /* ---------- datos en vivo ---------- */
 let jRef=null;
-function escuchar(){if(jRef)jRef.off();J={};wasOver=false;endClosed=false;cdShown=-1;shown=-1;cel=null;bEl.classList.remove('off');$('#ovEnd').classList.remove('on');musica.stop();
+function escuchar(){if(jRef)jRef.off();J={};atr.clear();pintarTerms();wasOver=false;endClosed=false;cdShown=-1;shown=-1;cel=null;bEl.classList.remove('off');$('#ovEnd').classList.remove('on');musica.stop();
   if(!E.ronda)return;
   jRef=DBR.ref(`${ROOT}/jugadores/${E.ronda}`);let prevMeta=null;
   jRef.on('value',s=>{J=s.val()||{};
