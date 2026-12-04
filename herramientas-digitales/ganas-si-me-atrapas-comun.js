@@ -3,20 +3,18 @@
 'use strict';
 const ATRAPA = (() => {
   /* ---------- términos ---------- */
-  const DRIVE = ['Mi unidad', 'Carpeta', 'Subcarpeta', 'Compartir', 'Compartidos conmigo', 'Papelera', 'Destacados', 'Recientes', 'Subir archivo',
-    'Subir carpeta', 'Nueva carpeta', '+ Nuevo', 'Lector', 'Comentarista', 'Editor', 'Propietario', 'Vínculo', 'Copiar vínculo', 'Acceso general',
-    'Restringido', 'Almacenamiento', '15 GB', 'Buscar en Drive', 'Documentos', 'Hojas de cálculo', 'Presentaciones', 'Formularios', 'Restaurar',
-    'Mover', 'Cambiar nombre', 'Descargar', 'Vista previa', 'Historial de versiones', 'Sin conexión', 'Página principal', 'Computadoras',
-    'Organizar', 'Nube', 'Sincronizar', 'Autoguardado', 'Google Drive', 'Cuenta de Google', 'Unidades compartidas', 'Vaciar papelera'];
-  const INFO = ['Teclado', 'Mouse', 'Monitor', 'Impresora', 'Memoria RAM', 'Procesador', 'Bocina', 'Cable HDMI', 'Antivirus', 'Disquete',
-    'Memoria USB', 'Disco duro', 'Bluetooth', 'Router', 'Cámara web', 'Escáner', 'Batería', 'Cargador', 'Pantalla táctil', 'Píxel',
-    'OneDrive', 'Dropbox', 'iCloud', 'Word', 'Excel', 'PowerPoint', 'WhatsApp', 'TikTok', 'Instagram', 'Tarjeta madre', 'Micrófono',
-    'Audífonos', 'Joystick', 'Wifi', 'Emoji'];
+  // 15 términos de Google Drive, de una sola palabra y muy usados
+  const DRIVE = ['Carpeta', 'Compartir', 'Subir', 'Descargar', 'Papelera', 'Restaurar', 'Destacados', 'Recientes',
+    'Lector', 'Comentarista', 'Editor', 'Vínculo', 'Nube', 'Almacenamiento', 'Sincronizar'];
+  const INFO = ['Teclado', 'Mouse', 'Monitor', 'Impresora', 'RAM', 'Procesador', 'Bocina', 'HDMI', 'Antivirus', 'Disquete',
+    'USB', 'Laptop', 'Bluetooth', 'Router', 'Webcam', 'Escáner', 'Batería', 'Cargador', 'Tableta', 'Píxel',
+    'OneDrive', 'Dropbox', 'iCloud', 'Word', 'Excel', 'PowerPoint', 'WhatsApp', 'TikTok', 'Instagram', 'Micrófono',
+    'Audífonos', 'Joystick', 'Wifi', 'Emoji', 'Virus'];
   const COTI = ['Arroz', 'Habichuelas', 'Guagua', 'Mango', 'Plátano', 'Pelota', 'Zapato', 'Cuaderno', 'Lápiz', 'Bicicleta', 'Colmado', 'Playa',
     'Sancocho', 'Merengue', 'Béisbol', 'Paraguas', 'Cocina', 'Ventana', 'Perro', 'Gato', 'Helado', 'Camisa', 'Reloj', 'Silla', 'Mesa', 'Escoba',
     'Nevera', 'Abanico', 'Motoconcho', 'Café', 'Cine', 'Tambora', 'Lluvia', 'Libreta', 'Aguacate'];
   const N = 25, META = 30, CUENTA = 4000, PASO = 1000;
-  const DURS = [60, 120, 180, 300].map(s => s * 1000), DUR0 = 120000;
+  const DURS = [60, 120, 180, 300, 600].map(s => s * 1000), DUR0 = 120000, DMIN = 15000, DMAX = 30 * 60000;
   const COLS = ['#1E6FE0', '#1FA463', '#E5484D', '#7B5CE0', '#F08C00', '#0FA3B1', '#D6336C', '#5C7CFA', '#2F9E44', '#AE3EC9', '#E8590C', '#1098AD', '#C2255C', '#3B5BDB'];
 
   /* ---------- tablero determinista: misma ronda y mismo segundo = mismas palabras para todos ---------- */
@@ -40,6 +38,9 @@ const ATRAPA = (() => {
     return Object.entries(J || {}).filter(([, j]) => j && j.n).map(([id, j]) => ({ id, n: j.n, c: j.c || 0, p: j.p || 0, t: j.t || 0, ok: j.ok || 0, mal: j.mal || 0 }))
       .sort((a, b) => b.p - a.p || (a.p ? a.t - b.t : 0) || a.c - b.c);
   }
+  // guiones suaves: la palabra larga se corta solo si no cabe
+  const HY = { 'Almacenamiento': 'Almace­namiento', 'Comentarista': 'Comen­tarista', 'Sincronizar': 'Sincro­nizar', 'Destacados': 'Desta­cados', 'Procesador': 'Proce­sador', 'PowerPoint': 'Power­Point', 'Habichuelas': 'Habi­chuelas', 'Motoconcho': 'Moto­concho', 'Audífonos': 'Audí­fonos', 'Antivirus': 'Anti­virus' };
+  const ver = w => HY[w] || w;
   const color = id => COLS[hash(id || '') % COLS.length];
   const reloj = ms => { ms = Math.max(0, ms || 0); const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const marca = ms => { const s = Math.max(0, ms || 0) / 1000; return s < 60 ? `${s.toFixed(1).replace('.', ',')} s` : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')} min`; };
@@ -65,11 +66,20 @@ const ATRAPA = (() => {
     fl.frequency.setValueAtTime(f0, t); if (f1 !== f0) fl.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.value = v; s.connect(fl).connect(g).connect(OUT(a)); s.start(t); };
   const tone = (f, d, type, v, t0 = 0, f2) => { const a = ac(); if (a) toneAt(f, a.currentTime + t0, d, type, v, f2); };
   const noise = (d, f0, f1, v, q, t0 = 0, type) => { const a = ac(); if (a) noiseAt(a.currentTime + t0, d, f0, f1, v, q, type); };
+  let lastTap = 0;
   const S = {
-    atrapa: k => { const b = 660 + Math.min(k % 12, 11) * 40; tone(b, .08, 'square', .07); tone(b * 1.5, .12, 'triangle', .1, .05); noise(.12, 3000, 7000, .08, 1, 0, 'highpass'); },
-    mal: () => { tone(200, .18, 'sawtooth', .09, 0, 120); tone(140, .25, 'square', .06, .08); },
-    flip: () => { noise(.05, 2200, 1200, .05, 2); },
-    tap: () => { tone(880, .05, 'triangle', .07); tone(1320, .05, 'sine', .04, .03); },
+    // atrapar: "pling" que sube con los puntos + brillo
+    atrapa: k => { const b = 660 + Math.min(k % 12, 11) * 40; tone(b, .08, 'square', .06); tone(b * 1.5, .14, 'triangle', .1, .05); tone(b * 2, .2, 'sine', .05, .1); noise(.12, 3000, 7000, .07, 1, 0, 'highpass'); },
+    // error: "boing" que cae
+    mal: () => { tone(320, .3, 'triangle', .14, 0, 90); tone(160, .22, 'square', .05, .05, 110); noise(.12, 600, 200, .12, 1.5); },
+    // cada segundo: burbuja suave con tono distinto
+    flip: () => { const f = [880, 988, 1047, 1175, 1319][Math.floor(Math.random() * 5)]; tone(f, .07, 'sine', .035, 0, f * 1.25); },
+    tap: () => { const n = performance.now(); if (n - lastTap < 60) return; lastTap = n; tone(880, .05, 'triangle', .07); tone(1320, .05, 'sine', .04, .03); },
+    racha: n => { const base = [523, 659, 784, 1047]; base.slice(0, Math.min(4, 1 + Math.floor(n / 3))).forEach((f, i) => tone(f * (n >= 10 ? 1.5 : 1), .14, 'triangle', .1, i * .06)); noise(.3, 2000, 8000, .08, 1, .1, 'highpass'); },
+    rachaRota: () => { tone(392, .12, 'triangle', .07); tone(330, .18, 'triangle', .06, .1); },
+    alerta: () => { [988, 0, 988].forEach((f, i) => f && tone(f, .12, 'square', .06, i * .16)); },
+    record: () => { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, .22, 'triangle', .12, i * .1)); noise(1, 3000, 9000, .1, 1, .6, 'highpass'); tone(1568, .9, 'sine', .06, .7); },
+    hover: () => { const n = performance.now(); if (n - lastTap < 90) return; lastTap = n; tone(1800, .03, 'sine', .03); },
     ding: () => { tone(1175, .2, 'sine', .1); tone(1568, .3, 'sine', .06, .08); },
     join: () => { tone(660, .08, 'triangle', .08); tone(990, .12, 'triangle', .08, .08); },
     count: () => { tone(660, .18, 'square', .09); },
@@ -81,22 +91,22 @@ const ATRAPA = (() => {
     fan: () => { [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, .26, 'triangle', .14, i * .11)); [262, 392, 523].forEach(f => tone(f, 1.4, 'sine', .06, .8)); noise(1.2, 3000, 9000, .1, 1, .8, 'highpass'); }
   };
 
-  /* ---------- música (chiptune rápido en bucle) ---------- */
+  /* ---------- música de fondo suave (tranquila, en bucle) ---------- */
   const mf = m => 440 * Math.pow(2, (m - 69) / 12);
-  const CH = [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [40, 47, 52, 56]];
-  const MEL = [[76,0,72,0,76,79,0,76,74,0,72,0,71,72,74,0],[72,0,69,0,72,77,0,76,74,0,72,0,69,0,72,0],
-               [71,0,67,0,71,74,0,79,77,0,74,0,71,74,79,0],[76,0,71,0,68,71,0,76,80,0,76,0,71,0,68,0]];
+  // Do – La menor – Fa – Sol, con campanitas suaves
+  const CH = [[48, 55, 60, 64], [45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]];
+  const MEL = [[76,0,0,0,79,0,0,0,77,0,76,0,74,0,0,0],[72,0,0,0,76,0,0,0,74,0,72,0,71,0,0,0],
+               [69,0,0,0,72,0,0,0,77,0,76,0,74,0,0,0],[71,0,0,0,74,0,0,0,79,0,77,0,74,0,0,0]];
   const MUS = { timer: null, next: 0, step: 0, fast: false };
   function sched() {
-    const a = AC; if (!a) return; const spb = 60 / (MUS.fast ? 168 : 140) / 4;
-    while (MUS.next < a.currentTime + .15) {
+    const a = AC; if (!a) return; const spb = 60 / (MUS.fast ? 112 : 96) / 4;
+    while (MUS.next < a.currentTime + .2) {
       const s = MUS.step, t = MUS.next, bar = Math.floor(s / 16) % 4, i = s % 16, ch = CH[bar];
-      if (i % 2 === 0) toneAt(mf(ch[0] - 12), t, spb * 1.6, 'triangle', .16, null, true);
-      if (i % 4 === 0) toneAt(150, t, .15, 'sine', .24, 45, true);
-      if (i % 8 === 4) noiseAt(t, .12, 1800, 1800, .22, .8, 'bandpass', true);
-      noiseAt(t, .025, 8000, 8000, i % 2 ? .07 : .04, 1, 'highpass', true);
-      toneAt(mf(ch[[0, 2, 1, 3, 2, 1, 3, 2][i % 8]] + 12), t, spb * .8, 'square', .022, null, true);
-      const m = MEL[bar][i]; if (m && s >= 32) toneAt(mf(m), t, spb * 1.6, 'square', .045, null, true);
+      if (i === 0) { toneAt(mf(ch[0] - 12), t, spb * 15, 'sine', .11, null, true); ch.slice(1).forEach(n => toneAt(mf(n), t, spb * 15, 'triangle', .018, null, true)); }
+      if (i === 8) toneAt(mf(ch[0] - 12), t, spb * 7, 'sine', .07, null, true);
+      if (i % 2 === 0) toneAt(mf(ch[[1, 2, 3, 2, 1, 2, 3, 2][(i / 2) % 8]] + 12), t, spb * 2.2, 'sine', .028, null, true);
+      if (i % 4 === 2) noiseAt(t, .04, 6000, 6000, .025, 1, 'highpass', true);
+      const m = MEL[bar][i]; if (m && s >= 64) toneAt(mf(m + 12), t, spb * 5, 'sine', .03, null, true);
       MUS.next += spb; MUS.step = (MUS.step + 1) % 128;
     }
   }
@@ -132,5 +142,5 @@ const ATRAPA = (() => {
     return fb(APP).then(() => fb(DB)).then(() => { firebase.initializeApp(cfg); return firebase.database(); });
   }
 
-  return { DRIVE, INFO, COTI, N, META, CUENTA, PASO, DURS, DUR0, tablero, ranking, color, reloj, marca, esc, A, S, musica, confeti, firebaseListo, corriendo, unlock, ac };
+  return { ver, DRIVE, INFO, COTI, N, META, CUENTA, PASO, DURS, DUR0, DMIN, DMAX, tablero, ranking, color, reloj, marca, esc, A, S, musica, confeti, firebaseListo, corriendo, unlock, ac };
 })();

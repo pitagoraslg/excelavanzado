@@ -31,9 +31,17 @@ header h1{font-size:clamp(22px,1.9vw,32px);white-space:nowrap}header h1 em{font-
 .pill.live{background:var(--g)}.pill.end{background:var(--r)}
 .clk{font:700 clamp(30px,2.6vw,46px) Fredoka;font-variant-numeric:tabular-nums;margin-left:auto;padding:0 14px;border-radius:12px}
 .clk.low{background:var(--r);animation:pl 1s infinite}
-.durs{display:flex;gap:4px;background:#ffffff14;border-radius:12px;padding:4px}
-.durs button{border:0;border-radius:9px;background:transparent;color:#dbe6ff;font:800 14px Nunito;padding:6px 10px}
-.durs button.on{background:#fff;color:var(--ink)}
+.tmr{margin-top:14px;background:#12246B;color:#fff;border-radius:18px;padding:14px 16px}
+.tmr h3{font-size:clamp(19px,1.5vw,26px);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tmr h3 b{font:700 clamp(26px,2.2vw,38px) Fredoka;color:#8BE0B2;font-variant-numeric:tabular-nums}
+.tmr .pre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tmr .pre button{border:2px solid #ffffff44;border-radius:12px;background:transparent;color:#fff;font:800 clamp(14px,1vw,17px) Nunito;padding:6px 14px;min-height:42px}
+.tmr .pre button.on{background:#fff;color:var(--ink);border-color:#fff}
+.tmr .cus{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:800}
+.tmr .cus input{width:78px;height:46px;border:2px solid #ffffff55;border-radius:12px;background:#ffffff14;color:#fff;font:700 22px Fredoka;text-align:center}
+.tmr .cus input:focus{outline:3px solid var(--y);background:#ffffff22}
+.tmr .cus .btn{min-height:46px}
+.tmr .ms{font-size:14px;color:#b8c8ee;margin:8px 0 0;min-height:1.3em}
 .tbar{height:6px;background:#12246B22}.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--s),var(--b));transition:width .25s linear}
 main{height:calc(100dvh - 78px);padding:16px}
 /* espera */
@@ -58,6 +66,7 @@ main{height:calc(100dvh - 78px);padding:16px}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.6vw,12px);perspective:800px;container-type:inline-size}
 .t{aspect-ratio:1.45;border-radius:12px;color:#fff;display:grid;place-items:center;text-align:center;padding:4px;font:800 clamp(12px,2.5cqi,26px)/1.1 Nunito;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;box-shadow:0 4px 0 #0003,inset 0 -3px 0 #0002;text-shadow:0 1px 2px #0004}
 .t span{display:block}
+.t.lg{font-size:clamp(10px,2cqi,21px)}
 .t.fl span{animation:blink .5s linear}
 @keyframes blink{0%{opacity:0}20%{opacity:1}40%{opacity:.1}60%{opacity:1}80%{opacity:.35}100%{opacity:1}}
 .t{transition:background-color .2s}
@@ -118,7 +127,6 @@ dialog::backdrop{background:#12246B99}
  <h1>¡Ganas si <em>me atrapas</em>!</h1>
  <span class="pill" id="st">Conectando…</span>
  <span class="pill" id="nJ">0 jugadores</span>
- <div class="durs" id="durs" title="Tiempo del juego"></div>
  <div class="clk" id="clk">2:00</div>
  <button class="btn g" id="bIni">▶ Iniciar</button>
  <button class="btn y" id="bSig" hidden>Siguiente ▶</button>
@@ -141,7 +149,7 @@ dialog::backdrop{background:#12246B99}
 <script>
 'use strict';
 {
-const {N,META,CUENTA,PASO,DURS,DUR0,S,A,musica,esc,reloj,marca}=ATRAPA;
+const {N,META,CUENTA,PASO,DURS,DUR0,DMIN,DMAX,S,A,musica,esc,reloj,marca}=ATRAPA;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const QS=new URLSearchParams(location.search);
 const ROOT=QS.get('raiz')||'atrapaDrive';
@@ -167,8 +175,10 @@ $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():d
 updSnd();
 
 /* tiempo del juego */
-$('#durs').innerHTML=DURS.map(d=>`<button data-d="${d}">${d/60000} min</button>`).join('');
-$$('#durs button').forEach(b=>b.onclick=()=>{if(!DBR||E.iniciado)return;S.tap();DBR.ref(`${ROOT}/estado`).update({dur:+b.dataset.d})});
+const fmtDur=ms=>{const m=Math.floor(ms/60000),s=Math.round(ms%60000/1000);return m&&s?`${m} min ${s} s`:m?`${m} min`:`${s} s`};
+function setDur(ms){if(!DBR||E.iniciado)return;ms=Math.round(ms/1000)*1000;
+  if(!(ms>=DMIN&&ms<=DMAX)){S.mal();$('#tmM').textContent='Elige entre 15 segundos y 30 minutos.';return}
+  S.tap();$('#tmM').textContent='✔ Tiempo guardado: '+fmtDur(ms);DBR.ref(`${ROOT}/estado`).update({dur:ms})}
 
 /* aviso en cola */
 const cola=[];let banOn=false;
@@ -183,11 +193,20 @@ function vistaEspera(){if(vista!=='espera'){vista='espera';
   $('#main').innerHTML=`<div class="wait"><div class="card" style="text-align:center"><h2 style="font-size:clamp(26px,2.2vw,38px)">Entra a jugar</h2>
    <p style="color:var(--mute);margin:6px 0 0">Escanea el código o abre el enlace y escribe tu nombre.</p><div class="qr" id="qr"></div><div class="url" id="url"></div></div>
    <div class="card"><div style="display:flex;align-items:baseline;gap:16px"><div class="big" id="wC">0</div><h2 style="font-size:clamp(24px,2vw,36px)">jugadores en la sala</h2></div>
+   <div class="tmr"><h3>⏱️ Tiempo del juego <b id="tmV"></b></h3>
+    <div class="pre" id="tmP">${DURS.map(d=>`<button data-d="${d}">${d/60000} min</button>`).join('')}</div>
+    <div class="cus"><span>Programar:</span><input id="tmMin" type="number" min="0" max="30" inputmode="numeric" aria-label="Minutos"><span>min</span><input id="tmSec" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Segundos"><span>s</span><button class="btn y" id="tmOk">✔ Poner tiempo</button></div>
+    <p class="ms" id="tmM">Elige un tiempo rápido o escribe minutos y segundos.</p></div>
    <div class="rules"><div><b>🎯</b> 25 rectángulos cambian de palabra y color <b>cada segundo</b>.</div><div><b>✅</b> Toca solo términos de <b>Google Drive</b>: +1.</div>
     <div><b>❌</b> Otra cosa (OneDrive, Word, arroz…): −1.</div><div><b>🏁</b> Gana quien atrape <b>30</b> primero. Tiempo: <b id="wT"></b>.</div></div>
    <div class="chips" id="wL"></div></div></div>`;
-  $('#url').textContent=URLJ;try{const q=qrcode(0,'M');q.addData(URLJ);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').hidden=true}}
-  $('#wT').textContent=(DUR()/60000)+' min';
+  $('#url').textContent=URLJ;try{const q=qrcode(0,'M');q.addData(URLJ);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').hidden=true}
+  $$('#tmP button').forEach(b=>b.onclick=()=>setDur(+b.dataset.d));
+  const ok=()=>setDur(((+$('#tmMin').value||0)*60+(+$('#tmSec').value||0))*1000);$('#tmOk').onclick=ok;
+  ['#tmMin','#tmSec'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')ok()}))}
+  $('#wT').textContent=fmtDur(DUR());$('#tmV').textContent=reloj(DUR());
+  $$('#tmP button').forEach(b=>b.classList.toggle('on',+b.dataset.d===DUR()));
+  if(document.activeElement!==$('#tmMin')&&document.activeElement!==$('#tmSec')){$('#tmMin').value=Math.floor(DUR()/60000);$('#tmSec').value=Math.round(DUR()%60000/1000)}
   const L=jugadores().sort((a,b)=>(a.c||0)-(b.c||0));$('#wC').textContent=L.length;
   const w=$('#wL');const html=L.map(j=>`<span>${esc(j.n)}</span>`).join('')||'<p style="color:var(--mute)">Todavía no ha entrado nadie.</p>';if(w.innerHTML!==html)w.innerHTML=html}
 function vistaJuego(){if(vista!=='juego'){vista='juego';shown=-1;
@@ -195,7 +214,7 @@ function vistaJuego(){if(vista!=='juego'){vista='juego';shown=-1;
    <div class="board" id="board">${Array.from({length:N},()=>'<div class="t"></div>').join('')}</div></div>
    <div class="panel"><h3>Ranking en vivo <small id="rkN"></small></h3><div class="rk" id="rk"></div></div></div>`}
   pintarRanking();$('#board').classList.toggle('off',terminado())}
-function pintarTablero(tick){shown=tick;const c=ATRAPA.tablero(E.ronda,tick);$$('#board .t').forEach((t,i)=>{t.style.background=c[i].c;t.innerHTML=`<span>${esc(c[i].w)}</span>`;t.classList.remove('fl');void t.offsetWidth;t.classList.add('fl')});
+function pintarTablero(tick){shown=tick;const c=ATRAPA.tablero(E.ronda,tick);$$('#board .t').forEach((t,i)=>{t.classList.toggle('lg',c[i].w.length>11);t.style.background=c[i].c;t.innerHTML=`<span>${esc(ATRAPA.ver(c[i].w))}</span>`;t.classList.remove('fl');void t.offsetWidth;t.classList.add('fl')});
   const nd=c.filter(x=>x.d).length;$('#tkN').textContent=`ronda de palabras n.º ${tick+1}`}
 function pintarRanking(){const R=ATRAPA.ranking(J);$('#rkN').textContent=`${R.length} jugadores`;
   $('#rk').innerHTML=R.map((r,k)=>`<div class="${r.p>=META?'fin':''} ${(prevPts[r.id]!==undefined&&r.p>prevPts[r.id])?'up':''}"><span class="bar" style="width:${Math.min(100,r.p/META*100)}%"></span><span class="pos">${r.p>=META?'🏁':r.p>0&&k<3?['🥇','🥈','🥉'][k]:k+1}</span><span class="n"><i style="background:${ATRAPA.color(r.id)}"></i>${esc(r.n)}</span><span class="p">${r.p}<small>${r.p>=META?marca(r.t):`✔${r.ok} ✖${r.mal}`}</small></span></div>`).join('')||'<p style="color:var(--mute)">Nadie conectado.</p>';
@@ -211,7 +230,6 @@ function pintarFinal(){const R=ATRAPA.ranking(J),h=[200,270,150],ord=[1,0,2],med
 function render(){
   const st=$('#st');$('#nJ').textContent=`${jugadores().length} jugadores`;
   if(!E.ronda){st.textContent='Preparando…';return}
-  $$('#durs button').forEach(b=>{b.classList.toggle('on',+b.dataset.d===DUR());b.disabled=!!E.iniciado});$('#durs').style.opacity=E.iniciado?.5:1;
   $('#bIni').hidden=!!E.iniciado;$('#bSig').hidden=!E.iniciado||!!E.final;
   if(E.final){st.className='pill end';st.textContent='Ranking final';$('#rf').classList.add('on');pintarFinal();return}
   $('#rf').classList.remove('on');
@@ -225,7 +243,7 @@ function tic(){if(!E.iniciado||E.final||!E.inicio)return;const t=now();
   const over=terminado(),rest=Math.max(0,E.inicio+DUR()-t);$('#clk').textContent=reloj(rest);
   $('#tBar').style.width=(rest/DUR()*100)+'%';$('#clk').classList.toggle('low',rest<=15000&&!over);
   if(!over){if(vista==='juego'){const tick=Math.floor((t-E.inicio)/PASO);if(tick!==shown){pintarTablero(tick);S.flip()}}
-    if(!musica.on)musica.start();musica.rapida(rest<=20000);const sec=Math.ceil(rest/1000);if(sec<=10&&sec!==lastSec)S.tick();lastSec=sec}
+    if(!musica.on)musica.start();musica.rapida(rest<=20000);const sec=Math.ceil(rest/1000);if(sec!==lastSec){if(sec<=10)S.tick();if(sec===30)aviso('⏳ ¡Quedan <b>30 segundos</b>!',S.alerta)}lastSec=sec}
   if(over&&!wasOver){wasOver=true;musica.stop();if(t-(E.inicio+DUR())<8000||jugadores().every(j=>(j.p||0)>=META))S.end();
     aviso(jugadores().length&&jugadores().every(j=>(j.p||0)>=META)?'🎉 ¡Todos atraparon las <b>30</b>!':'⏰ ¡Se acabó el <b>tiempo</b>!');render()}
   if(!over&&wasOver)wasOver=false}

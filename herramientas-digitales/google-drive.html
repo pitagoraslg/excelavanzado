@@ -1162,7 +1162,7 @@ const qzDraw=()=>{qzL=false;const q=QZ[qzI];$('#qzN').textContent=`Pregunta ${qz
 $('#qzR').onclick=()=>{qzI=0;qzS=0;QZ.forEach(q=>delete q.r);$('#qzS').textContent=0;$('#qzR').hidden=true;qzDraw()};qzDraw();
 
 /* ---------- 25 cierre ---------- */
-const FW=['Carpeta','Arroz','Compartir','Teclado','Papelera','Guagua','Editor','Mouse','Subir','Mango','Vínculo','Wifi','Lector','Pelota','Mi unidad','Pantalla','Destacados','Café','Nube','Impresora','Recientes','Zapato','15 GB','Bocina','Buscar'];
+const FW=['Carpeta','Arroz','Compartir','Teclado','Papelera','Guagua','Editor','Mouse','Subir','Mango','Vínculo','Wifi','Lector','Pelota','Restaurar','Pantalla','Destacados','Café','Nube','Impresora','Recientes','Zapato','Descargar','Bocina','Buscar'];
 const FC=['#1FA463','#4688F4','#E5484D','#F5B700','#7B5CE0','#0FA3B1','#E8590C','#D6336C'];
 let finI=null;const finTick=()=>{$('#finT').innerHTML=Array.from({length:25},()=>`<i style="background:${FC[Math.floor(Math.random()*FC.length)]}">${FW[Math.floor(Math.random()*FW.length)]}</i>`).join('')};
 enter['Cierre']=()=>{finTick();clearInterval(finI);finI=setInterval(finTick,1000);setTimeout(()=>{if(slides[cur].dataset.t==='Cierre'){S.party();setTimeout(confetti,400)}},700)};
