@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>¡Ganas si me atrapas!</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='26' height='18' rx='4' fill='%231FA463'/%3E%3Crect x='34' y='4' width='26' height='18' rx='4' fill='%231E6FE0'/%3E%3Crect x='4' y='26' width='26' height='18' rx='4' fill='%23F5B700'/%3E%3Crect x='34' y='26' width='26' height='18' rx='4' fill='%23E5484D'/%3E%3Crect x='4' y='48' width='56' height='12' rx='4' fill='%2312246B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F3F7FE;--p2:#EAF1FD;--line:#D3E0F5;--ink:#12246B;--mute:#4A5B85;--b:#1E6FE0;--s:#4FB3F6;--g:#1FA463;--y:#F5B700;--r:#E5484D}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 85% -10%,#cfe2ff 0,transparent 45%),var(--bg);color:var(--ink);font:600 17px/1.45 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Fredoka,Arial,sans-serif;line-height:1.08;margin:0;font-weight:700}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border:0;border-radius:14px;background:var(--b);color:#fff;font:700 19px Fredoka;box-shadow:0 5px 0 #1453ad;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #1453ad}
+.btn.y{background:var(--y);color:#3b2a00;box-shadow:0 5px 0 #b98a00}
+.btn:disabled{opacity:.5;cursor:default}
+.ib{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);font-size:18px;display:grid;place-items:center}
+.scr{display:none}.scr.on{display:block}
+/* entrada y espera */
+.hero{min-height:100dvh;display:grid;place-items:center;padding:22px 16px;position:relative;overflow:hidden}
+.card{background:#fff;border:2px solid var(--line);border-radius:24px;padding:clamp(22px,4vw,36px);width:min(100%,540px);box-shadow:0 20px 50px #12246b1f;text-align:center;position:relative}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:220px;margin:0 auto 14px}
+.mini i{aspect-ratio:1.5;border-radius:6px;display:grid;place-items:center;font:800 8px Nunito;font-style:normal;color:#fff;transition:background .35s;overflow:hidden}
+.card h1{font-size:clamp(34px,8vw,50px)}.card h1 em{font-style:normal;color:var(--g)}
+.card .sub{color:var(--mute);margin:8px 0 18px}
+.card label{display:block;text-align:left;font-weight:800;margin-bottom:6px}
+.card input{width:100%;height:56px;border:2px solid var(--line);border-radius:14px;padding:0 16px;font:700 20px Nunito;color:var(--ink);background:var(--p2);outline:none}
+.card input:focus{border-color:var(--b);background:#fff}
+.card .btn{width:100%;margin-top:14px}
+.warn{color:var(--r);min-height:1.4em;margin-top:8px;font-weight:800}
+.credit{margin-top:18px;font-size:13px;color:var(--mute)}
+.rules{text-align:left;display:grid;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.rules li{display:flex;gap:10px;align-items:flex-start;background:var(--p2);border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px}
+.rules li b{font-size:20px;line-height:1.1}
+.dots span{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--g);margin:0 4px;animation:dot 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;max-height:150px;overflow:auto}
+.chips span{background:var(--p2);border-radius:20px;padding:4px 12px;font-size:14px;font-weight:800}
+.chips span.me{background:var(--g);color:#fff}
+/* juego */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-left));background:#12246B;color:#fff}
+.top .nm{font:700 18px Fredoka;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.stat{background:#ffffff1a;border-radius:12px;padding:4px 10px;text-align:center;line-height:1.1}
+.stat b{display:block;font:700 22px Fredoka;font-variant-numeric:tabular-nums}.stat small{font-size:11px;color:#b8c8ee;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.stat.time.low{background:var(--r)}
+.stat.pts{background:var(--g)}
+.stat.pts.bump{animation:bump .35s}
+.stat.pts.down{background:var(--r)}
+@keyframes bump{40%{transform:scale(1.18)}}
+.top .ib{background:transparent;color:#fff;border-color:#ffffff44;width:38px;height:38px;font-size:16px}
+#sndHint{background:var(--y);color:#3b2a00;border-color:var(--y);width:auto;padding:0 10px;font:800 14px Nunito}
+.meta{height:16px;background:#12246B;padding:0 10px 6px}
+.meta .tr{position:relative;height:10px;border-radius:5px;background:#ffffff22;overflow:hidden}
+.meta .tr i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:linear-gradient(90deg,var(--g),var(--y));transition:width .3s}
+.tbar{height:5px;background:#12246b22}.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--s),var(--b));transition:width .25s linear}
+.game{display:grid;gap:14px;padding:12px;max-width:1500px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+.goal{text-align:center;font:700 clamp(15px,2.2vw,20px) Fredoka;margin:0 0 8px}
+.goal em{font-style:normal;color:var(--g)}
+.board{--bw:min(calc(100vw - 24px),900px);width:var(--bw);margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1vw,10px);container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none;perspective:700px}
+.board.shake{animation:shk .35s}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.t{position:relative;aspect-ratio:1.3;border:0;border-radius:clamp(8px,1.6cqi,14px);color:#fff;padding:4px;display:grid;place-items:center;text-align:center;font:800 clamp(10px,2.9cqi,24px)/1.1 Nunito;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;box-shadow:0 4px 0 #0003,inset 0 -3px 0 #0002;transition:transform .08s,filter .2s;text-shadow:0 1px 2px #0004}
+.t:active{transform:scale(.94)}
+.t.fl{animation:flp .32s ease-out}
+@keyframes flp{0%{transform:rotateX(90deg);filter:brightness(1.4)}100%{transform:none}}
+.t.got{background:#fff!important;color:var(--g);box-shadow:0 0 0 4px var(--g);text-shadow:none}
+.t.got::after{content:"+1";position:absolute;top:-6px;right:-4px;background:var(--g);color:#fff;border-radius:10px;padding:0 6px;font:800 13px Nunito;animation:pf .6s ease-out}
+.t.bad{background:#fff!important;color:var(--r);box-shadow:0 0 0 4px var(--r);text-shadow:none;animation:shk .3s}
+.t.bad::after{content:"−1";position:absolute;top:-6px;right:-4px;background:var(--r);color:#fff;border-radius:10px;padding:0 6px;font:800 13px Nunito;animation:pf .6s ease-out}
+@keyframes pf{from{transform:translateY(8px) scale(.5);opacity:0}}
+.board.off .t{filter:grayscale(.85) brightness(1.05);pointer-events:none}
+.side{display:grid;gap:14px;align-content:start}
+.panel{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px}
+.panel h3{font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font:800 14px Nunito;color:var(--mute)}
+.rk{display:grid;gap:5px}
+.rk div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:var(--p2);font-weight:800;position:relative;overflow:hidden}
+.rk div .bar{position:absolute;left:0;top:0;bottom:0;background:#1fa46322;z-index:0;transition:width .4s}
+.rk div>span{position:relative;z-index:1}
+.rk div.me{background:var(--b);color:#fff}.rk div.me .bar{background:#ffffff33}
+.rk .pos{font:700 18px Fredoka;text-align:center}
+.rk .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .p{font:700 18px Fredoka}
+.rk .gap{background:none;padding:0;display:block;text-align:center;color:var(--mute)}
+.help{font-size:14px;color:var(--mute);text-align:center;margin:8px 0 0}
+.leg{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px;font-size:13px;font-weight:800}
+.leg span{background:#fff;border:2px solid var(--line);border-radius:20px;padding:2px 10px}
+@media(min-width:820px) and (orientation:landscape){
+ .game{grid-template-columns:minmax(0,1fr) minmax(260px,330px);align-items:start;padding:14px}
+ .board{--bw:min(calc(100vw - 380px),calc((100vh - 190px) * 1.27),1100px)}
+ @supports(height:100dvh){.board{--bw:min(calc(100vw - 380px),calc((100dvh - 190px) * 1.27),1100px)}}
+ .side{max-height:calc(100dvh - 120px);overflow:auto}
+}
+/* celular acostado */
+@media(min-width:560px) and (max-height:540px) and (orientation:landscape){
+ .top{padding:4px 10px;gap:6px}.stat{padding:2px 8px}.stat b{font-size:17px}.stat small{font-size:9px}.top .nm{font-size:15px}
+ .game{grid-template-columns:minmax(0,1fr) minmax(200px,250px);padding:6px;gap:10px;align-items:start}
+ .board{--bw:min(calc(100vw - 280px),calc((100vh - 100px) * 1.27))}
+ .goal,.help,.leg{display:none}.side{max-height:calc(100vh - 70px);overflow:auto}.panel{padding:8px}
+}
+/* toasts */
+#toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:grid;gap:6px;width:min(94vw,460px);pointer-events:none}
+.toast{background:#12246Bee;color:#fff;border-radius:14px;padding:10px 16px;font-weight:800;text-align:center;animation:tin .3s;box-shadow:0 10px 30px #0004}
+.toast.ok{background:var(--g)}.toast.bad{background:var(--r)}
+@keyframes tin{from{transform:translateY(20px);opacity:0}}
+/* cuenta y fin */
+.ov{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:#12246Bd9;color:#fff;padding:20px;text-align:center}
+.ov.on{display:grid}
+#cdN{font:700 clamp(120px,30vw,240px) Fredoka;animation:pop .9s ease-out}
+@keyframes pop{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
+.ov .card{color:var(--ink)}
+.big{font:700 clamp(54px,12vw,84px) Fredoka;color:var(--g);line-height:1}
+/* final */
+.fin{min-height:100dvh;padding:24px 14px 40px;text-align:center;background:radial-gradient(circle at 50% 0,#1FA463,#12246B 60%,#0b1648);color:#fff}
+.fin h1{font-size:clamp(38px,7vw,64px);color:var(--y)}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:22px auto 16px;max-width:620px}
+.pc{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.pc .pn{font:700 clamp(15px,3vw,22px) Fredoka;margin-bottom:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .pp{font-weight:800;color:#c9f2d9;margin-bottom:6px;font-size:14px}
+.ped{width:100%;border-radius:14px 14px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:clamp(30px,6vw,46px);transform-origin:bottom;animation:grow .9s cubic-bezier(.2,1.3,.4,1) both}
+.ped b{font:700 clamp(26px,5vw,40px) Fredoka;color:#fff}
+.ped.p0{background:linear-gradient(#F5B700,#c48f00);animation-delay:.9s}.ped.p1{background:linear-gradient(#b8c8ee,#7f93c4);animation-delay:.5s}.ped.p2{background:linear-gradient(#e59a5c,#b56a2e);animation-delay:.2s}
+@keyframes grow{from{transform:scaleY(0)}}
+.rest{max-width:620px;margin:0 auto;display:grid;gap:6px;text-align:left}
+.rest div{display:flex;justify-content:space-between;gap:10px;background:#ffffff14;border-radius:12px;padding:8px 14px;font-weight:800}
+.rest div.me{background:var(--y);color:#3b2a00}
+@media(max-width:420px){.top .nm{display:none}.top{justify-content:space-between}.stat{padding:3px 7px}.stat b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<!-- ENTRADA -->
+<section class="scr" id="sJoin">
+ <div class="hero"><div class="card">
+  <div class="mini" id="mini1"></div>
+  <h1>¡Ganas si <em>me atrapas</em>!</h1>
+  <p class="sub">Atrapa <b>30 términos de Google Drive</b> antes que los demás.</p>
+  <label for="nom">Tu nombre y apellido</label>
+  <input id="nom" maxlength="30" autocomplete="off" placeholder="Ej.: Ana Pérez">
+  <button class="btn" id="bJoin">Entrar al juego ➤</button>
+  <div class="warn" id="jW"></div>
+  <div class="credit">Juego creado por: Jarlin Figueroa M.A.</div>
+ </div></div>
+</section>
+<!-- ESPERA -->
+<section class="scr" id="sWait">
+ <div class="hero"><div class="card">
+  <div class="mini" id="mini2"></div>
+  <h1 style="font-size:clamp(28px,6vw,40px)">¡Hola, <em id="wN"></em>!</h1>
+  <p class="sub" style="margin-bottom:10px">Ya estás dentro. Espera a que el profesor inicie el juego.</p>
+  <div class="dots"><span></span><span></span><span></span></div>
+  <ul class="rules">
+   <li><b>🎯</b><span>Los 25 rectángulos cambian de palabra y de color <b>cada segundo</b>.</span></li>
+   <li><b>✅</b><span>Toca solo los términos de <b>Google Drive</b>: +1 punto.</span></li>
+   <li><b>❌</b><span>Si tocas una palabra que no es de Drive: −1 punto. ¡Ojo! <b>OneDrive, Dropbox, Word o Excel</b> no son de Google Drive.</span></li>
+   <li><b>🏁</b><span>Gana quien atrape <b>30</b> primero. Si se acaba el tiempo, gana quien tenga más.</span></li>
+  </ul>
+  <p style="margin:14px 0 0;font-weight:800"><span id="wC">0</span> jugadores en la sala</p>
+  <div class="chips" id="wL"></div>
+  <button class="btn y" id="sndHint2" style="margin-top:14px;width:auto;min-height:44px;font-size:16px">🔊 Activar sonido</button>
+  <div class="credit">Juego creado por: Jarlin Figueroa M.A.</div>
+ </div></div>
+</section>
+<!-- JUEGO -->
+<section class="scr" id="sGame">
+ <div class="top">
+  <div class="nm" id="gN"></div>
+  <div class="stat time" id="tBox"><b id="tClk">2:00</b><small>tiempo</small></div>
+  <div class="stat pts" id="pBox"><b><span id="gP">0</span>/30</b><small>atrapadas</small></div>
+  <div class="stat"><b id="gPos">–</b><small>puesto</small></div>
+  <button class="ib" id="sndHint" aria-label="Activar sonido">🔊 Sonido</button>
+  <button class="ib" id="mus" aria-label="Música">🎵</button>
+  <button class="ib" id="snd" aria-label="Silenciar">♪</button>
+ </div>
+ <div class="meta"><div class="tr"><i id="mBar"></i></div></div>
+ <div class="tbar"><i id="tBar"></i></div>
+ <div class="game">
+  <div>
+   <p class="goal">Atrapa solo términos de <em>Google Drive</em></p>
+   <div class="board" id="board"></div>
+   <div class="leg"><span>✅ Drive +1</span><span>❌ Otra cosa −1</span><span id="lgS">✔ 0 · ✖ 0</span></div>
+  </div>
+  <div class="side">
+   <div class="panel"><h3>Ranking en vivo <small id="rkN"></small></h3><div class="rk" id="rk"></div></div>
+  </div>
+ </div>
+</section>
+<!-- FINAL -->
+<section class="scr" id="sFin">
+ <div class="fin">
+  <h1>🏆 Ranking final</h1>
+  <p style="color:#dbe6ff;font-weight:800;margin:8px 0 0" id="fMe"></p>
+  <div class="pod" id="fPod"></div>
+  <div class="rest" id="fRest"></div>
+  <p style="color:#c9f2d9;margin-top:24px;font-size:14px">Juego creado por: Jarlin Figueroa M.A.</p>
+ </div>
+</section>
+<div class="ov" id="ovCd"><div><p style="font:700 24px Fredoka;margin:0">¡Prepárate para atrapar!</p><div id="cdN">3</div></div></div>
+<div class="ov" id="ovEnd"><div class="card">
+ <h2 id="eT" style="font-size:clamp(28px,6vw,40px)"></h2>
+ <p class="sub" style="margin:10px 0 4px">Tu resultado</p>
+ <div class="big" id="eP">0</div><p style="font-weight:800;margin:4px 0 0" id="eS"></p>
+ <p class="sub" style="margin:16px 0 0">Espera el <b>ranking final</b> que mostrará el profesor.</p>
+ <button class="btn" id="eV" style="margin-top:16px">Ver el ranking</button>
+</div></div>
+<div id="toasts"></div>
+<script src="ganas-si-me-atrapas-comun.js"></script>
+<script>
+'use strict';
+{
+const {N,META,CUENTA,PASO,DUR0,S,A,musica,esc,reloj,marca}=ATRAPA;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const QS=new URLSearchParams(location.search);
+const ROOT=QS.get('raiz')||'atrapaDrive';
+const LS='atrapa:'+ROOT;
+let me=null;try{me=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+let DBR=null,E={},J={},OFF=0,lastSec=null,wasOver=false,cdShown=-1,endClosed=false,finShown=false,shown=-1,caught=new Set(),cel=null,yo={p:0,ok:0,mal:0,t:0},cargado=false,metaShown=false;
+const now=()=>Date.now()+OFF;
+const DUR=()=>E.dur||DUR0;
+const saveMe=()=>{try{localStorage.setItem(LS,JSON.stringify(me))}catch(e){}};
+
+/* tableros de muestra en la entrada */
+const demo=()=>{const c=ATRAPA.tablero('demo',Math.floor(Date.now()/1000));['#mini1','#mini2'].forEach(s=>{const el=$(s);if(el&&el.offsetParent!==null)el.innerHTML=c.map(x=>`<i style="background:${x.c}">${esc(x.w.split(' ')[0])}</i>`).join('')})};
+setInterval(demo,1000);demo();
+
+/* sonido */
+try{A.muted=localStorage.getItem('atrapa-mute')==='1';A.music=localStorage.getItem('atrapa-music-e')==='1'}catch(e){}
+const updSnd=()=>{$('#snd').textContent=A.muted?'✕':'♪';$('#mus').style.opacity=A.music?1:.45;$('#mus').setAttribute('aria-label',A.music?'Apagar música':'Encender música')};
+const updHint=()=>{const on=ATRAPA.corriendo()&&!A.muted;$('#sndHint').hidden=on;$('#sndHint2').hidden=on};
+A.onState=updHint;setInterval(updHint,1000);
+$('#snd').onclick=()=>{A.muted=!A.muted;try{localStorage.setItem('atrapa-mute',A.muted?'1':'0')}catch(e){}updSnd();updHint()};
+$('#mus').onclick=()=>{A.music=!A.music;try{localStorage.setItem('atrapa-music-e',A.music?'1':'0')}catch(e){}updSnd();S.tap()};
+const actSnd=()=>{A.muted=false;try{localStorage.setItem('atrapa-mute','0')}catch(e){}ATRAPA.unlock();updSnd();setTimeout(S.join,150)};
+$('#sndHint').onclick=actSnd;$('#sndHint2').onclick=actSnd;updSnd();
+const toast=(t,cls='')=>{const d=document.createElement('div');d.className='toast '+cls;d.textContent=t;const w=$('#toasts');w.appendChild(d);while(w.children.length>3)w.firstChild.remove();setTimeout(()=>d.remove(),2400)};
+const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id))};
+
+/* ---------- entrar ---------- */
+if(me&&me.n)$('#nom').value=me.n;
+async function registrar(n){const ref=DBR.ref(`${ROOT}/jugadores/${E.ronda}`).push();
+  await ref.set({n,c:firebase.database.ServerValue.TIMESTAMP,p:0,ok:0,mal:0,t:0});
+  me={ronda:E.ronda,id:ref.key,n};saveMe();yo={p:0,ok:0,mal:0,t:0};cargado=true;metaShown=false}
+$('#bJoin').onclick=async()=>{const n=$('#nom').value.trim().replace(/\s+/g,' ');
+  if(n.length<3){$('#jW').textContent='Escribe tu nombre y apellido.';return}
+  if(!DBR||!E.ronda){$('#jW').textContent='El juego todavía no está abierto. Espera al profesor.';return}
+  $('#bJoin').disabled=true;$('#jW').textContent='';
+  try{await registrar(n);S.join();render()}catch(e){$('#jW').textContent='No se pudo entrar. Revisa tu internet e intenta de nuevo.'}
+  $('#bJoin').disabled=false};
+$('#nom').addEventListener('keydown',e=>{if(e.key==='Enter')$('#bJoin').click()});
+
+/* ---------- tablero ---------- */
+const bEl=$('#board');
+bEl.innerHTML=Array.from({length:N},(_,i)=>`<button class="t" data-i="${i}" style="background:#9aa4b8"><span></span></button>`).join('');
+const tiles=$$('#board .t');
+const terminado=()=>{if(!E.iniciado||!E.inicio)return false;if(now()>=E.inicio+DUR())return true;const L=Object.values(J).filter(j=>j&&j.n);return L.length>0&&L.every(j=>(j.p||0)>=META)};
+const jugando=()=>E.iniciado&&!E.final&&E.inicio&&now()>=E.inicio&&!terminado()&&yo.p<META;
+function pintarTablero(tick){cel=ATRAPA.tablero(E.ronda,tick);shown=tick;caught=new Set();
+  tiles.forEach((t,i)=>{const c=cel[i];t.className='t';t.style.background=c.c;t.firstChild.textContent=c.w;void t.offsetWidth;t.classList.add('fl')})}
+bEl.addEventListener('pointerdown',e=>{const t=e.target.closest('.t');if(!t||!cel||!jugando())return;e.preventDefault();
+  const i=+t.dataset.i;if(caught.has(i))return;caught.add(i);const c=cel[i];
+  if(c.d){yo.p++;yo.ok++;t.classList.add('got');S.atrapa(yo.p)}
+  else{yo.p=Math.max(0,yo.p-1);yo.mal++;t.classList.add('bad');S.mal();bEl.classList.remove('shake');void bEl.offsetWidth;bEl.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(60)}catch(_){}}
+  yo.t=now()-E.inicio;
+  const pb=$('#pBox');pb.classList.remove('bump','down');void pb.offsetWidth;pb.classList.add(c.d?'bump':'down');setTimeout(()=>pb.classList.remove('down'),400);
+  DBR.ref(`${ROOT}/jugadores/${E.ronda}/${me.id}`).update({p:yo.p,ok:yo.ok,mal:yo.mal,t:yo.t}).catch(()=>toast('Sin conexión: revisa tu internet','bad'));
+  pintarYo();
+  if(yo.p>=META&&!metaShown){metaShown=true;llegaste()}});
+function llegaste(){S.meta();ATRAPA.confeti(220);bEl.classList.add('off');
+  const R=ATRAPA.ranking(J),i=R.findIndex(r=>r.id===me.id);
+  $('#eT').textContent='🏁 ¡Atrapaste las 30!';$('#eP').textContent=marca(yo.t);$('#eS').textContent=`tu tiempo · ✔ ${yo.ok} atrapadas · ✖ ${yo.mal} fallos`;
+  $('#ovEnd').classList.add('on')}
+
+/* ---------- pintar ---------- */
+function pintarYo(){$('#gP').textContent=yo.p;$('#mBar').style.width=Math.min(100,yo.p/META*100)+'%';$('#lgS').textContent=`✔ ${yo.ok} · ✖ ${yo.mal}`}
+function pintarRanking(){const R=ATRAPA.ranking(J);const i=R.findIndex(r=>r.id===me.id);
+  $('#gPos').textContent=i>=0&&R[i].p>0?(i+1)+'.º':'–';$('#rkN').textContent=`${R.length} jugadores`;
+  const fila=(r,k)=>`<div class="${r.id===me.id?'me':''}"><span class="bar" style="width:${Math.min(100,r.p/META*100)}%"></span><span class="pos">${r.p>=META?'🏁':r.p>0&&k<3?['🥇','🥈','🥉'][k]:k+1}</span><span class="n">${esc(r.n)}</span><span class="p">${r.p}</span></div>`;
+  let h=R.slice(0,6).map(fila).join('');if(i>=6)h+=`<div class="gap">···</div>`+fila(R[i],i);$('#rk').innerHTML=h||'<p class="help">Nadie todavía.</p>';return {R,i}}
+function pintarEspera(){const L=Object.entries(J).filter(([,j])=>j&&j.n).sort((a,b)=>(a[1].c||0)-(b[1].c||0));$('#wC').textContent=L.length;
+  $('#wL').innerHTML=L.map(([id,j])=>`<span class="${id===me.id?'me':''}">${esc(j.n)}</span>`).join('')}
+function pintarFinal(){const R=ATRAPA.ranking(J),i=R.findIndex(r=>r.id===me.id),h=[150,200,115],ord=[1,0,2],med=['🥇','🥈','🥉'];
+  const txt=r=>r.p>=META?`🏁 ${marca(r.t)}`:`${r.p} atrapada${r.p===1?'':'s'}`;
+  $('#fMe').textContent=i>=0?`Quedaste en el puesto ${i+1} de ${R.length} con ${R[i].p} atrapada${R[i].p===1?'':'s'}.`:'';
+  $('#fPod').innerHTML=ord.map(k=>R[k]?`<div class="pc"><div class="pn">${esc(R[k].n)}</div><div class="pp">${txt(R[k])}</div><div class="ped p${k}" style="height:${h[k]}px">${med[k]}<b>${k+1}</b></div></div>`:'<div class="pc"></div>').join('');
+  $('#fRest').innerHTML=R.slice(3).map((r,k)=>`<div class="${r.id===me.id?'me':''}"><span>${k+4}. ${esc(r.n)}</span><span>${txt(r)}</span></div>`).join('')}
+function render(){
+  if(!E.ronda){show('sJoin');$('#jW').textContent=DBR?'El juego todavía no está abierto. Espera al profesor.':'';return}
+  if(!me||me.ronda!==E.ronda){show('sJoin');return}
+  if(!cargado&&J[me.id]){const j=J[me.id];yo={p:j.p||0,ok:j.ok||0,mal:j.mal||0,t:j.t||0};cargado=true;metaShown=yo.p>=META}
+  if(E.final){if(!finShown){finShown=true;musica.stop();$('#ovEnd').classList.remove('on');$('#ovCd').classList.remove('on');S.fan();ATRAPA.confeti(220)}pintarFinal();show('sFin');return}
+  finShown=false;
+  if(!E.iniciado){$('#wN').textContent=me.n.split(' ')[0];pintarEspera();show('sWait');return}
+  $('#gN').textContent=me.n;show('sGame');pintarYo();pintarRanking();bEl.classList.toggle('off',yo.p>=META||terminado())}
+
+/* reloj: cambia el tablero cada segundo */
+function tic(){if(!E.iniciado||E.final||!E.inicio||!me||me.ronda!==E.ronda)return;const t=now();
+  if(t<E.inicio){const n=Math.ceil((E.inicio-t)/1000);$('#ovCd').classList.add('on');if(n!==cdShown){cdShown=n;const el=$('#cdN');el.textContent=n>3?3:n;el.style.animation='none';void el.offsetWidth;el.style.animation='';if(n<=3)S.count()}
+    $('#tClk').textContent=reloj(DUR());return}
+  if($('#ovCd').classList.contains('on')){$('#ovCd').classList.remove('on');if(t-E.inicio<3000){S.go();toast('¡A atrapar!','ok')}}
+  const over=terminado(),rest=Math.max(0,E.inicio+DUR()-t);
+  $('#tClk').textContent=reloj(over?Math.max(0,rest):rest);$('#tBar').style.width=(rest/DUR()*100)+'%';$('#tBox').classList.toggle('low',rest<=15000&&rest>0&&!over);
+  if(!over){const tick=Math.floor((t-E.inicio)/PASO);if(tick!==shown)pintarTablero(tick);
+    if(!musica.on)musica.start();musica.rapida(rest<=20000);const sec=Math.ceil(rest/1000);if(sec<=10&&sec!==lastSec)S.tick();lastSec=sec}
+  if(over&&!wasOver){wasOver=true;musica.stop();bEl.classList.add('off');
+    if(t-(E.inicio+DUR())<8000)S.end();
+    const {R,i}=pintarRanking();
+    if(yo.p<META||!metaShown){$('#eT').textContent='⏰ ¡Se acabó el tiempo!';$('#eP').textContent=yo.p;$('#eS').textContent=`atrapada${yo.p===1?'':'s'} · puesto ${i+1} de ${R.length}`}
+    if(!endClosed)$('#ovEnd').classList.add('on')}
+  if(!over&&wasOver){wasOver=false;bEl.classList.remove('off')}}
+setInterval(tic,50);
+$('#eV').onclick=()=>{endClosed=true;$('#ovEnd').classList.remove('on')};
+
+/* ---------- datos en vivo ---------- */
+let jRef=null;
+function escuchar(){if(jRef)jRef.off();J={};wasOver=false;endClosed=false;cdShown=-1;shown=-1;cel=null;bEl.classList.remove('off');$('#ovEnd').classList.remove('on');musica.stop();
+  if(!E.ronda)return;
+  jRef=DBR.ref(`${ROOT}/jugadores/${E.ronda}`);let prevMeta=null;
+  jRef.on('value',s=>{J=s.val()||{};
+    const ya=Object.entries(J).filter(([id,j])=>j&&(j.p||0)>=META);
+    if(prevMeta&&me)ya.forEach(([id,j])=>{if(!prevMeta.has(id)&&id!==me.id){S.ding();toast(`🏁 ${j.n} atrapó las 30`)}});
+    prevMeta=new Set(ya.map(([id])=>id));render()})}
+ATRAPA.firebaseListo().then(db=>{DBR=db;
+  DBR.ref('.info/serverTimeOffset').on('value',s=>{OFF=s.val()||0});
+  DBR.ref(`${ROOT}/estado`).on('value',async s=>{const e=s.val()||{};const r=E.ronda;E=e;
+    if(r!==E.ronda){escuchar();
+      // si el profesor reinició, vuelve a entrar solo con el mismo nombre
+      if(r&&me&&me.n&&me.ronda!==E.ronda&&E.ronda&&!E.final){try{await registrar(me.n)}catch(_){}}}
+    render()})})
+ .catch(()=>{$('#jW').textContent='Sin conexión. Recarga la página.'});
+render();
+}
+</script>
+</body>
+</html>
