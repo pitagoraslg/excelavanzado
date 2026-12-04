@@ -260,7 +260,6 @@ const toast=(t,cls='')=>{const d=document.createElement('div');d.className='toas
 const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id))};
 
 /* ---------- entrar ---------- */
-if(me&&me.n)$('#nom').value=me.n;
 async function registrar(n){const ref=DBR.ref(`${ROOT}/jugadores/${E.ronda}`).push();
   await ref.set({n,c:firebase.database.ServerValue.TIMESTAMP,p:0,ok:0,mal:0,t:0});
   me={ronda:E.ronda,id:ref.key,n};saveMe();yo={p:0,ok:0,mal:0,t:0};cargado=true;metaShown=false}
@@ -375,8 +374,8 @@ if(!PRACT)ATRAPA.firebaseListo().then(db=>{DBR=db;
     // mismo juego reiniciado con los mismos jugadores: puntos a 0 sin volver a escribir el nombre
     if(r&&r===E.ronda&&antes&&!E.iniciado&&!E.final){yo={p:0,ok:0,mal:0,t:0};cargado=false;metaShown=false;finShown=false;lastSec=null;escuchar()}
     if(r!==E.ronda){escuchar();
-      // si el profesor reinició, vuelve a entrar solo con el mismo nombre
-      if(r&&me&&me.n&&me.ronda!==E.ronda&&E.ronda&&!E.final){try{await registrar(me.n)}catch(_){}}}
+      // sala nueva: hay que volver a escribir el nombre
+      if(r&&me&&me.ronda!==E.ronda){me=null;try{localStorage.removeItem(LS)}catch(_){}$('#nom').value=''}}
     render()})})
  .catch(()=>{$('#jW').textContent='Sin conexión. Recarga la página.'});
 render();

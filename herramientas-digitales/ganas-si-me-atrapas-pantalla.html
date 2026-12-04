@@ -227,7 +227,7 @@ function pintarFinal(){const R=ATRAPA.ranking(J),h=[200,270,150],ord=[1,0,2],med
    <div class="pod">${ord.map(k=>R[k]?`<div class="pc"><div class="pn">${esc(R[k].n)}</div><div class="pp">${txt(R[k])}</div><div class="ped p${k}" style="height:${h[k]}px">${med[k]}<b>${k+1}</b></div></div>`:'<div class="pc"></div>').join('')}</div>
    ${R.length>3?`<div class="rest">${R.slice(3).map((r,k)=>`<div><span>${k+4}. ${esc(r.n)}</span><span>${txt(r)}</span></div>`).join('')}</div>`:''}
    ${!R.length?'<p style="font-size:24px">No hubo jugadores.</p>':''}
-   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:3vh"><button class="btn g" onclick="document.getElementById('dMis').click()">↺ Jugar otra vez (mismos jugadores)</button><button class="btn ghost" onclick="document.getElementById('dlg').showModal()">Más opciones</button></div>
+   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:3vh"><button class="btn g" onclick="document.getElementById('dMis').click()">↺ Reiniciar (mismos jugadores)</button><button class="btn y" onclick="document.getElementById('dSi').click()">🆕 Empezar desde el inicio (nuevos participantes)</button></div>
    <p style="color:#c9f2d9;margin-top:2vh">Juego creado por: Jarlin Figueroa M.A.</p>`}
 
 function render(){
