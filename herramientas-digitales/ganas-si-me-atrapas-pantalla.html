@@ -143,8 +143,8 @@ dialog::backdrop{background:#12246B99}
 <div id="ban"></div>
 <div class="ov" id="ovCd"><div><p style="font:700 34px Fredoka;margin:0">¡Prepárense para atrapar!</p><div id="cdN">3</div></div></div>
 <div class="ov" id="rf"><div style="width:100%"><div id="rfIn"></div></div></div>
-<dialog id="dlg"><h3 style="font-size:24px">¿Reiniciar el juego?</h3><p style="color:var(--mute)">Se abre una sala nueva. Los estudiantes que ya entraron vuelven solos a la sala de espera con 0 puntos.</p>
- <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="dNo" style="background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none">Cancelar</button><button class="btn" id="dSi">Sí, reiniciar</button></div></dialog>
+<dialog id="dlg"><h3 style="font-size:24px">¿Reiniciar el juego?</h3><p style="color:var(--mute)"><b>Mismos jugadores:</b> todos siguen con su nombre y vuelven a la sala de espera con 0 puntos.<br><b>Sala nueva:</b> se borra la lista y cada uno vuelve a escribir su nombre.</p>
+ <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" id="dNo" style="background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none">Cancelar</button><button class="btn" id="dSi" style="background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none">Sala nueva</button><button class="btn g" id="dMis">↺ Mismos jugadores</button></div></dialog>
 
 <script src="ganas-si-me-atrapas-comun.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -227,7 +227,8 @@ function pintarFinal(){const R=ATRAPA.ranking(J),h=[200,270,150],ord=[1,0,2],med
    <div class="pod">${ord.map(k=>R[k]?`<div class="pc"><div class="pn">${esc(R[k].n)}</div><div class="pp">${txt(R[k])}</div><div class="ped p${k}" style="height:${h[k]}px">${med[k]}<b>${k+1}</b></div></div>`:'<div class="pc"></div>').join('')}</div>
    ${R.length>3?`<div class="rest">${R.slice(3).map((r,k)=>`<div><span>${k+4}. ${esc(r.n)}</span><span>${txt(r)}</span></div>`).join('')}</div>`:''}
    ${!R.length?'<p style="font-size:24px">No hubo jugadores.</p>':''}
-   <p style="color:#c9f2d9;margin-top:3vh">Juego creado por: Jarlin Figueroa M.A.</p>`}
+   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:3vh"><button class="btn g" onclick="document.getElementById('dMis').click()">↺ Jugar otra vez (mismos jugadores)</button><button class="btn ghost" onclick="document.getElementById('dlg').showModal()">Más opciones</button></div>
+   <p style="color:#c9f2d9;margin-top:2vh">Juego creado por: Jarlin Figueroa M.A.</p>`}
 
 function render(){
   const st=$('#st');$('#nJ').textContent=`${jugadores().length} jugadores`;
@@ -275,6 +276,7 @@ ATRAPA.firebaseListo().then(db=>{DBR=db;
 $('#bIni').onclick=()=>{if(!DBR||E.iniciado)return;ATRAPA.unlock();DBR.ref(`${ROOT}/estado`).update({iniciado:true,final:false,inicio:now()+CUENTA})};
 $('#bSig').onclick=()=>{if(!DBR)return;if(!terminado()&&!confirm('El tiempo todavía no termina. ¿Terminar el juego y mostrar el ranking final?'))return;DBR.ref(`${ROOT}/estado`).update({final:true})};
 $('#bRes').onclick=()=>$('#dlg').showModal();$('#dNo').onclick=()=>$('#dlg').close();
+$('#dMis').onclick=()=>{$('#dlg').close();$('#rf').classList.remove('on');if(!DBR||!E.ronda)return;const up={};Object.keys(J||{}).forEach(id=>['p','ok','mal','t'].forEach(k=>up[`jugadores/${E.ronda}/${id}/${k}`]=0));up['estado/iniciado']=false;up['estado/final']=false;up['estado/inicio']=null;DBR.ref(ROOT).update(up)};
 $('#dSi').onclick=()=>{$('#dlg').close();$('#rf').classList.remove('on');if(DBR)DBR.ref(`${ROOT}/estado`).set({ronda:'r'+Date.now(),iniciado:false,final:false,dur:DUR()})};
 render();
 }
