@@ -207,7 +207,7 @@ button{font:inherit;cursor:pointer}
  <h2 id="eT" style="font-size:clamp(28px,6vw,40px)"></h2>
  <p class="sub" style="margin:10px 0 4px">Tu resultado</p>
  <div class="big" id="eP">0</div><p style="font-weight:800;margin:4px 0 0" id="eS"></p>
- <p class="sub" style="margin:16px 0 0">Espera el <b>ranking final</b> que mostrará el profesor.</p>
+ <p class="sub" id="eW" style="margin:16px 0 0">Espera el <b>ranking final</b> que mostrará el profesor.</p>
  <button class="btn" id="eV" style="margin-top:16px">Ver el ranking</button>
 </div></div>
 <div id="toasts"></div>
@@ -220,6 +220,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const QS=new URLSearchParams(location.search);
 const ROOT=QS.get('raiz')||'atrapaDrive';
 const LS='atrapa:'+ROOT;
+/* modo práctica: juega solo, sin profesor ni internet en vivo */
+const PRACT=QS.has('practica')||QS.get('modo')==='practica';
 let me=null;try{me=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
 let DBR=null,E={},J={},OFF=0,lastSec=null,wasOver=false,cdShown=-1,endClosed=false,finShown=false,shown=-1,caught=new Set(),cel=null,yo={p:0,ok:0,mal:0,t:0},cargado=false,metaShown=false;
 const now=()=>Date.now()+OFF;
@@ -247,7 +249,26 @@ if(me&&me.n)$('#nom').value=me.n;
 async function registrar(n){const ref=DBR.ref(`${ROOT}/jugadores/${E.ronda}`).push();
   await ref.set({n,c:firebase.database.ServerValue.TIMESTAMP,p:0,ok:0,mal:0,t:0});
   me={ronda:E.ronda,id:ref.key,n};saveMe();yo={p:0,ok:0,mal:0,t:0};cargado=true;metaShown=false}
-$('#bJoin').onclick=async()=>{const n=$('#nom').value.trim().replace(/\s+/g,' ');
+const REC='atrapa-record';
+const record=()=>{try{return JSON.parse(localStorage.getItem(REC)||'null')}catch(e){return null}};
+const mejor=(a,b)=>!b||(a.p>=META&&(b.p<META||a.t<b.t))||(a.p<META&&b.p<META&&a.p>b.p);
+const recTxt=r=>r?(r.p>=META?`30 en ${marca(r.t)}`:`${r.p} atrapada${r.p===1?'':'s'}`):'—';
+function practicar(){const n=$('#nom').value.trim().replace(/\s+/g,' ')||'Tú';
+  me={ronda:'p'+Date.now(),id:'yo',n};try{localStorage.setItem(LS+':pn',n)}catch(e){}
+  E={ronda:me.ronda,iniciado:true,inicio:Date.now()+CUENTA,dur:DUR0};J={yo:{n,c:0,p:0,ok:0,mal:0,t:0}};
+  yo={p:0,ok:0,mal:0,t:0};cargado=true;metaShown=false;wasOver=false;endClosed=false;cdShown=-1;shown=-1;cel=null;lastSec=null;
+  bEl.classList.remove('off');$('#ovEnd').classList.remove('on');musica.stop();ATRAPA.unlock();render()}
+if(PRACT){try{const pn=localStorage.getItem(LS+':pn');if(pn)$('#nom').value=pn}catch(e){}
+  $('#sJoin .sub').innerHTML='<b>Modo práctica</b>: juega solo para entrenar. Atrapa <b>30 términos de Google Drive</b> en 2 minutos.';
+  $('#sJoin label').textContent='Tu nombre (opcional)';$('#bJoin').textContent='▶ Practicar';
+  $('#sJoin .credit').insertAdjacentHTML('beforebegin',`<ul class="rules"><li><b>✅</b><span>Toca solo términos de <b>Google Drive</b>: +1.</span></li><li><b>❌</b><span>Otra cosa (OneDrive, Word, arroz…): −1.</span></li><li><b>🏆</b><span>Tu récord: <b id="recJ">${recTxt(record())}</b></span></li></ul>`);
+  $('#eW').innerHTML='¿Lo intentas otra vez para superar tu récord?';$('#eV').textContent='↺ Jugar otra vez';
+  $('#ovEnd .card').insertAdjacentHTML('beforeend','<button class="btn y" id="eSal" style="margin-top:10px">Salir</button>');
+  $('#eSal').onclick=()=>{musica.stop();me=null;E={};$('#ovEnd').classList.remove('on');$('#recJ').textContent=recTxt(record());show('sJoin')};
+  $$('.goal').forEach(g=>g.insertAdjacentHTML('beforeend',' · <span style="color:var(--mute)">modo práctica</span>'))}
+function finPractica(){const a={p:yo.p,t:yo.t},b=record(),nuevo=mejor(a,b);if(nuevo)try{localStorage.setItem(REC,JSON.stringify(a))}catch(e){}
+  $('#eS').textContent+=nuevo?' · ¡Nuevo récord! 🏆':` · Tu récord: ${recTxt(b)}`}
+$('#bJoin').onclick=async()=>{if(PRACT){practicar();return}const n=$('#nom').value.trim().replace(/\s+/g,' ');
   if(n.length<3){$('#jW').textContent='Escribe tu nombre y apellido.';return}
   if(!DBR||!E.ronda){$('#jW').textContent='El juego todavía no está abierto. Espera al profesor.';return}
   $('#bJoin').disabled=true;$('#jW').textContent='';
@@ -269,18 +290,20 @@ bEl.addEventListener('pointerdown',e=>{const t=e.target.closest('.t');if(!t||!ce
   else{yo.p=Math.max(0,yo.p-1);yo.mal++;t.classList.add('bad');S.mal();bEl.classList.remove('shake');void bEl.offsetWidth;bEl.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(60)}catch(_){}}
   yo.t=now()-E.inicio;
   const pb=$('#pBox');pb.classList.remove('bump','down');void pb.offsetWidth;pb.classList.add(c.d?'bump':'down');setTimeout(()=>pb.classList.remove('down'),400);
-  DBR.ref(`${ROOT}/jugadores/${E.ronda}/${me.id}`).update({p:yo.p,ok:yo.ok,mal:yo.mal,t:yo.t}).catch(()=>toast('Sin conexión: revisa tu internet','bad'));
+  if(PRACT){Object.assign(J.yo,{p:yo.p,ok:yo.ok,mal:yo.mal,t:yo.t});pintarRanking()}
+  else DBR.ref(`${ROOT}/jugadores/${E.ronda}/${me.id}`).update({p:yo.p,ok:yo.ok,mal:yo.mal,t:yo.t}).catch(()=>toast('Sin conexión: revisa tu internet','bad'));
   pintarYo();
   if(yo.p>=META&&!metaShown){metaShown=true;llegaste()}});
 function llegaste(){S.meta();ATRAPA.confeti(220);bEl.classList.add('off');
   const R=ATRAPA.ranking(J),i=R.findIndex(r=>r.id===me.id);
   $('#eT').textContent='🏁 ¡Atrapaste las 30!';$('#eP').textContent=marca(yo.t);$('#eS').textContent=`tu tiempo · ✔ ${yo.ok} atrapadas · ✖ ${yo.mal} fallos`;
+  if(PRACT){musica.stop();finPractica()}
   $('#ovEnd').classList.add('on')}
 
 /* ---------- pintar ---------- */
 function pintarYo(){$('#gP').textContent=yo.p;$('#mBar').style.width=Math.min(100,yo.p/META*100)+'%';$('#lgS').textContent=`✔ ${yo.ok} · ✖ ${yo.mal}`}
 function pintarRanking(){const R=ATRAPA.ranking(J);const i=R.findIndex(r=>r.id===me.id);
-  $('#gPos').textContent=i>=0&&R[i].p>0?(i+1)+'.º':'–';$('#rkN').textContent=`${R.length} jugadores`;
+  $('#gPos').textContent=i>=0&&R[i].p>0?(i+1)+'.º':'–';$('#rkN').textContent=PRACT?`récord: ${recTxt(record())}`:`${R.length} jugadores`;
   const fila=(r,k)=>`<div class="${r.id===me.id?'me':''}"><span class="bar" style="width:${Math.min(100,r.p/META*100)}%"></span><span class="pos">${r.p>=META?'🏁':r.p>0&&k<3?['🥇','🥈','🥉'][k]:k+1}</span><span class="n">${esc(r.n)}</span><span class="p">${r.p}</span></div>`;
   let h=R.slice(0,6).map(fila).join('');if(i>=6)h+=`<div class="gap">···</div>`+fila(R[i],i);$('#rk').innerHTML=h||'<p class="help">Nadie todavía.</p>';return {R,i}}
 function pintarEspera(){const L=Object.entries(J).filter(([,j])=>j&&j.n).sort((a,b)=>(a[1].c||0)-(b[1].c||0));$('#wC').textContent=L.length;
@@ -309,13 +332,13 @@ function tic(){if(!E.iniciado||E.final||!E.inicio||!me||me.ronda!==E.ronda)retur
   if(!over){const tick=Math.floor((t-E.inicio)/PASO);if(tick!==shown)pintarTablero(tick);
     if(!musica.on)musica.start();musica.rapida(rest<=20000);const sec=Math.ceil(rest/1000);if(sec<=10&&sec!==lastSec)S.tick();lastSec=sec}
   if(over&&!wasOver){wasOver=true;musica.stop();bEl.classList.add('off');
-    if(t-(E.inicio+DUR())<8000)S.end();
+    if(!metaShown&&t-(E.inicio+DUR())<8000)S.end();
     const {R,i}=pintarRanking();
-    if(yo.p<META||!metaShown){$('#eT').textContent='⏰ ¡Se acabó el tiempo!';$('#eP').textContent=yo.p;$('#eS').textContent=`atrapada${yo.p===1?'':'s'} · puesto ${i+1} de ${R.length}`}
+    if(yo.p<META||!metaShown){$('#eT').textContent='⏰ ¡Se acabó el tiempo!';$('#eP').textContent=yo.p;$('#eS').textContent=PRACT?`atrapada${yo.p===1?'':'s'} · ✔ ${yo.ok} · ✖ ${yo.mal}`:`atrapada${yo.p===1?'':'s'} · puesto ${i+1} de ${R.length}`;if(PRACT){finPractica();endClosed=false}}
     if(!endClosed)$('#ovEnd').classList.add('on')}
   if(!over&&wasOver){wasOver=false;bEl.classList.remove('off')}}
 setInterval(tic,50);
-$('#eV').onclick=()=>{endClosed=true;$('#ovEnd').classList.remove('on')};
+$('#eV').onclick=()=>{if(PRACT){practicar();return}endClosed=true;$('#ovEnd').classList.remove('on')};
 
 /* ---------- datos en vivo ---------- */
 let jRef=null;
@@ -326,7 +349,7 @@ function escuchar(){if(jRef)jRef.off();J={};wasOver=false;endClosed=false;cdShow
     const ya=Object.entries(J).filter(([id,j])=>j&&(j.p||0)>=META);
     if(prevMeta&&me)ya.forEach(([id,j])=>{if(!prevMeta.has(id)&&id!==me.id){S.ding();toast(`🏁 ${j.n} atrapó las 30`)}});
     prevMeta=new Set(ya.map(([id])=>id));render()})}
-ATRAPA.firebaseListo().then(db=>{DBR=db;
+if(!PRACT)ATRAPA.firebaseListo().then(db=>{DBR=db;
   DBR.ref('.info/serverTimeOffset').on('value',s=>{OFF=s.val()||0});
   DBR.ref(`${ROOT}/estado`).on('value',async s=>{const e=s.val()||{};const r=E.ronda;E=e;
     if(r!==E.ronda){escuchar();
