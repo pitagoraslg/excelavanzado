@@ -68,6 +68,8 @@ main{height:calc(100dvh - 78px);padding:16px}
 .t span{display:block}
 .t.lg{font-size:clamp(10px,2cqi,21px)}
 .t.fl span{animation:blink .5s linear}
+.board.rapido .t.fl span{animation:blinkR .3s linear infinite}
+@keyframes blinkR{0%{opacity:1}50%{opacity:.15}100%{opacity:1}}
 @keyframes blink{0%{opacity:0}20%{opacity:1}40%{opacity:.1}60%{opacity:1}80%{opacity:.35}100%{opacity:1}}
 .t{transition:background-color .2s}
 .board.off .t{filter:grayscale(.85)}
@@ -198,7 +200,7 @@ function vistaEspera(){if(vista!=='espera'){vista='espera';
     <div class="cus"><span>Programar:</span><input id="tmMin" type="number" min="0" max="30" inputmode="numeric" aria-label="Minutos"><span>min</span><input id="tmSec" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Segundos"><span>s</span><button class="btn y" id="tmOk">✔ Poner tiempo</button></div>
     <p class="ms" id="tmM">Elige un tiempo rápido o escribe minutos y segundos.</p></div>
    <div class="rules"><div><b>🎯</b> 25 rectángulos cambian de palabra y color <b>cada segundo</b>.</div><div><b>✅</b> Toca solo términos de <b>Google Drive</b>: +1.</div>
-    <div><b>❌</b> Otra cosa (OneDrive, Word, arroz…): −1.</div><div><b>🏁</b> Gana quien atrape <b>30</b> primero. Tiempo: <b id="wT"></b>.</div></div>
+    <div><b>❌</b> Otra cosa (OneDrive, Word, arroz…): no suma, pero los puntos <b>no se pierden</b>.</div><div><b>🏁</b> Gana quien atrape <b>30</b> primero. Tiempo: <b id="wT"></b>.</div></div>
    <div class="chips" id="wL"></div></div></div>`;
   $('#url').textContent=URLJ;try{const q=qrcode(0,'M');q.addData(URLJ);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('#qr').hidden=true}
   $$('#tmP button').forEach(b=>b.onclick=()=>setDur(+b.dataset.d));
@@ -243,8 +245,8 @@ function tic(){if(!E.iniciado||E.final||!E.inicio)return;const t=now();
   const over=terminado(),rest=Math.max(0,E.inicio+DUR()-t);$('#clk').textContent=reloj(rest);
   $('#tBar').style.width=(rest/DUR()*100)+'%';$('#clk').classList.toggle('low',rest<=15000&&!over);
   if(!over){if(vista==='juego'){const tick=Math.floor((t-E.inicio)/PASO);if(tick!==shown){pintarTablero(tick);S.flip()}}
-    if(!musica.on)musica.start();musica.rapida(rest<=20000);const sec=Math.ceil(rest/1000);if(sec!==lastSec){if(sec<=10)S.tick();if(sec===30)aviso('⏳ ¡Quedan <b>30 segundos</b>!',S.alerta)}lastSec=sec}
-  if(over&&!wasOver){wasOver=true;musica.stop();if(t-(E.inicio+DUR())<8000||jugadores().every(j=>(j.p||0)>=META))S.end();
+    if(!musica.on)musica.start();{const bd=$('#board');if(bd)bd.classList.toggle('rapido',rest<=30000)}musica.rapida(rest<=30000);const sec=Math.ceil(rest/1000);if(sec!==lastSec){if(sec<=10)S.tick();if(sec===30)aviso('⏳ ¡Quedan <b>30 segundos</b>!',S.alerta)}lastSec=sec}
+  if(over&&!wasOver){wasOver=true;musica.stop();{const bd=$('#board');if(bd)bd.classList.remove('rapido')}if(t-(E.inicio+DUR())<8000||jugadores().every(j=>(j.p||0)>=META))S.end();
     aviso(jugadores().length&&jugadores().every(j=>(j.p||0)>=META)?'🎉 ¡Todos atraparon las <b>30</b>!':'⏰ ¡Se acabó el <b>tiempo</b>!');render()}
   if(!over&&wasOver)wasOver=false}
 setInterval(tic,50);

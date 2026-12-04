@@ -72,6 +72,8 @@ button{font:inherit;cursor:pointer}
 .t span{display:block}
 .t.lg{font-size:clamp(9px,2.2cqi,19px)}
 .t.fl span{animation:blink .5s linear}
+.board.rapido .t.fl span{animation:blinkR .3s linear infinite}
+@keyframes blinkR{0%{opacity:1}50%{opacity:.15}100%{opacity:1}}
 @keyframes blink{0%{opacity:0}20%{opacity:1}40%{opacity:.1}60%{opacity:1}80%{opacity:.35}100%{opacity:1}}
 .t{transition:background-color .2s,filter .2s}
 .terms{display:flex;flex-wrap:wrap;gap:5px}
@@ -80,7 +82,7 @@ button{font:inherit;cursor:pointer}
 .t.got{background:#fff!important;color:var(--g);box-shadow:0 0 0 4px var(--g);text-shadow:none}
 .t.got::after{content:"+1";position:absolute;top:-6px;right:-4px;background:var(--g);color:#fff;border-radius:10px;padding:0 6px;font:800 13px Nunito;animation:pf .6s ease-out}
 .t.bad{background:#fff!important;color:var(--r);box-shadow:0 0 0 4px var(--r);text-shadow:none}
-.t.bad::after{content:"−1";position:absolute;top:-6px;right:-4px;background:var(--r);color:#fff;border-radius:10px;padding:0 6px;font:800 13px Nunito;animation:pf .6s ease-out}
+.t.bad::after{content:"✖";position:absolute;top:-6px;right:-4px;background:var(--r);color:#fff;border-radius:10px;padding:0 6px;font:800 13px Nunito;animation:pf .6s ease-out}
 @keyframes pf{from{transform:translateY(8px) scale(.5);opacity:0}}
 .board.off .t{filter:grayscale(.85) brightness(1.05);pointer-events:none}
 .side{display:grid;gap:14px;align-content:start}
@@ -167,7 +169,7 @@ button{font:inherit;cursor:pointer}
   <ul class="rules">
    <li><b>🎯</b><span>Los 25 rectángulos cambian de palabra y de color <b>cada segundo</b>.</span></li>
    <li><b>✅</b><span>Toca solo los términos de <b>Google Drive</b>: +1 punto.</span></li>
-   <li><b>❌</b><span>Si tocas una palabra que no es de Drive: −1 punto. ¡Ojo! <b>OneDrive, Dropbox, Word o Excel</b> no son de Google Drive.</span></li>
+   <li><b>❌</b><span>Si tocas una palabra que no es de Drive no ganas nada, pero tus puntos <b>no se pierden</b>. ¡Ojo! <b>OneDrive, Dropbox, Word o Excel</b> no son de Google Drive.</span></li>
    <li><b>🏁</b><span>Gana quien atrape <b>30</b> primero. Si se acaba el tiempo, gana quien tenga más.</span></li>
   </ul>
   <p style="margin:14px 0 0;font-weight:800"><span id="wC">0</span> jugadores en la sala</p>
@@ -193,7 +195,7 @@ button{font:inherit;cursor:pointer}
   <div>
    <p class="goal">Atrapa solo términos de <em>Google Drive</em></p>
    <div class="board" id="board"></div>
-   <div class="leg"><span>✅ Drive +1</span><span>❌ Otra cosa −1</span><span id="lgS">✔ 0 · ✖ 0</span></div>
+   <div class="leg"><span>✅ Drive +1</span><span>❌ Otra cosa: 0</span><span id="lgS">✔ 0 · ✖ 0</span></div>
   </div>
   <div class="side">
    <div class="panel"><h3>Términos de Google Drive <small id="tmN"></small></h3><p class="help" style="text-align:left;margin:0 0 8px">Solo estas palabras suman. En verde, las que ya atrapaste.</p><div class="terms" id="terms"></div></div>
@@ -270,11 +272,11 @@ function practicar(){const n=$('#nom').value.trim().replace(/\s+/g,' ')||'Tú';
   me={ronda:'p'+Date.now(),id:'yo',n};try{localStorage.setItem(LS+':pn',n)}catch(e){}
   E={ronda:me.ronda,iniciado:true,inicio:Date.now()+CUENTA,dur:DUR0};J={yo:{n,c:0,p:0,ok:0,mal:0,t:0}};
   yo={p:0,ok:0,mal:0,t:0};cargado=true;metaShown=false;wasOver=false;endClosed=false;cdShown=-1;shown=-1;cel=null;lastSec=null;
-  bEl.classList.remove('off');$('#ovEnd').classList.remove('on');musica.stop();ATRAPA.unlock();atr.clear();pintarTerms();racha=0;hitos.clear();render()}
+  bEl.classList.remove('off','rapido');$('#ovEnd').classList.remove('on');musica.stop();ATRAPA.unlock();atr.clear();pintarTerms();racha=0;hitos.clear();render()}
 if(PRACT){try{const pn=localStorage.getItem(LS+':pn');if(pn)$('#nom').value=pn}catch(e){}
   $('#sJoin .sub').innerHTML='<b>Modo práctica</b>: juega solo para entrenar. Atrapa <b>30 términos de Google Drive</b> en 2 minutos.';
   $('#sJoin label').textContent='Tu nombre (opcional)';$('#bJoin').textContent='▶ Practicar';
-  $('#sJoin .credit').insertAdjacentHTML('beforebegin',`<ul class="rules"><li><b>✅</b><span>Toca solo términos de <b>Google Drive</b>: +1.</span></li><li><b>❌</b><span>Otra cosa (OneDrive, Word, arroz…): −1.</span></li><li><b>🏆</b><span>Tu récord: <b id="recJ">${recTxt(record())}</b></span></li></ul>`);
+  $('#sJoin .credit').insertAdjacentHTML('beforebegin',`<ul class="rules"><li><b>✅</b><span>Toca solo términos de <b>Google Drive</b>: +1.</span></li><li><b>❌</b><span>Otra cosa (OneDrive, Word, arroz…): no suma, pero no pierdes puntos.</span></li><li><b>🏆</b><span>Tu récord: <b id="recJ">${recTxt(record())}</b></span></li></ul>`);
   $('#eW').innerHTML='¿Lo intentas otra vez para superar tu récord?';$('#eV').textContent='↺ Jugar otra vez';
   $('#ovEnd .card').insertAdjacentHTML('beforeend','<button class="btn y" id="eSal" style="margin-top:10px">Salir</button>');
   $('#eSal').onclick=()=>{musica.stop();me=null;E={};$('#ovEnd').classList.remove('on');$('#recJ').textContent=recTxt(record());show('sJoin')};
@@ -304,7 +306,7 @@ bEl.addEventListener('pointerdown',e=>{const t=e.target.closest('.t');if(!t||!ce
   if(c.d){yo.p++;yo.ok++;t.classList.add('got');S.atrapa(yo.p);atr.add(c.w);pintarTerms();racha++;
     if([3,5,8,10,15,20,25].includes(racha)){setTimeout(()=>S.racha(racha),140);toast(`🔥 ¡Racha de ${racha} seguidas!`,'ok')}
     if((yo.p===10||yo.p===20)&&!hitos.has(yo.p)){hitos.add(yo.p);setTimeout(S.hito,260);toast(`⚡ ¡Llevas ${yo.p}! Te faltan ${META-yo.p}`)}}
-  else{if(racha>=3)setTimeout(S.rachaRota,200);racha=0;yo.p=Math.max(0,yo.p-1);yo.mal++;t.classList.add('bad');S.mal();bEl.classList.remove('shake');void bEl.offsetWidth;bEl.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(60)}catch(_){}}
+  else{if(racha>=3)setTimeout(S.rachaRota,200);racha=0;yo.mal++;t.classList.add('bad');S.mal();bEl.classList.remove('shake');void bEl.offsetWidth;bEl.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(60)}catch(_){}}
   yo.t=now()-E.inicio;
   const pb=$('#pBox');pb.classList.remove('bump','down');void pb.offsetWidth;pb.classList.add(c.d?'bump':'down');setTimeout(()=>pb.classList.remove('down'),400);
   if(PRACT){Object.assign(J.yo,{p:yo.p,ok:yo.ok,mal:yo.mal,t:yo.t});pintarRanking()}
@@ -347,9 +349,9 @@ function tic(){if(!E.iniciado||E.final||!E.inicio||!me||me.ronda!==E.ronda)retur
   const over=terminado(),rest=Math.max(0,E.inicio+DUR()-t);
   $('#tClk').textContent=reloj(over?Math.max(0,rest):rest);$('#tBar').style.width=(rest/DUR()*100)+'%';$('#tBox').classList.toggle('low',rest<=15000&&rest>0&&!over);
   if(!over){const tick=Math.floor((t-E.inicio)/PASO);if(tick!==shown){pintarTablero(tick);if(yo.p<META)S.flip()}
-    if(!musica.on&&A.music)musica.start();musica.rapida(rest<=20000);const sec=Math.ceil(rest/1000);
+    if(!musica.on&&A.music)musica.start();bEl.classList.toggle('rapido',rest<=30000);musica.rapida(rest<=30000);const sec=Math.ceil(rest/1000);
     if(sec!==lastSec){if(sec<=10)S.tick();if(sec===30||sec===15){S.alerta();toast(`⏳ ¡Quedan ${sec} segundos!`)}}lastSec=sec}
-  if(over&&!wasOver){wasOver=true;musica.stop();bEl.classList.add('off');
+  if(over&&!wasOver){wasOver=true;musica.stop();bEl.classList.add('off');bEl.classList.remove('rapido');
     if(!metaShown&&t-(E.inicio+DUR())<8000)S.end();
     const {R,i}=pintarRanking();
     if(yo.p<META||!metaShown){$('#eT').textContent='⏰ ¡Se acabó el tiempo!';$('#eP').textContent=yo.p;$('#eS').textContent=PRACT?`atrapada${yo.p===1?'':'s'} · ✔ ${yo.ok} · ✖ ${yo.mal}`:`atrapada${yo.p===1?'':'s'} · puesto ${i+1} de ${R.length}`;if(PRACT){finPractica();endClosed=false}}
@@ -360,7 +362,7 @@ $('#eV').onclick=()=>{if(PRACT){practicar();return}endClosed=true;$('#ovEnd').cl
 
 /* ---------- datos en vivo ---------- */
 let jRef=null;
-function escuchar(){if(jRef)jRef.off();J={};atr.clear();pintarTerms();racha=0;hitos.clear();wasOver=false;endClosed=false;cdShown=-1;shown=-1;cel=null;bEl.classList.remove('off');$('#ovEnd').classList.remove('on');musica.stop();
+function escuchar(){if(jRef)jRef.off();J={};atr.clear();pintarTerms();racha=0;hitos.clear();wasOver=false;endClosed=false;cdShown=-1;shown=-1;cel=null;bEl.classList.remove('off','rapido');$('#ovEnd').classList.remove('on');musica.stop();
   if(!E.ronda)return;
   jRef=DBR.ref(`${ROOT}/jugadores/${E.ronda}`);let prevMeta=null;
   jRef.on('value',s=>{J=s.val()||{};
