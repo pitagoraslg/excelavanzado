@@ -411,7 +411,7 @@ dialog h3{font:900 22px var(--tit);letter-spacing:.04em;color:var(--c);margin-bo
   </div>
  </div>
  <div class="tira" style="margin-top:22px" id="tira0"></div>
- <p class="credit">Fotos reales de Wikimedia Commons · <a href="#" id="crLink">ver créditos</a><br>Juego creado por: Jarlin Figueroa M.A.</p>
+ <p class="credit">Fotos reales de Wikimedia Commons · <a href="#" id="crLink">ver créditos</a><br>Juego desarrollado por: Jarlin Figueroa, M.A.</p>
 </section>
 
 <!-- ESPERA -->
@@ -437,6 +437,7 @@ dialog h3{font:900 22px var(--tit);letter-spacing:.04em;color:var(--c);margin-bo
  <div class="doors" id="doors"></div>
  <div class="pnl central" id="cen"></div>
  <div class="foot"><button class="btn ghost" id="bBit2">📒 Mi bitácora</button></div>
+ <p class="credit">Juego desarrollado por: Jarlin Figueroa, M.A.</p>
 </section>
 
 <!-- PUERTA -->
@@ -486,7 +487,7 @@ dialog h3{font:900 22px var(--tit);letter-spacing:.04em;color:var(--c);margin-bo
  <div class="pod" id="fPod"></div>
  <p class="me" id="fMe"></p>
  <div class="foot"><button class="btn ghost" id="bBit3">📒 Mi bitácora</button><button class="btn" id="bFinTro" hidden>🏆 Mi credencial de campeón</button></div>
- <p class="credit">Juego creado por: Jarlin Figueroa M.A.</p>
+ <p class="credit">Juego desarrollado por: Jarlin Figueroa, M.A.</p>
 </section>
 </div>
 
@@ -971,7 +972,7 @@ async function poster(){if(!trofeoFoto)return;try{await document.fonts.load('900
   let bx=130,hh=h;x.fillStyle='#ffffffcc';while(bx<470){hh=(hh*1103515245+12345)>>>0;const w=1+hh%5;x.fillRect(bx,1240,w,34);bx+=w+1+(hh>>>5)%4}
   const fe=new Date().toLocaleDateString('es-DO',{day:'numeric',month:'long',year:'numeric'});
   x.textAlign='right';x.fillStyle='#fff';x.font='700 22px "JetBrains Mono", monospace';x.fillText(id,950,1248);x.fillStyle='#ffffff99';x.font='600 19px "JetBrains Mono", monospace';x.fillText(fe,950,1274);
-  x.textAlign='center';x.fillStyle='#ffffffaa';x.font='600 20px Inter, sans-serif';x.fillText('Operación Núcleo · Juego creado por: Jarlin Figueroa M.A.',540,1322);
+  x.textAlign='center';x.fillStyle='#ffffffaa';x.font='600 20px Inter, sans-serif';x.fillText('Operación Núcleo · Juego desarrollado por: Jarlin Figueroa, M.A.',540,1322);
   /* brillo holográfico */
   if(estilo!=='normal'){const sh=x.createLinearGradient(0,0,W,H);sh.addColorStop(.3,'#ffffff00');sh.addColorStop(.45,'#ffffff16');sh.addColorStop(.5,P.b+'22');sh.addColorStop(.55,'#ffffff12');sh.addColorStop(.7,'#ffffff00');x.fillStyle=sh;rr(60,60,960,1230,42);x.fill()}
   const url=cv.toDataURL('image/png');const fr=$('#tFr');fr.classList.remove('anim');fr.innerHTML=`<img src="${url}" alt="Credencial de Informático Supremo">`;void fr.offsetWidth;fr.classList.add('anim');S.scan();

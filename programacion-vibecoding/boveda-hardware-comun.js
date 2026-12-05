@@ -1,5 +1,5 @@
 /* Operación Núcleo · Las 10 Bóvedas del Hardware — código compartido (estudiante y profesor)
-   Juego creado por: Jarlin Figueroa M.A. */
+   Juego desarrollado por: Jarlin Figueroa, M.A. */
 (function () {
   'use strict';
   const qs = new URLSearchParams(location.search);
