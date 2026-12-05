@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Módulo 1 · Fundamentos de Hardware y Software para Programación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: el profesor abre la computadora pieza por pieza, con palabras sencillas, para aprendices de programación
+   IDEA: cada pieza responde «¿qué es?», «¿para qué sirve?» y «¿por qué me importa al programar?»; prepara las 10 Bóvedas del Hardware
+   COLOUR and TYPE: noche azul con verde terminal, cian y violeta (igual que el curso); Sora + Inter + JetBrains Mono
+   LAYOUT: lámina a pantalla completa, foto real grande + explicación corta, letras de proyección y ajuste automático */
+:root{color-scheme:dark;--bg:#0a0f1c;--p1:#111a2e;--p2:#17223b;--line:#283657;--ink:#eef3ff;--mute:#b3c0dc;
+ --g:#3ee39f;--c:#4cc9f0;--v:#b197fc;--a:#ffb547;--r:#ff6b6b;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,h4{font-family:Sora,Arial,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,46px)}h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px}
+.deck{position:fixed;inset:0 0 68px 0}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;visibility:hidden;opacity:0;background:var(--bg)}
+.slide.on{visibility:visible;opacity:1;animation:revF .7s cubic-bezier(.6,0,.2,1)}
+.slide.on.back{animation:revB .7s cubic-bezier(.6,0,.2,1)}
+@keyframes revF{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes revB{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#scan{position:fixed;top:0;bottom:68px;width:6px;background:var(--g);box-shadow:0 0 24px 8px #3ee39f88;left:-20px;z-index:20;pointer-events:none;opacity:0}
+#scan.go{animation:scanF .7s cubic-bezier(.6,0,.2,1)}#scan.goB{animation:scanB .7s cubic-bezier(.6,0,.2,1)}
+@keyframes scanF{0%{left:100%;opacity:1}100%{left:0;opacity:0}}
+@keyframes scanB{0%{left:0;opacity:1}100%{left:100%;opacity:0}}
+.hd{padding:20px max(4vw,16px) 14px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#3ee39f14,transparent 60%)}
+.hd .tag{font:700 15px var(--mono);color:var(--g)}
+.hd small{color:var(--mute);font-size:15px}
+.body{padding:clamp(18px,2.6vw,36px) max(4vw,16px);max-width:1280px;margin:0 auto}
+.lead{font-size:clamp(18px,1.6vw,22px);color:var(--mute);margin:0 0 18px}
+.lead b{color:var(--ink)}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.two.w{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+.g4{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:18px}
+.why{border-left:5px solid var(--g);background:#0f2a22;border-radius:10px;padding:12px 16px;color:#d5f7e8;margin-top:14px}
+.why b{color:var(--g)}
+.btn{font:600 16px Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--g);background:var(--g);color:#06231a;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--g)}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.rv{opacity:0;transform:translateY(16px)}
+.slide.on .rv{animation:up .55s ease forwards;animation-delay:calc(var(--i,0)*90ms + 250ms)}
+@keyframes up{to{opacity:1;transform:none}}
+/* fotos reales */
+.ph{position:relative;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:4/3}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.slide.on .ph:not(.still) img{animation:kb 16s ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;font-size:11px;color:#dfe7f7;background:linear-gradient(transparent,#000b);text-align:right;pointer-events:none}
+.ph .lbl{position:absolute;left:12px;top:12px;font:700 15px var(--mono);background:#0a0f1ccc;color:var(--g);padding:5px 11px;border-radius:8px;pointer-events:none}
+.ph.white{background:#fff}.ph.white img{object-fit:contain}
+/* ficha de componente */
+.like{font:700 clamp(22px,2vw,30px) Sora,Arial;margin:0 0 14px;color:var(--ink)}
+.like em{font-style:normal;color:var(--a)}
+.uses{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.uses li{display:flex;gap:12px;align-items:flex-start;background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.uses li span{font-size:28px;line-height:1}
+.uses li b{display:block;font-family:Sora}
+.uses li small{color:var(--mute);font-size:15px}
+/* portada */
+.cover{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:max(5vw,20px)}
+.cover .bg{position:absolute;inset:0;background:url(img/placa.jpg) center/cover;filter:brightness(.26) saturate(1.1);transform:scale(1.05)}
+.slide.on .cover .bg{animation:kb 22s ease-out forwards}
+.cover>*{position:relative}
+.cover .mod{display:inline-flex;align-self:flex-start;font:800 clamp(20px,2vw,34px) var(--mono);color:#06231a;background:var(--g);padding:6px 18px;border-radius:12px;letter-spacing:.08em;box-shadow:0 0 30px #3ee39f66}
+.cover h1{font-size:clamp(40px,5.4vw,96px);font-weight:800;margin:18px 0 0;max-width:16ch}
+.cover h1 em{font-style:normal;background:linear-gradient(90deg,var(--g),var(--c),var(--v));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover p{font-size:clamp(18px,1.7vw,28px);color:#dbe4f7;max-width:44ch;margin:20px 0 26px}
+.cover .by{margin-top:24px;font-weight:600;color:#dbe4f7;font-size:clamp(16px,1.3vw,22px)}
+.cover .credit{position:absolute;right:10px;bottom:6px;font-size:11px;color:#c7d2e8aa}
+@media(min-width:1000px){.cover .btn{font-size:clamp(20px,1.4vw,26px);min-height:62px;padding:0 30px}}
+/* hardware / software */
+.hs{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hs .card{border-radius:16px;padding:20px 22px;border:2px solid}
+.hs .card.h{background:#2a2414;border-color:#7a6330}.hs .card.h h3{color:var(--a)}
+.hs .card.s{background:#10283a;border-color:#2b5d80}.hs .card.s h3{color:var(--c)}
+.hs .card .ex{font-size:34px;letter-spacing:6px;margin-top:6px}
+.hs .card p{margin:6px 0 0}
+.sit{font:700 clamp(26px,2.6vw,40px) Sora,Arial,sans-serif;min-height:2.4em;display:grid;place-items:center;text-align:center;background:var(--p1);border:2px solid var(--line);border-radius:14px;padding:16px;transition:border-color .3s;margin-top:16px}
+.sit.ok{border-color:var(--g)}.sit.no{border-color:var(--r)}
+.ans{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:12px}
+.ans button{min-height:64px;font:700 20px Sora,Arial,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--p2);color:var(--ink);cursor:pointer;padding:8px 12px}
+.ans button.ok{border-color:var(--g);background:#123d2e}.ans button.no{border-color:var(--r);background:#41191d}
+.fbk{min-height:1.6em;margin-top:10px;color:var(--mute);text-align:center}
+.score{font:700 16px var(--mono);color:var(--a)}
+/* tarjetas volteables */
+.flip{perspective:900px;min-height:230px;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;min-height:230px;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.flip .f{background:var(--p1);border:1px solid var(--line)}
+.flip .f .ico{font-size:44px;line-height:1}
+.flip .f small{color:var(--mute);font-size:14px}
+.flip .b{background:linear-gradient(135deg,#123d2e,#1a3a5c);border:1px solid var(--g);transform:rotateY(180deg);font-size:17px}
+.flip .b b{color:var(--g)}
+/* mapa de piezas */
+.tile{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;cursor:pointer;padding:0;aspect-ratio:6/5;font:inherit;color:inherit;text-align:left}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s,filter .4s}
+.tile:hover img{transform:scale(1.05)}
+.tile .nm{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;background:linear-gradient(transparent,#000d);font:800 18px Sora}
+.tile .use{position:absolute;inset:0;background:#0f2a22f2;border:2px solid var(--g);border-radius:14px;display:flex;flex-direction:column;justify-content:center;padding:14px;gap:6px;opacity:0;transform:scale(.94);transition:all .3s}
+.tile .use b{font:800 19px Sora;color:var(--g)}
+.tile .use span{font-size:16px;color:#e6fff4}
+.tile.on .use{opacity:1;transform:none}.tile.on .nm{opacity:0}
+/* RAM */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.mem div{min-height:58px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-size:28px;background:var(--p2);transition:all .3s}
+.mem div.full{border-style:solid;border-color:var(--v);background:#241a3f}
+.mem.off div{opacity:.15;filter:grayscale(1)}
+.box2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.box2>div{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:12px}
+.box2 h4{font:700 15px var(--mono);margin-bottom:8px}
+/* carrera de discos */
+.race{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:12px 0;font-size:16px}
+.race .tr{height:28px;border-radius:14px;background:var(--p2);overflow:hidden}
+.race .tr i{display:block;height:100%;width:0;border-radius:14px}
+.race b{font:700 15px var(--mono);text-align:right}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trio .ph{aspect-ratio:4/3}
+.trio .t{font:700 16px Sora;margin-top:6px}.trio small{color:var(--mute);font-size:14px;display:block}
+/* entrada y salida */
+.io{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dev{position:relative;border-radius:14px;border:2px solid var(--line);background:var(--p1);cursor:pointer;padding:0;overflow:hidden;font:inherit;color:inherit;text-align:center;transition:border-color .3s,transform .2s}
+.dev img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.dev .nm{display:block;font:700 17px Sora;padding:8px 6px 4px}
+.dev .tg{display:block;font:800 14px var(--mono);padding:0 6px 10px;color:var(--mute);min-height:2em}
+.dev.e{border-color:var(--c)}.dev.e .tg{color:var(--c)}
+.dev.s{border-color:var(--a)}.dev.s .tg{color:var(--a)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.legend span{display:inline-flex;gap:8px;align-items:center;font-weight:600}
+.legend i{width:16px;height:16px;border-radius:4px;display:inline-block}
+/* puertos */
+.port{background:var(--p1);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.port .ph{border:0;border-radius:0;aspect-ratio:16/9}
+.port div.t{padding:10px 14px 12px}
+.port b{display:block;font:800 18px Sora;color:var(--c)}
+.port small{color:var(--mute);font-size:15px}
+/* viaje */
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.st{flex:1 1 150px;background:var(--p1);border:2px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;transition:all .35s;position:relative}
+.st .e{font-size:40px;display:block}
+.st b{display:block;font:700 17px Sora;margin-top:4px}
+.st small{color:var(--mute);font-size:14px;display:block;margin-top:4px}
+.st.on{border-color:var(--g);background:#123d2e;transform:translateY(-6px);box-shadow:0 0 24px #3ee39f44}
+.st.done{border-color:#3ee39f66}
+.st .nn{position:absolute;top:8px;left:10px;font:700 13px var(--mono);color:var(--mute)}
+.log{font:600 18px var(--mono);color:var(--g);background:#060a14;border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:3.2em;margin-top:16px}
+/* cierre */
+.vaults{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.vaults div{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.vaults span{font-size:30px;display:block}
+.vaults b{display:block;font:700 14px Sora;margin-top:4px}
+.vaults small{color:var(--mute);font-size:12.5px}
+.kit{display:grid;gap:8px}
+.kit div{display:flex;gap:12px;align-items:center;background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.kit span{font-size:28px}.kit small{color:var(--mute);display:block;font-size:14px}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.credit-by{margin-top:16px;font-weight:600;color:#dbe4f7}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 max(2vw,10px);background:#070b16;border-top:1px solid var(--line);z-index:10}
+nav .mid{display:flex;align-items:center;gap:14px;min-width:0}
+nav .sec{font:600 14px var(--mono);color:var(--g);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav .num{font:600 15px var(--mono);color:var(--mute);min-width:60px;text-align:center}
+nav .btn{min-width:46px;padding:0 12px;justify-content:center}
+nav .right{display:flex;gap:8px;align-items:center}
+#sndHint{background:var(--a);border-color:var(--a);color:#2a1a00}
+.prog{position:fixed;left:0;bottom:68px;height:4px;background:linear-gradient(90deg,var(--g),var(--c),var(--v));transition:width .4s;z-index:11}
+/* proyección */
+@media(min-width:1000px){
+ body{font-size:clamp(20px,1.4vw,26px)}
+ h2{font-size:clamp(40px,3.8vw,62px)}h3{font-size:clamp(23px,1.7vw,30px)}
+ .body{max-width:min(94vw,1800px)}
+ .hd small{font-size:clamp(17px,1.2vw,21px)}
+ .lead{font-size:clamp(22px,1.7vw,29px)}
+ .btn{font-size:clamp(18px,1.25vw,21px);min-height:54px}
+ .note{font-size:clamp(15px,1vw,18px)}
+ .uses li small,.port small,.st small{font-size:clamp(15px,1vw,18px)}
+ .flip .b{font-size:clamp(18px,1.25vw,22px)}
+ .tile .nm{font-size:clamp(18px,1.3vw,22px)}.tile .use span{font-size:clamp(16px,1.1vw,19px)}
+ .ans button{font-size:clamp(20px,1.5vw,26px);min-height:72px}
+ .race{font-size:clamp(17px,1.15vw,20px);grid-template-columns:190px minmax(0,1fr) 110px}
+ .log{font-size:clamp(18px,1.3vw,22px)}
+ /* cuadrículas de fotos: que quepan a lo alto en pantallas bajas */
+ #tiles{max-width:calc((100vh - 290px)*2.4);margin:0 auto}
+ .st{padding:22px 12px;min-height:250px;display:flex;flex-direction:column;justify-content:center}.st .e{font-size:58px}.st b{font-size:clamp(19px,1.4vw,24px)}
+ #io{max-width:calc((100vh - 480px)*3.3);margin:0 auto}
+ #ports{max-width:calc((100vh - 330px)*2.6);margin:0 auto}
+}
+@media(max-width:900px){.two,.two.w,.hs{grid-template-columns:minmax(0,1fr)}.g4,.io{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.vaults{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body{font-size:16px}nav .sec{display:none}#fs{display:none}#sndHint .t{display:none}.trio,.g2,.box2{grid-template-columns:minmax(0,1fr)}.race{grid-template-columns:90px minmax(0,1fr) 70px}.ans{grid-template-columns:1fr}.mem{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.slide.on,.slide.on.back,#scan,.slide.on .ph img,.conf{animation:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 PORTADA -->
+<section class="slide" data-t="Portada">
+ <div class="cover">
+  <div class="bg"></div>
+  <span class="mod">MÓDULO 1</span>
+  <h1>Fundamentos de <em>Hardware y Software</em> para Programación</h1>
+  <p>Antes de programar una computadora, conozcamos las piezas que la hacen funcionar.</p>
+  <div><button class="btn" id="start">▶ Comenzar con sonido</button></div>
+  <div class="by">Fundamentos de Programación con VibeCoding · Prof. Jarlin Figueroa, M.A.</div>
+  <div class="credit" data-cr="placa"></div>
+ </div>
+</section>
+
+<!-- 2 HARDWARE Y SOFTWARE -->
+<section class="slide" data-t="Hardware y software">
+ <header class="hd"><span class="tag">01</span><h2>¿Qué es el hardware?</h2><small>Y su compañero: el software</small></header>
+ <div class="body">
+  <div class="hs">
+   <div class="card h rv"><h3>🔩 Hardware</h3><p>Son las <b>partes físicas</b> de la computadora: todo lo que puedes <b>tocar</b>.</p><div class="ex">🖥️ ⌨️ 🖱️ 💾</div></div>
+   <div class="card s rv" style="--i:1"><h3>💿 Software</h3><p>Son los <b>programas</b>: las instrucciones que le dicen al hardware qué hacer. No se pueden tocar.</p><div class="ex">🌐 💬 🎮 🪟</div></div>
+  </div>
+  <div class="rv" style="--i:2">
+   <div class="row" style="justify-content:space-between;margin-top:18px"><b>Juego rápido: ¿hardware o software?</b><span class="score">Aciertos: <span id="hsS">0</span> / <span id="hsT">8</span></span></div>
+   <div class="sit" id="hsQ"></div>
+   <div class="ans" id="hsA"><button data-r="H">🔩 Hardware</button><button data-r="S">💿 Software</button></div>
+   <div class="fbk" id="hsF"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 POR QUÉ -->
+<section class="slide" data-t="¿Por qué me importa?">
+ <header class="hd"><span class="tag">02</span><h2>¿Por qué un programador debe conocer el hardware?</h2><small>Toca cada tarjeta</small></header>
+ <div class="body">
+  <p class="lead rv">Tu código <b>no flota en el aire</b>: siempre corre dentro de una máquina. Si conoces la máquina, programas mejor y resuelves problemas más rápido.</p>
+  <div class="g4" id="whyG"></div>
+ </div>
+</section>
+
+<!-- 4 MAPA DE PIEZAS -->
+<section class="slide" data-t="Las piezas principales">
+ <header class="hd"><span class="tag">03</span><h2>Las piezas más importantes de una computadora</h2><small>Toca cada foto para ver para qué sirve</small></header>
+ <div class="body"><div class="g4" id="tiles"></div></div>
+</section>
+
+<!-- 5 CPU -->
+<section class="slide" data-t="Procesador (CPU)">
+ <header class="hd"><span class="tag">04</span><h2>El procesador (CPU)</h2><small>El cerebro de la computadora</small></header>
+ <div class="body two w">
+  <figure class="ph rv"><img src="img/cpu.jpg" alt="Procesador AMD Ryzen visto de cerca" data-k="cpu"><span class="lbl">CPU</span></figure>
+  <div>
+   <p class="like rv" style="--i:1">Es como el <em>cerebro</em>: piensa, calcula y toma decisiones.</p>
+   <ul class="uses">
+    <li class="rv" style="--i:2"><span>⚡</span><p style="margin:0"><b>Hace millones de cuentas por segundo</b><small>Suma, compara y decide más rápido que cualquier persona.</small></p></li>
+    <li class="rv" style="--i:3"><span>🧩</span><p style="margin:0"><b>Tiene varios núcleos</b><small>Cada núcleo es como un ayudante: con más núcleos hace más tareas a la vez.</small></p></li>
+   </ul>
+   <div class="why rv" style="--i:4">👩‍💻 <b>Como programador:</b> cada línea de tu código es una <b>orden</b> que el procesador cumple, una por una.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 RAM -->
+<section class="slide" data-t="Memoria RAM">
+ <header class="hd"><span class="tag">05</span><h2>La memoria RAM</h2><small>La mesa de trabajo</small></header>
+ <div class="body two w">
+  <figure class="ph rv"><img src="img/ram.jpg" alt="Módulo de memoria RAM DDR4" data-k="ram"><span class="lbl">RAM</span></figure>
+  <div>
+   <p class="like rv" style="--i:1">Es como una <em>mesa de trabajo</em>: ahí pones lo que estás usando ahora.</p>
+   <div class="box2 rv" style="--i:2">
+    <div><h4 style="color:var(--v)">🧠 RAM (lo que usas ahora)</h4><div class="mem" id="ramM"></div></div>
+    <div><h4 style="color:var(--g)">💾 Disco (lo que guardaste)</h4><div class="mem" id="dskM"></div></div>
+   </div>
+   <div class="row rv" style="--i:3"><button class="btn" id="ramOpen">📂 Abrir programas</button><button class="btn ghost" id="ramOff">🔌 Apagar la computadora</button></div>
+   <div class="why rv" style="--i:4">👩‍💻 <b>Como programador:</b> tus datos viven en la RAM mientras el programa corre. Si se apaga, <b>se borran</b>: por eso hay que <b>guardar</b>.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 ALMACENAMIENTO -->
+<section class="slide" data-t="Almacenamiento">
+ <header class="hd"><span class="tag">06</span><h2>El almacenamiento: HDD, SSD y NVMe</h2><small>El armario donde todo se queda guardado</small></header>
+ <div class="body">
+  <div class="trio">
+   <div class="rv"><figure class="ph"><img src="img/hdd.jpg" alt="Disco duro abierto con su plato" data-k="hdd"><span class="lbl">HDD</span></figure><div class="t">Disco duro (HDD)</div><small>Tiene un plato que gira. Guarda mucho, pero es lento.</small></div>
+   <div class="rv" style="--i:1"><figure class="ph"><img src="img/ssd.jpg" alt="Disco SSD" data-k="ssd"><span class="lbl">SSD</span></figure><div class="t">Disco SSD</div><small>Sin partes que se muevan. Mucho más rápido.</small></div>
+   <div class="rv" style="--i:2"><figure class="ph"><img src="img/nvme.jpg" alt="Disco SSD NVMe M.2" data-k="nvme"><span class="lbl">NVMe</span></figure><div class="t">SSD NVMe (M.2)</div><small>Pequeño como un chicle y el más veloz.</small></div>
+  </div>
+  <div class="two rv" style="--i:3;align-items:start;margin-top:14px">
+   <div><div id="race"></div><button class="btn" id="raceB">🏁 Carrera: abrir un juego de 10 GB</button></div>
+   <div class="why" style="margin-top:0">👩‍💻 <b>Como programador:</b> tus proyectos y archivos se guardan aquí. Un disco rápido hace que todo abra y cargue en segundos.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 PLACA -->
+<section class="slide" data-t="Tarjeta madre">
+ <header class="hd"><span class="tag">07</span><h2>La tarjeta madre</h2><small>La que conecta a todos</small></header>
+ <div class="body two w">
+  <figure class="ph rv"><img src="img/placa.jpg" alt="Tarjeta madre de computadora" data-k="placa"><span class="lbl">Tarjeta madre</span></figure>
+  <div>
+   <p class="like rv" style="--i:1">Es como una <em>ciudad con calles</em>: une todas las piezas para que se hablen.</p>
+   <ul class="uses">
+    <li class="rv" style="--i:2"><span>🔌</span><p style="margin:0"><b>Ahí se conecta todo</b><small>Procesador, RAM, discos, tarjeta de video y puertos.</small></p></li>
+    <li class="rv" style="--i:3"><span>🚦</span><p style="margin:0"><b>Lleva la información de un lado a otro</b><small>Por sus «caminos» viajan los datos entre las piezas.</small></p></li>
+    <li class="rv" style="--i:4"><span>🔑</span><p style="margin:0"><b>Enciende la computadora</b><small>Tiene un pequeño programa que revisa las piezas al arrancar.</small></p></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- 9 GPU -->
+<section class="slide" data-t="Tarjeta de video (GPU)">
+ <header class="hd"><span class="tag">08</span><h2>La tarjeta de video (GPU)</h2><small>La artista de la computadora</small></header>
+ <div class="body two w">
+  <figure class="ph rv"><img src="img/gpu.jpg" alt="Tarjeta de video con dos ventiladores" data-k="gpu"><span class="lbl">GPU</span></figure>
+  <div>
+   <p class="like rv" style="--i:1">Es como un <em>pintor súper rápido</em>: dibuja todo lo que ves en la pantalla.</p>
+   <ul class="uses">
+    <li class="rv" style="--i:2"><span>🎮</span><p style="margin:0"><b>Videojuegos y videos</b><small>Dibuja muchas imágenes por segundo para que todo se vea fluido.</small></p></li>
+    <li class="rv" style="--i:3"><span>🤖</span><p style="margin:0"><b>Inteligencia artificial</b><small>Hace miles de cuentas pequeñas al mismo tiempo.</small></p></li>
+   </ul>
+   <div class="why rv" style="--i:4">👩‍💻 <b>Como programador:</b> si vas a crear juegos, animaciones o usar IA en tu equipo, la GPU marca la diferencia.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 ENERGÍA Y FRÍO -->
+<section class="slide" data-t="Fuente y disipador">
+ <header class="hd"><span class="tag">09</span><h2>La fuente de poder y el disipador</h2><small>Energía para todos y nada de calor</small></header>
+ <div class="body">
+  <div class="g2">
+   <div class="rv"><figure class="ph"><img src="img/hw/psu.jpg" alt="Fuente de poder con sus cables" data-k="psu"><span class="lbl">Fuente de poder</span></figure>
+    <p class="like" style="margin-top:12px">Es el <em>corazón</em>: reparte la energía a cada pieza.</p></div>
+   <div class="rv" style="--i:1"><figure class="ph"><img src="img/hw/cooler.jpg" alt="Disipador con ventilador para procesador" data-k="cooler"><span class="lbl">Disipador</span></figure>
+    <p class="like" style="margin-top:12px">Es el <em>aire acondicionado</em>: enfría el procesador.</p></div>
+  </div>
+  <div class="why rv" style="--i:2">👩‍💻 <b>Como programador:</b> si la computadora se calienta mucho, se pone <b>lenta</b> o se apaga sola. Un programa mal hecho que nunca termina también la calienta.</div>
+ </div>
+</section>
+
+<!-- 11 ENTRADA Y SALIDA -->
+<section class="slide" data-t="Entrada y salida">
+ <header class="hd"><span class="tag">10</span><h2>Periféricos: entrada y salida</h2><small>Toca cada aparato: ¿mete o saca información?</small></header>
+ <div class="body">
+  <div class="legend rv"><span><i style="background:var(--c)"></i>Entrada: le <b>da</b> información a la computadora</span><span><i style="background:var(--a)"></i>Salida: la computadora te <b>muestra</b> algo</span></div>
+  <div class="io" id="io"></div>
+  <div class="why rv" style="--i:2">👩‍💻 <b>Como programador:</b> todo programa <b>recibe</b> algo (un clic, una tecla) y <b>responde</b> con algo (un texto, un sonido, una imagen).</div>
+ </div>
+</section>
+
+<!-- 12 PUERTOS -->
+<section class="slide" data-t="Puertos y conectores">
+ <header class="hd"><span class="tag">11</span><h2>Puertos y conectores</h2><small>Las puertas para conectar aparatos</small></header>
+ <div class="body"><div class="g3" id="ports"></div></div>
+</section>
+
+<!-- 13 TODO JUNTO -->
+<section class="slide" data-t="Todo trabaja junto">
+ <header class="hd"><span class="tag">12</span><h2>Todo trabaja en equipo</h2><small>¿Qué pasa cuando abres un programa?</small></header>
+ <div class="body">
+  <p class="lead rv">Ninguna pieza trabaja sola. Mira el viaje cuando haces <b>doble clic</b> para abrir tu editor de código:</p>
+  <div class="flow rv" style="--i:1" id="flow"></div>
+  <div class="log" id="flowLog">Toca «Ver el viaje» para empezar.</div>
+  <div class="row"><button class="btn" id="flowB">▶ Ver el viaje</button></div>
+ </div>
+</section>
+
+<!-- 14 CIERRE -->
+<section class="slide" data-t="¡A las bóvedas!">
+ <header class="hd"><span class="tag">13</span><h2>¡Listos para las 10 Bóvedas del Hardware!</h2><small>Cada bóveda pone a prueba lo que aprendiste</small></header>
+ <div class="body">
+  <div class="vaults" id="vaults"></div>
+  <div class="two" style="margin-top:18px;align-items:start">
+   <div class="kit rv" style="--i:2">
+    <div><span>🔩</span><p style="margin:0"><b>Hardware = lo que tocas</b><small>Software = los programas que le dan órdenes.</small></p></div>
+    <div><span>🧠</span><p style="margin:0"><b>CPU piensa, RAM recuerda un rato, el disco guarda</b><small>Y la GPU dibuja lo que ves.</small></p></div>
+    <div><span>👩‍💻</span><p style="margin:0"><b>Tu código corre en el hardware</b><small>Conocerlo te hace mejor programador.</small></p></div>
+   </div>
+   <div class="rv" style="--i:3">
+    <div class="row" style="margin-top:0"><a class="btn" href="boveda-hardware.html" target="_blank" rel="noopener">🔐 Entrar a las bóvedas</a><button class="btn ghost" id="party">🎉 ¡Celebrar!</button><button class="btn ghost" id="crB">Créditos de fotos</button></div>
+    <div class="panel" id="crL" hidden style="margin-top:12px;font-size:13px;max-height:220px;overflow:auto"></div>
+    <p class="credit-by">Realizado por: Jarlin Figueroa, M.A.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+</div>
+<div id="scan"></div>
+<div class="prog" id="prog"></div>
+<nav aria-label="Navegación de láminas">
+ <button class="btn ghost" id="prev" aria-label="Anterior">‹</button>
+ <div class="mid"><span class="sec" id="sec"></span><span class="num" id="num"></span></div>
+ <div class="right">
+  <button class="btn" id="sndHint" aria-label="Activar sonido">🔊<span class="t"> Activar sonido</span></button>
+  <button class="btn ghost" id="snd" aria-label="Silenciar">♪</button>
+  <button class="btn ghost" id="fs" aria-label="Pantalla completa">⛶</button>
+  <button class="btn" id="next" aria-label="Siguiente">›</button>
+ </div>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- fotos reales (Wikimedia Commons) ---------- */
+const CR={cpu:['4300streetcar','CC BY 4.0','AMD_Ryzen_9_9950X.jpg'],ram:['ElooKoN','CC BY-SA 4.0','RAM_Module_(SDRAM-DDR4).jpg'],
+ placa:['Kurt Kaiser','CC0','Computer_motherboard_11.jpg'],gpu:['FreeMediaKid!','CC BY-SA 4.0','Nvidia_GeForce_RTX_5060_Ti_16GB,_PNY_Overclocked_Dual_Fan,_front.jpg'],
+ ssd:['D-Kuru','CC BY-SA 3.0 AT','Vertex_2_Solid_State_Drive_by_OCZ-top_oblique_PNr°0307.jpg'],hdd:['Evan-Amos','CC BY-SA 3.0','Laptop-hard-drive-exposed.jpg'],
+ nvme:['D-Kuru','CC BY-SA 4.0','Samsung_980_PRO_PCIe_4.0_NVMe_SSD_1TB-top_PNr°0915.jpg'],psu:['Victor Korniyenko','CC BY-SA 3.0','Power Supply ATX-450PNF.jpg'],
+ cooler:['osman gucel','CC BY 2.0','Cooler Master Hyper 212 EVO - CPU Cooler with 120mm PWM Fan (RR-212E-20PK-R2).jpg'],
+ teclado:['MichaelMaggs','CC BY-SA 3.0','QWERTY keyboard.jpg'],mouse:['Evan-Amos','Dominio público','Microsoft-wireless-mouse.jpg'],
+ monitor:['Lucasbosch','CC BY-SA 4.0','EIZO Foris FG2421 VGA computer monitor displaying test pattern.png'],webcam:['Zsinytwiki','CC0','Webcam (Logitech c922).jpg'],
+ impresora:['Joydeep','CC BY-SA 3.0','HP LaserJet 1020 printer.jpg'],microfono:['Evan-Amos','Dominio público','USB-Microphone.jpg'],
+ bocinas:['Evan-Amos','Dominio público','Logitech-usb-speakers.jpg'],audifonos:['PJ','CC BY-SA 3.0','Headphones 1.jpg'],
+ usba:['André Karwath (Aka)','CC BY-SA 2.5','USB Male Plug Type A.jpg'],usbc:['Tomato86','CC BY-SA 4.0','USB-C plug, focus stacked.jpg'],
+ hdmi:['Evan-Amos','Dominio público','HDMI-Connector.jpg'],rj45:['www.heimnetzwerke.net','CC BY 4.0','Patch cable with RJ45 connector.jpg'],
+ jack:['Shaddack','Dominio público','Photo-audiojacks.jpg'],vga:['Evan-Amos','Dominio público','Vga-cable.jpg']};
+const IMG=k=>['cpu','ram','placa','gpu','ssd','hdd','nvme'].includes(k)?`img/${k}.jpg`:`img/hw/${k}.jpg`;
+const crTxt=k=>`Foto: ${CR[k][0]} · ${CR[k][1]} · Wikimedia Commons`;
+
+/* ---------- sonido (Web Audio, sin archivos) ---------- */
+let AC=null,muted=false;try{muted=localStorage.getItem('pvc-mute')==='1'}catch(e){}
+const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC};
+let OUTN=null;const OUT=a=>{if(!OUTN){const m=a.createGain(),c=a.createDynamicsCompressor();m.gain.value=2.6;c.threshold.value=-10;c.ratio.value=4;m.connect(c).connect(a.destination);OUTN=m}return OUTN};
+const unlockAudio=()=>{const a=ac();if(!a)return;if(!a.__u){try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);a.__u=1}catch(e){}}if(a.state!=='running')a.resume().catch(()=>{});setTimeout(updAudio,150)};
+['pointerdown','touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlockAudio,true));
+function updAudio(){$('#sndHint').hidden=!!(AC&&AC.state==='running')&&!muted}
+setInterval(updAudio,1000);
+const tone=(f,d=.15,type='sine',v=.18,t0=0,f2)=>{const a=ac();if(!a||muted)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(OUT(a));o.start(t);o.stop(t+d+.05)};
+const noise=(dur,f0,f1,v=.2,q=1.2,t0=0)=>{const a=ac();if(!a||muted)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++){d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)}
+ const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+t0;s.buffer=b;fl.type='bandpass';fl.Q.value=q;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.value=v;s.connect(fl).connect(g).connect(OUT(a));s.start(t)};
+let lastH=0;
+const S={
+ nav:dir=>{noise(.38,dir>0?3000:400,dir>0?400:3000,.2,2);tone(dir>0?880:440,.09,'square',.03,.02);tone(dir>0?1320:330,.12,'sine',.06,.12)},
+ click:()=>{tone(1500,.035,'square',.03);tone(760,.07,'triangle',.08,.01)},
+ tap:()=>{tone(950,.05,'triangle',.06);tone(1420,.05,'sine',.04,.03)},
+ hover:()=>{const n=performance.now();if(n-lastH<90)return;lastH=n;tone(2000,.025,'sine',.022)},
+ ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.13,i*.07)),
+ no:()=>{tone(260,.18,'sawtooth',.06,0,180);tone(170,.28,'square',.05,.12)},
+ pop:i=>tone(480+(i%8)*85,.12,'sine',.12),
+ whoosh:()=>noise(.5,300,3200,.25),
+ boot:()=>{tone(110,1.2,'sawtooth',.05,0,440);[262,392,523,784].forEach((f,i)=>tone(f,.5,'triangle',.1,.5+i*.12));tone(1047,.9,'sine',.08,1.05)},
+ off:()=>{tone(400,.6,'sawtooth',.08,0,40);noise(.4,1200,100,.15)},
+ edge:()=>{tone(180,.12,'triangle',.08);tone(150,.14,'triangle',.06,.06)},
+ party:()=>{[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.13,i*.11));[262,330,392].forEach(f=>tone(f,1.2,'sine',.05,.8))},
+ screen:on=>[392,587,784].forEach((f,i,a)=>tone(on?f:a[a.length-1-i],.14,'triangle',.08,i*.06))};
+const updSnd=()=>{$('#snd').textContent=muted?'✕':'♪';$('#snd').setAttribute('aria-label',muted?'Activar sonido':'Silenciar')};
+$('#snd').onclick=()=>{muted=!muted;try{localStorage.setItem('pvc-mute',muted?'1':'0')}catch(e){}updSnd();updAudio();if(!muted)S.click()};updSnd();
+$('#sndHint').onclick=()=>{if(muted){muted=false;try{localStorage.setItem('pvc-mute','0')}catch(e){}updSnd()}unlockAudio();setTimeout(()=>S.ok(),150)};
+const OWN='#sndHint,#prev,#next,#snd,#fs,#start,.flip,.ans button,.tile,.dev,#ramOpen,#ramOff,#raceB,#flowB,#party';
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.closest(OWN))return;S.tap()},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('button,a');if(b&&!b.contains(e.relatedTarget))S.hover()});
+document.addEventListener('fullscreenchange',()=>S.screen(!!document.fullscreenElement));
+
+/* ---------- ajuste a pantalla (letras grandes que llenan la lámina) ---------- */
+const fit=()=>{const s=document.querySelector('.slide.on');if(!s)return;const b=s.querySelector('.body');if(!b)return;
+ if(innerWidth<1000||!('zoom' in b.style)){b.style.zoom='';b.style.maxWidth='';return}
+ const hd=s.querySelector('.hd'),avail=s.clientHeight-(hd?hd.offsetHeight:0)-12;
+ const set=z=>{b.style.zoom=z.toFixed(3);b.style.maxWidth=(innerWidth*.94/z)+'px';return b.getBoundingClientRect().height<=avail};
+ let lo=1,hi=1.6;
+ if(!set(1)){lo=.72;hi=1;if(!set(lo))return}else if(set(hi))return;
+ for(let k=0;k<9;k++){const m=(lo+hi)/2;if(set(m))lo=m;else hi=m}set(lo)};
+addEventListener('resize',()=>requestAnimationFrame(fit));
+let fitT;document.addEventListener('click',()=>{clearTimeout(fitT);fitT=setTimeout(fit,500)});
+
+/* ---------- contenido que se arma con datos ---------- */
+const WHY=[['⚙️','Tu código lo ejecuta el hardware','El <b>procesador</b> cumple tus órdenes y la <b>memoria</b> guarda tus datos mientras el programa corre.'],
+ ['🐢','«¡Mi programa está lento!»','Sabrás si el problema es tu código o tu máquina: poca <b>RAM</b>, un disco lento o un procesador viejo.'],
+ ['💾','No perder tu trabajo','Lo que está en la <b>RAM</b> se borra al apagar. Un buen programa <b>guarda</b> lo importante en el disco.'],
+ ['🛒','Elegir bien tu equipo','Para programar necesitas una computadora adecuada: <b>buena RAM</b> y un <b>disco SSD</b> ayudan mucho.']];
+$('#whyG').innerHTML=WHY.map((w,i)=>`<button class="flip rv" style="--i:${i+1}"><div class="in"><div class="f"><span class="ico">${w[0]}</span><h3>${w[1]}</h3><small>Toca para ver</small></div><div class="b"><span>${w[2]}</span></div></div></button>`).join('');
+$$('#whyG .flip').forEach((f,i)=>f.onclick=()=>{f.classList.toggle('on');tone(520+i*40,.08,'triangle',.08);tone(780+i*40,.1,'triangle',.06,.05)});
+
+const TILES=[['cpu','Procesador (CPU)','El cerebro','Piensa y hace todas las cuentas.'],['ram','Memoria RAM','La mesa de trabajo','Guarda lo que usas ahora. Se borra al apagar.'],
+ ['ssd','Disco (SSD/HDD)','El armario','Guarda tus archivos aunque apagues.'],['placa','Tarjeta madre','La ciudad','Conecta todas las piezas entre sí.'],
+ ['gpu','Tarjeta de video','El pintor','Dibuja las imágenes de la pantalla.'],['psu','Fuente de poder','El corazón','Reparte la energía a todas las piezas.'],
+ ['cooler','Disipador','El aire acondicionado','Enfría el procesador para que no se caliente.'],['monitor','Periféricos','Los sentidos','Teclado, mouse, monitor… para hablar con la PC.']];
+$('#tiles').innerHTML=TILES.map((t,i)=>`<button class="tile rv" style="--i:${i}" aria-label="${esc(t[1])}"><img src="${IMG(t[0])}" alt="${esc(t[1])}" loading="lazy"><span class="nm">${esc(t[1])}</span><span class="use"><b>${esc(t[2])}</b><span>${esc(t[3])}</span></span></button>`).join('');
+$$('#tiles .tile').forEach((t,i)=>t.onclick=()=>{t.classList.toggle('on');S.pop(i)});
+
+const IO=[['teclado','Teclado','E'],['mouse','Mouse','E'],['microfono','Micrófono','E'],['webcam','Cámara web','E'],
+ ['monitor','Monitor','S'],['impresora','Impresora','S'],['bocinas','Bocinas','S'],['audifonos','Audífonos','S']];
+$('#io').innerHTML=IO.map((d,i)=>`<button class="dev rv" style="--i:${i%4+1}" data-r="${d[2]}"><img src="${IMG(d[0])}" alt="${esc(d[1])}" loading="lazy"><span class="nm">${esc(d[1])}</span><span class="tg">¿Entrada o salida?</span></button>`).join('');
+$$('#io .dev').forEach((d,i)=>d.onclick=()=>{const e=d.dataset.r==='E';d.classList.add(e?'e':'s');d.querySelector('.tg').textContent=e?'⬅️ ENTRADA':'➡️ SALIDA';tone(e?660:880,.1,'triangle',.1);tone(e?990:1320,.12,'triangle',.08,.06)});
+
+const PORTS=[['usba','USB tipo A','Memorias USB, mouse y teclados.'],['usbc','USB tipo C','Carga y datos. Entra por los dos lados.'],['hdmi','HDMI','Video y sonido a un monitor o televisor.'],
+ ['rj45','Ethernet (RJ45)','Internet por cable.'],['jack','Audio 3,5 mm','Audífonos y bocinas.'],['vga','VGA','Video en monitores antiguos.']];
+$('#ports').innerHTML=PORTS.map((p,i)=>`<div class="port rv" style="--i:${i}"><figure class="ph"><img src="${IMG(p[0])}" alt="Conector ${esc(p[1])}" data-k="${p[0]}" loading="lazy"></figure><div class="t"><b>${esc(p[1])}</b><small>${esc(p[2])}</small></div></div>`).join('');
+
+const VAULTS=[['📸','Identificación','Fotos de piezas'],['🧠','Memoria','Parejas de periféricos'],['🔗','Conexiones','Pieza y función'],['📖','Diario','Completar frases'],['📥','Clasificador','Entrada y salida'],
+ ['🛠️','Ensamblaje','Armar la PC'],['⚡','Túnel rápido','¿Hardware o software?'],['🔌','Puertos','Conectores reales'],['🔄','Arranque','Ordenar pasos'],['👾','GLITCH','Test final']];
+$('#vaults').innerHTML=VAULTS.map((v,i)=>`<div class="rv" style="--i:${i%5}"><span>${v[0]}</span><b>${i+1}. ${v[1]}</b><small>${v[2]}</small></div>`).join('');
+
+/* créditos en cada foto y lista */
+$$('img[data-k]').forEach(i=>{const f=document.createElement('figcaption');f.textContent=crTxt(i.dataset.k);i.after(f)});
+$$('[data-cr]').forEach(d=>d.textContent=crTxt(d.dataset.cr));
+$('#crL').innerHTML='<b>Fotografías de Wikimedia Commons</b><ul style="margin:6px 0 0;padding-left:18px">'+Object.values(CR).map(c=>`<li>${esc(c[2].replace(/_/g,' '))}: ${esc(c[0])}, ${c[1]} — <a style="color:var(--c)" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[2].replace(/ /g,'_'))}">ver</a></li>`).join('')+'</ul>';
+$('#crB').onclick=()=>{$('#crL').hidden=!$('#crL').hidden;requestAnimationFrame(fit)};
+
+/* ---------- navegación ---------- */
+const slides=$$('.slide');let cur=0;const enter={};
+const go=(i,silent)=>{const n=Math.max(0,Math.min(slides.length-1,i));
+ if(!silent){if(n===cur&&i!==cur){S.edge();return}if(n!==cur){const d=n>cur?1:-1;S.nav(d);const sc=$('#scan');sc.className='';void sc.offsetWidth;sc.className=d>0?'go':'goB';slides[n].classList.toggle('back',d<0)}}
+ cur=n;slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+ $('#num').textContent=`${cur+1} / ${slides.length}`;$('#sec').textContent=slides[cur].dataset.t;
+ $('#prog').style.width=((cur+1)/slides.length*100)+'%';slides[cur].scrollTop=0;
+ try{history.replaceState(null,'','#l'+(cur+1))}catch(e){}
+ const f=enter[slides[cur].dataset.t];if(f)f();requestAnimationFrame(fit)};
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+ if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1)});
+let tx=null;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1));tx=null});
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('#start').onclick=()=>{unlockAudio();S.boot();setTimeout(()=>go(1),700)};
+
+/* ---------- 2 ¿hardware o software? ---------- */
+const HS=[['⌨️ Teclado','H'],['🌐 Google Chrome','S'],['🧠 Memoria RAM','H'],['💬 WhatsApp','S'],['🖥️ Monitor','H'],['🪟 Windows','S'],['🖱️ Mouse','H'],['🎮 Un videojuego','S']];
+let hi=0,hs=0,hl=false;
+const hsDraw=()=>{hl=false;const q=HS[hi];$('#hsQ').className='sit';$('#hsQ').textContent=q[0];$('#hsF').textContent=`${hi+1} de ${HS.length}`;$$('#hsA button').forEach(b=>{b.className='';b.disabled=false})};
+$$('#hsA button').forEach(b=>b.onclick=()=>{if(hl)return;hl=true;const q=HS[hi],ok=b.dataset.r===q[1];
+ b.classList.add(ok?'ok':'no');if(!ok)$(`#hsA button[data-r="${q[1]}"]`).classList.add('ok');$('#hsQ').classList.add(ok?'ok':'no');
+ if(ok){hs++;S.ok()}else S.no();$('#hsS').textContent=hs;$('#hsF').textContent=ok?'✔ ¡Correcto!':`✘ Es ${q[1]==='H'?'hardware: se puede tocar':'software: es un programa'}.`;
+ setTimeout(()=>{hi++;if(hi<HS.length)hsDraw();else{$('#hsQ').textContent=`¡Terminaste! ${hs} de ${HS.length}`;$('#hsQ').className='sit ok';$('#hsF').innerHTML='<button class="btn ghost" id="hsR">↺ Jugar otra vez</button>';$('#hsR').onclick=()=>{hi=0;hs=0;$('#hsS').textContent=0;hsDraw()}}},1300)});
+hsDraw();
+
+/* ---------- 6 RAM vs disco ---------- */
+const APPS=['🌐','🎵','💬','📝','🎮','🖼️'];
+const ramPaint=()=>{$('#ramM').innerHTML=Array.from({length:8},()=>'<div></div>').join('');$('#dskM').innerHTML=['📁','🖼️','🎵','📝'].map(e=>`<div class="full">${e}</div>`).join('')+'<div></div>'.repeat(4);$('#ramM').classList.remove('off')};
+$('#ramOpen').onclick=async()=>{const m=$('#ramM');m.classList.remove('off');const cells=$$('#ramM div');cells.forEach(c=>{c.className='';c.textContent=''});
+ for(let i=0;i<APPS.length;i++){cells[i].className='full';cells[i].textContent=APPS[i];S.pop(i);await wait(220)}};
+$('#ramOff').onclick=async()=>{S.off();$('#ramM').classList.add('off');await wait(700);$$('#ramM div').forEach(c=>{c.className='';c.textContent=''});$('#ramM').classList.remove('off');
+ $('#dskM').animate([{boxShadow:'0 0 0 3px #3ee39f'},{boxShadow:'0 0 0 0 transparent'}],{duration:900})};
+enter['Memoria RAM']=ramPaint;ramPaint();
+
+/* ---------- 7 carrera ---------- */
+const RACE=[['💿 HDD','#ff6b6b',60,'60 s'],['⚡ SSD','#ffb547',12,'12 s'],['🚀 NVMe','#3ee39f',3,'3 s']];
+const racePaint=()=>{$('#race').innerHTML=RACE.map(r=>`<div class="race"><span>${r[0]}</span><div class="tr"><i style="background:${r[1]}"></i></div><b>—</b></div>`).join('')};
+$('#raceB').onclick=()=>{racePaint();S.whoosh();requestAnimationFrame(()=>$$('#race .race').forEach((el,i)=>{const r=RACE[i],ms=r[2]*90;const bar=el.querySelector('i');
+ bar.animate([{width:'0%'},{width:'100%'}],{duration:ms,fill:'forwards',easing:'linear'});setTimeout(()=>{el.querySelector('b').textContent=r[3];S.pop(i*3)},ms)}))};
+enter['Almacenamiento']=racePaint;racePaint();
+
+/* ---------- 13 el viaje ---------- */
+const FLOW=[['🖱️','Mouse','Haces doble clic','🖱️ Tú haces doble clic en el ícono del programa.'],['💾','Disco','Busca el programa','💾 El disco busca el programa que estaba guardado.'],
+ ['🧠','RAM','Lo pone en la mesa','🧠 El programa se copia a la RAM para usarlo rápido.'],['⚙️','CPU','Cumple las órdenes','⚙️ El procesador ejecuta las instrucciones del programa.'],
+ ['🎨','GPU','Dibuja la ventana','🎨 La tarjeta de video dibuja la ventana del programa.'],['🖥️','Monitor','¡Lo ves!','🖥️ El monitor te muestra el programa abierto. ¡Listo para programar! ✔']];
+$('#flow').innerHTML=FLOW.map((f,i)=>`<div class="st"><span class="nn">${i+1}</span><span class="e">${f[0]}</span><b>${f[1]}</b><small>${f[2]}</small></div>`).join('');
+let flowRun=0;
+const flowReset=()=>{flowRun++;$$('#flow .st').forEach(s=>s.className='st');$('#flowLog').textContent='Toca «Ver el viaje» para empezar.'};
+$('#flowB').onclick=async()=>{const r=++flowRun;const st=$$('#flow .st');st.forEach(s=>s.className='st');S.whoosh();
+ for(let i=0;i<FLOW.length;i++){if(r!==flowRun)return;st.forEach((s,k)=>s.className='st'+(k<i?' done':k===i?' on':''));$('#flowLog').textContent=FLOW[i][3];tone(440+i*90,.16,'triangle',.11);await wait(1300)}
+ if(r===flowRun){st.forEach(s=>s.className='st done');S.ok()}};
+enter['Todo trabaja junto']=flowReset;
+
+/* ---------- 14 cierre ---------- */
+$('#party').onclick=()=>{S.party();const cols=['#3ee39f','#4cc9f0','#b197fc','#ffb547','#ff6b6b','#ffffff'];
+ for(let i=0;i<90;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.animationDuration=(1.8+Math.random()*2)+'s';c.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4500)}};
+
+/* ---------- inicio ---------- */
+const h0=parseInt((location.hash.match(/^#l(\d+)$/)||[])[1]);go(h0?h0-1:0,true);
+</script>
+</body>
+</html>
