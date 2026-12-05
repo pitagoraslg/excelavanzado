@@ -680,24 +680,26 @@ function entrar(n){const p=PUERTAS[n-1];S.puerta();vista='puerta';musica(MUSICA[
   $('#dT').textContent=`${p.ico} ${p.n}. ${p.nom}`;pintarCur();$('#bHint').disabled=true;
   $('#stage').innerHTML=`<div class="intro"><div class="tira" id="tiraD"></div><div class="go"><button class="btn g" id="bGo">▶ ¡Acepto el reto!</button></div></div>`;
   tira($('#tiraD'),p.intro);setTimeout(()=>{if(cur&&cur.n===n&&!cur.t0)S.risa()},1400);
-  $('#bGo').onclick=()=>{S.whoosh();cur.t0=Date.now();$('#bHint').disabled=false;$('#stage').innerHTML='';game=JUEGOS[n]($('#stage'))};
+  $('#bGo').onclick=()=>{S.whoosh();cur.t0=Date.now();vivo({t0:TS(),e:0,p:0});$('#bHint').disabled=false;$('#stage').innerHTML='';game=JUEGOS[n]($('#stage'))};
   show('sDoor');if(me&&(DBR||PRUEBA))guardar({a:n}).catch(()=>{})}
 $('#bAuto').hidden=!PRUEBA;
 $('#bAuto').onclick=()=>{if(!cur||cur.done)return;if(!cur.t0)cur.t0=Date.now();S.click();completar()};
 function pintarCur(){$('#dE').textContent=cur.err;$('#dS').textContent=Math.max(1,3-cur.pis);$('#dP').textContent=`(${2-cur.pis})`;$('#bHint').disabled=cur.pis>=2||!cur.t0}
-function err(msg){if(!cur||cur.done)return;cur.err++;pintarCur();S.mal();const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(50)}catch(_){};if(msg)toast(msg)}
+/* en vivo para el profesor: errores y pistas de la bóveda actual */
+function vivo(o){if(!me||!(DBR||PRUEBA)||!cur)return;const up={};Object.entries(o).forEach(([k,v])=>up['v/'+k]=v);up['v/n']=cur.n;guardar(up).catch(()=>{})}
+function err(msg){if(!cur||cur.done)return;cur.err++;pintarCur();vivo({e:cur.err});S.mal();const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(50)}catch(_){};if(msg)toast(msg)}
 function ok(){S.ok()}
 $('#bHint').onclick=()=>{if(!cur||cur.pis>=2||!cur.t0)return;S.click();$('#cN').textContent=cur.pis===0?'n 2 pistas':' 1 pista';$('#dConf').showModal()};
 $('#cNo').onclick=()=>$('#dConf').close();
-$('#cSi').onclick=()=>{$('#dConf').close();const p=PUERTAS[cur.n-1];const i=cur.pis;cur.pis++;pintarCur();S.pista();
+$('#cSi').onclick=()=>{$('#dConf').close();if(!cur)return;const p=PUERTAS[cur.n-1];const i=cur.pis;cur.pis++;pintarCur();S.pista();vivo({p:cur.pis});
   let extra='';if(game&&game.hint){extra=game.hint(i)||''}
   $('#hTx').textContent=p.pistas[i];$('#hNote').textContent=extra?'✨ '+extra:'';$('#dHint').showModal()};
 $('#hOk').onclick=()=>$('#dHint').close();
-function salirPuerta(){if(game&&game.stop)game.stop();game=null;cur=null;vista='mapa';if(me&&(DBR||PRUEBA))guardar({a:null}).catch(()=>{});render()}
+function salirPuerta(){if(game&&game.stop)game.stop();game=null;cur=null;vista='mapa';if(me&&(DBR||PRUEBA))guardar({a:null,v:null}).catch(()=>{});render()}
 $('#bBack').onclick=()=>{if(cur&&cur.t0&&!cur.done&&!confirm('Si sales ahora, tendrás que empezar este reto de nuevo. ¿Salir?'))return;S.click();salirPuerta()};
 async function completar(){if(!cur||cur.done)return;cur.done=true;if(game&&game.stop)game.stop();
   const n=cur.n,s=Math.max(1,3-cur.pis),ms=Date.now()-cur.t0,r={s,e:cur.err,p:cur.pis,ms};
-  const up={};up['d/p'+n]=r;up.t=TS();up.a=null;
+  const up={};up['d/p'+n]=r;up.t=TS();up.a=null;up.v=null;
   try{await guardar(up)}catch(e){toast('Sin conexión: revisa tu internet');cur.done=false;return}
   const k=Object.keys(D()).length;
   S.llave();B.confeti(120);lockN=n;$('#ovKey').style.setProperty('--kc',KEYS[n-1].c);$('#kBig').innerHTML=llaveSVG(n);$('#kNom').textContent='LLAVE '+KEYS[n-1].nom.toUpperCase();
@@ -888,7 +890,7 @@ function abrirCentral(){vista='central';show('sCen');musica('tension');const d=D
     $$('#lD span').forEach(s=>s.onclick=()=>{const i=+s.dataset.i;if(pick[i]==null)return;pick.splice(i);paint()})}
   function check(){const w=pick.map(i=>tiles[i].l).join('');
     if(w===PALABRA){$('#lD').classList.add('win');S.gana();B.confeti(260);setTimeout(()=>B.confeti(200),900);
-      guardar({fin:TS(),a:null}).catch(()=>{});
+      guardar({fin:TS(),a:null,v:null}).catch(()=>{});
       setTimeout(abrirTrofeo,2200)}
     else{const d2=$('#lD');d2.classList.remove('bad');void d2.offsetWidth;d2.classList.add('bad');S.mal();toast('Esa no es… ¡GLITCH se ríe! Prueba otro orden.')}}
   $('#lClr').onclick=()=>{pick.length=0;S.click();paint()};
