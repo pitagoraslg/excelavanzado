@@ -300,6 +300,13 @@ dialog h3{font:400 30px Bangers,Impact,sans-serif;letter-spacing:.05em;color:var
 .crl a{color:var(--c)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:150;background:var(--y);color:#1d1400;border:3px solid var(--k);border-radius:12px;box-shadow:4px 4px 0 var(--k);padding:10px 16px;font-weight:800;animation:pop .3s;max-width:92vw;text-align:center}
 .sndb{position:fixed;right:12px;bottom:12px;z-index:90}
+.tag-pr{background:var(--r);color:#2b0505;border:2px solid var(--k);border-radius:8px;padding:2px 8px;font:800 13px Sora,sans-serif;white-space:nowrap;box-shadow:2px 2px 0 var(--k)}
+.prbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 14px;margin-bottom:16px;background:#3a1420}
+.prbar b{font:400 22px Bangers,Impact,sans-serif;letter-spacing:.05em;color:var(--r)}
+.prbar .btn{font-size:15px;padding:7px 12px}
+.btn.auto{background:#ff8fab;color:#2b0512}
+.hs2{display:none}
+@media(max-width:560px){.hs2{display:inline}.tag-pr{font-size:11px;padding:1px 5px}.logo{font-size:19px}}
 /* responsive */
 @media(max-width:1000px){.doors{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:860px){.hero,.qz,.cls,.ens,.ord,.tro{grid-template-columns:1fr}.tira{grid-template-columns:1fr}.rules{grid-template-columns:1fr 1fr}
@@ -321,7 +328,7 @@ dialog h3{font:400 30px Bangers,Impact,sans-serif;letter-spacing:.05em;color:var
 </head>
 <body>
 <div class="top"><div class="in">
- <div class="logo"><span class="lg1">OPERACIÓN </span>NÚCLEO <small>· bóvedas del hardware</small></div><div class="sp"></div>
+ <div class="logo"><span class="lg1">OPERACIÓN </span>NÚCLEO <small>· bóvedas del hardware</small></div><span class="tag-pr" id="tagPr" hidden>🧪 PRUEBA</span><div class="sp"></div>
  <div class="chipst" id="tKeys" hidden>🔑 <span id="tK">0</span>/10</div>
  <div class="chipst" id="tTime" hidden>⏱ <span id="tT">0:00</span></div>
  <button class="icb" id="bBit" title="Mi bitácora" aria-label="Mi bitácora" hidden>📒</button>
@@ -365,6 +372,7 @@ dialog h3{font:400 30px Bangers,Impact,sans-serif;letter-spacing:.05em;color:var
 
 <!-- MAPA -->
 <section class="scr" id="sMap">
+ <div class="comic prbar" id="prBar" hidden><b>🧪 Modo prueba</b><span style="color:var(--mute);font-size:14.5px">Nada se guarda en internet. Usa «🔑 Llave automática» dentro de cada bóveda para saltar el reto.</span><span style="flex:1"></span><button class="btn ghost" id="prModo"></button><button class="btn auto" id="prAll">🔑 Dar las 10 llaves</button><button class="btn ghost" id="prRes">↺ Empezar de cero</button></div>
  <div class="mapH"><h2>Mapa de la Ciudadela</h2><span class="modo" id="mModo"></span><div class="keys" id="mKeys"></div></div>
  <div class="doors" id="doors"></div>
  <div class="comic central" id="cen"></div>
@@ -378,6 +386,7 @@ dialog h3{font:400 30px Bangers,Impact,sans-serif;letter-spacing:.05em;color:var
   <h2 id="dT"></h2><div class="sp"></div>
   <div class="chipst e" title="Errores">✖ <span id="dE">0</span></div>
   <div class="chipst s" title="Estrellas">⭐ <span id="dS">3</span></div>
+  <button class="btn auto" id="bAuto" hidden title="Solo en modo prueba">🔑 <span class="hl">Llave automática</span><span class="hs2">Auto</span></button>
   <button class="btn c" id="bHint">💡 <span class="hl">Pista</span> <span id="dP">(2)</span></button>
  </div>
  <div class="comic stage" id="stage"></div>
@@ -447,6 +456,11 @@ dialog h3{font:400 30px Bangers,Impact,sans-serif;letter-spacing:.05em;color:var
 const B=window.BOVEDA,{ROOT,PALABRA,LETRA,IMG,CR,NOM,PUERTAS,esc,mezclar,dur,reloj,S}=B;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const LS='bovedaHW:'+ROOT;
+const PRUEBA=new URLSearchParams(location.search).has('prueba');const LSP='bovedaHW-prueba';
+const TS=()=>PRUEBA?Date.now():firebase.database.ServerValue.TIMESTAMP;
+function guardar(up){if(!PRUEBA)return DBR.ref(`${ROOT}/jugadores/${E.ronda}/${me.id}`).update(up);
+  const y=J.yo;Object.entries(up).forEach(([k,v])=>{const p=k.split('/');let o=y;for(let i=0;i<p.length-1;i++){o[p[i]]=o[p[i]]||{};o=o[p[i]]}if(v===null)delete o[p[p.length-1]];else o[p[p.length-1]]=v});
+  try{localStorage.setItem(LSP,JSON.stringify({J,E}))}catch(e){}return Promise.resolve()}
 let DBR=null,E={},J={},OFF=0,me=null,jRef=null,jLoaded=false,vista='mapa',cur=null,game=null,trofeoFoto=null,estilo='comic';
 try{me=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
 const now=()=>Date.now()+OFF;
@@ -480,7 +494,9 @@ $('#crL').innerHTML='<p>Todas las fotos son reales y vienen de <b>Wikimedia Comm
 $('#crLink').onclick=e=>{e.preventDefault();$('#dCr').showModal()};
 
 /* ---------- entrar ---------- */
-$('#bJoin').onclick=async()=>{B.ac();const n=$('#nom').value.trim().replace(/\s+/g,' ');
+$('#bJoin').onclick=async()=>{B.ac();
+  if(PRUEBA){const n=$('#nom').value.trim();if(n.length<2){$('#jMsg').textContent='Escribe un nombre para el póster.';return}iniciarPrueba(n);return}
+  const n=$('#nom').value.trim().replace(/\s+/g,' ');
   if(n.length<3){$('#jMsg').textContent='Escribe tu nombre (mínimo 3 letras).';S.mal();return}
   if(!DBR||!E.ronda){$('#jMsg').textContent='Conectando…';for(let i=0;i<60&&(!DBR||!E.ronda);i++)await new Promise(r=>setTimeout(r,250));if(!DBR||!E.ronda){$('#jMsg').textContent='No hay conexión. Revisa tu internet y vuelve a tocar Entrar.';return}}
   $('#bJoin').disabled=true;
@@ -533,7 +549,9 @@ function entrar(n){const p=PUERTAS[n-1];S.puerta();vista='puerta';
   $('#stage').innerHTML=`<div class="intro"><div class="tira" id="tiraD"></div><div class="go"><button class="btn g" id="bGo">▶ ¡Acepto el reto!</button></div></div>`;
   tira($('#tiraD'),p.intro);setTimeout(()=>{if(cur&&cur.n===n&&!cur.t0)S.risa()},500);
   $('#bGo').onclick=()=>{S.whoosh();cur.t0=Date.now();$('#bHint').disabled=false;$('#stage').innerHTML='';game=JUEGOS[n]($('#stage'))};
-  show('sDoor');if(DBR&&me)DBR.ref(`${ROOT}/jugadores/${E.ronda}/${me.id}`).update({a:n}).catch(()=>{})}
+  show('sDoor');if(me&&(DBR||PRUEBA))guardar({a:n}).catch(()=>{})}
+$('#bAuto').hidden=!PRUEBA;
+$('#bAuto').onclick=()=>{if(!cur||cur.done)return;if(!cur.t0)cur.t0=Date.now();S.click();completar()};
 function pintarCur(){$('#dE').textContent=cur.err;$('#dS').textContent=Math.max(1,3-cur.pis);$('#dP').textContent=`(${2-cur.pis})`;$('#bHint').disabled=cur.pis>=2||!cur.t0}
 function err(msg){if(!cur||cur.done)return;cur.err++;pintarCur();S.mal();const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');if(navigator.vibrate)try{navigator.vibrate(50)}catch(_){};if(msg)toast(msg)}
 function ok(){S.ok()}
@@ -543,12 +561,12 @@ $('#cSi').onclick=()=>{$('#dConf').close();const p=PUERTAS[cur.n-1];const i=cur.
   let extra='';if(game&&game.hint){extra=game.hint(i)||''}
   $('#hTx').textContent=p.pistas[i];$('#hNote').textContent=extra?'✨ '+extra:'';$('#dHint').showModal()};
 $('#hOk').onclick=()=>$('#dHint').close();
-function salirPuerta(){if(game&&game.stop)game.stop();game=null;cur=null;vista='mapa';if(DBR&&me)DBR.ref(`${ROOT}/jugadores/${E.ronda}/${me.id}/a`).remove().catch(()=>{});render()}
+function salirPuerta(){if(game&&game.stop)game.stop();game=null;cur=null;vista='mapa';if(me&&(DBR||PRUEBA))guardar({a:null}).catch(()=>{});render()}
 $('#bBack').onclick=()=>{if(cur&&cur.t0&&!cur.done&&!confirm('Si sales ahora, tendrás que empezar este reto de nuevo. ¿Salir?'))return;S.click();salirPuerta()};
 async function completar(){if(!cur||cur.done)return;cur.done=true;if(game&&game.stop)game.stop();
   const n=cur.n,s=Math.max(1,3-cur.pis),ms=Date.now()-cur.t0,r={s,e:cur.err,p:cur.pis,ms};
-  const up={};up['d/p'+n]=r;up.t=firebase.database.ServerValue.TIMESTAMP;up.a=null;
-  try{await DBR.ref(`${ROOT}/jugadores/${E.ronda}/${me.id}`).update(up)}catch(e){toast('Sin conexión: revisa tu internet');cur.done=false;return}
+  const up={};up['d/p'+n]=r;up.t=TS();up.a=null;
+  try{await guardar(up)}catch(e){toast('Sin conexión: revisa tu internet');cur.done=false;return}
   const k=Object.keys(D()).length;
   S.llave();B.confeti(120);
   $('#kT').textContent=`¡Llave número ${n} obtenida!`;$('#kL').textContent=LETRA[n];$('#kS').textContent='⭐'.repeat(s)+'☆'.repeat(3-s);
@@ -731,7 +749,7 @@ function abrirCentral(){vista='central';show('sCen');const d=D();
    <p class="riddle" style="margin-top:18px">«Soy el <b style="color:var(--y)">cerebro</b> de la computadora y ejecuto las instrucciones de los programas.»</p>
    <p style="color:var(--mute);margin:0">Ordena las letras de tus 10 llaves para formar la contraseña maestra.</p>
    <div class="lets dst" id="lD"></div><div class="lets src" id="lS"></div>
-   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" id="lClr">↺ Borrar</button><button class="btn c" id="lH">💡 Ayuda (sin perder estrellas)</button></div>`;
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" id="lClr">↺ Borrar</button><button class="btn c" id="lH">💡 Ayuda (sin perder estrellas)</button>${PRUEBA?'<button class="btn auto" id="lAuto">🔑 Abrir automáticamente</button>':''}</div>`;
   tira($('#tiraC'),[['g','¡NOOO! ¡Tienes las 10 llaves! Pero nunca adivinarás mi contraseña…'],['c','Las letras de tus llaves forman el nombre de una pieza. ¡Tú puedes!']]);
   function paint(){$('#lD').innerHTML=PALABRA.split('').map((_,i)=>`<span data-i="${i}">${pick[i]!=null?tiles[pick[i]].l:''}</span>`).join('');
     $('#lS').innerHTML=tiles.map((t,i)=>`<button class="${pick.includes(i)?'gone':''}" data-i="${i}">${t.l}</button>`).join('');
@@ -739,10 +757,11 @@ function abrirCentral(){vista='central';show('sCen');const d=D();
     $$('#lD span').forEach(s=>s.onclick=()=>{const i=+s.dataset.i;if(pick[i]==null)return;pick.splice(i);paint()})}
   function check(){const w=pick.map(i=>tiles[i].l).join('');
     if(w===PALABRA){$('#lD').classList.add('win');S.gana();B.confeti(260);setTimeout(()=>B.confeti(200),900);
-      DBR.ref(`${ROOT}/jugadores/${E.ronda}/${me.id}`).update({fin:firebase.database.ServerValue.TIMESTAMP,a:null}).catch(()=>{});
+      guardar({fin:TS(),a:null}).catch(()=>{});
       setTimeout(abrirTrofeo,2200)}
     else{const d2=$('#lD');d2.classList.remove('bad');void d2.offsetWidth;d2.classList.add('bad');S.mal();toast('Esa no es… ¡GLITCH se ríe! Prueba otro orden.')}}
   $('#lClr').onclick=()=>{pick.length=0;S.click();paint()};
+  if($('#lAuto'))$('#lAuto').onclick=()=>{pick.length=0;const usados=new Set();PALABRA.split('').forEach(L=>{const i=tiles.findIndex((t,k)=>t.l===L&&!usados.has(k));usados.add(i);pick.push(i)});paint();check()};
   $('#lH').onclick=()=>{S.pista();if(!pista){pista=true;toast('💡 Empieza con P y termina con R. Tiene 10 letras.',4000)}else toast('💡 Es la pieza que llamamos CPU. P-R-O-…',4000)};
   paint()}
 $('#bBack2').onclick=()=>{S.click();vista='mapa';render()};
@@ -823,6 +842,7 @@ function pintarFinal(){const R=B.ranking(J),i=R.findIndex(r=>me&&r.id===me.id),h
 
 /* ---------- render ---------- */
 function render(){pintarTop();
+  if(PRUEBA&&!me){show('sJoin');return}
   if(DBR&&$('#jMsg').textContent==='Conectando…')$('#jMsg').textContent='';
   if(!E.ronda){show('sJoin');$('#jMsg').textContent=DBR?'':'Conectando…';return}
   if(!me||me.ronda!==E.ronda||(jLoaded&&!J[me.id])){if(me&&jLoaded&&!J[me.id]){me=null;localStorage.removeItem(LS)}if(!$('#sJoin').classList.contains('on'))show('sJoin');return}
@@ -834,7 +854,18 @@ function render(){pintarTop();
 /* ---------- Firebase ---------- */
 function escuchar(){if(jRef)jRef.off();J={};jLoaded=false;if(!E.ronda)return;jRef=DBR.ref(`${ROOT}/jugadores/${E.ronda}`);
   jRef.on('value',s=>{J=s.val()||{};jLoaded=true;render()})}
-B.firebaseListo().then(db=>{DBR=db;
+function iniciarPrueba(n){J={yo:{n,c:Date.now(),d:{}}};E={ronda:'prueba',iniciado:true,inicio:Date.now(),modo:(E&&E.modo)||'libre'};me={ronda:'prueba',id:'yo',n};jLoaded=true;vista='mapa';
+  try{localStorage.setItem(LSP,JSON.stringify({J,E}))}catch(e){}S.puerta();render()}
+if(PRUEBA){$('#tagPr').hidden=false;$('#prBar').hidden=false;document.title='🧪 Prueba · Las 10 Bóvedas del Hardware';
+  $('#bJoin').innerHTML='🧪 Probar el juego';$('.join label').textContent='Nombre que saldrá en el póster';
+  $('#jMsg').textContent='Modo prueba: juegas solo, sin profesor y sin guardar nada en internet.';
+  try{const g=JSON.parse(localStorage.getItem(LSP)||'null');if(g&&g.J&&g.J.yo){J=g.J;E=g.E;me={ronda:'prueba',id:'yo',n:J.yo.n};jLoaded=true}}catch(e){}
+  const pm=()=>{$('#prModo').textContent=E.modo==='orden'?'🔢 Modo: en orden':'🔓 Modo: libre'};pm();
+  $('#prModo').onclick=()=>{E.modo=E.modo==='orden'?'libre':'orden';pm();guardar({});S.click();render()};
+  $('#prAll').onclick=()=>{PUERTAS.forEach(p=>{if(!J.yo.d['p'+p.n])J.yo.d['p'+p.n]={s:3,e:0,p:0,ms:1000}});guardar({t:Date.now()});S.llave();B.confeti(120);render()};
+  $('#prRes').onclick=()=>{if(!confirm('¿Borrar el avance de la prueba y empezar de cero?'))return;const n=J.yo.n;trofeoFoto=null;$('#tCtl').hidden=true;$('#tFr').innerHTML='<div class="ph0"><span>🤳</span>Aquí aparecerá tu póster de campeón</div>';iniciarPrueba(n)};
+}
+else B.firebaseListo().then(db=>{DBR=db;
   DBR.ref('.info/serverTimeOffset').on('value',s=>{OFF=s.val()||0});
   DBR.ref(`${ROOT}/estado`).on('value',s=>{const e=s.val()||{},r=E.ronda,antes=!!(E.iniciado||E.final);E=e;
     if(r&&r===E.ronda&&antes&&!E.iniciado&&!E.final){if(game&&game.stop)game.stop();game=null;cur=null;vista='mapa';trofeoFoto=null;$('#tCtl').hidden=true;$('#tFr').innerHTML='<div class="ph0"><span>🤳</span>Aquí aparecerá tu póster de campeón</div>';$('#ovKey').classList.remove('on')}
