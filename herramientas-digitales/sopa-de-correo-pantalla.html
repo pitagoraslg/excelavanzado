@@ -187,7 +187,7 @@ function vistaJuego(){if(vista!=='juego'||!G||G.__r!==E.ronda){vista='juego';G=S
   const R=SOPA.ranking(J,P);$('#rkN').textContent=`${R.length} jugadores`;
   $('#rk').innerHTML=R.map((r,k)=>`<div class="${(prevPts[r.id]!==undefined&&r.p>prevPts[r.id])?'up':''}"><span class="pos">${r.p>0&&k<3?['🥇','🥈','🥉'][k]:k+1}</span><span class="n"><i style="background:${SOPA.color(r.id)}"></i>${esc(r.n)}</span><span class="p">${r.p}</span></div>`).join('')||'<p style="color:var(--mute)">Nadie conectado.</p>';
   prevPts={};R.forEach(r=>prevPts[r.id]=r.p)}
-function pintarFinal(){const R=SOPA.ranking(J,P),h=[200,270,150],ord=[1,0,2],med=['🥇','🥈','🥉'];
+function pintarFinal(){const R=SOPA.ranking(J,P),h=[270,200,150],ord=[1,0,2],med=['🥇','🥈','🥉'];
   $('#rfIn').innerHTML=`<h2>🏆 Ranking final</h2><p style="color:#dbe6ff;font-size:clamp(18px,1.5vw,26px);margin:8px 0 0">Sopa de Correo · ${Object.keys(P).length} de ${WORDS.length} palabras encontradas</p>
    <div class="pod">${ord.map(k=>R[k]?`<div class="pc"><div class="pn">${esc(R[k].n)}</div><div class="pp">${R[k].p} palabra${R[k].p===1?'':'s'}</div><div class="ped p${k}" style="height:${h[k]}px">${med[k]}<b>${k+1}</b></div></div>`:'<div class="pc"></div>').join('')}</div>
    ${R.length>3?`<div class="rest">${R.slice(3).map((r,k)=>`<div><span>${k+4}. ${esc(r.n)}</span><span>${r.p} pt${r.p===1?'':'s'}</span></div>`).join('')}</div>`:''}

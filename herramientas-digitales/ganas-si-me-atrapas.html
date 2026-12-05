@@ -326,7 +326,7 @@ function pintarRanking(){const R=ATRAPA.ranking(J);const i=R.findIndex(r=>r.id==
   let h=R.slice(0,6).map(fila).join('');if(i>=6)h+=`<div class="gap">···</div>`+fila(R[i],i);$('#rk').innerHTML=h||'<p class="help">Nadie todavía.</p>';return {R,i}}
 function pintarEspera(){const L=Object.entries(J).filter(([,j])=>j&&j.n).sort((a,b)=>(a[1].c||0)-(b[1].c||0));$('#wC').textContent=L.length;
   $('#wL').innerHTML=L.map(([id,j])=>`<span class="${id===me.id?'me':''}">${esc(j.n)}</span>`).join('')}
-function pintarFinal(){const R=ATRAPA.ranking(J),i=R.findIndex(r=>r.id===me.id),h=[150,200,115],ord=[1,0,2],med=['🥇','🥈','🥉'];
+function pintarFinal(){const R=ATRAPA.ranking(J),i=R.findIndex(r=>r.id===me.id),h=[200,150,115],ord=[1,0,2],med=['🥇','🥈','🥉'];
   const txt=r=>r.p>=META?`🏁 ${marca(r.t)}`:`${r.p} atrapada${r.p===1?'':'s'}`;
   $('#fMe').textContent=i>=0?`Quedaste en el puesto ${i+1} de ${R.length} con ${R[i].p} atrapada${R[i].p===1?'':'s'}.`:'';
   $('#fPod').innerHTML=ord.map(k=>R[k]?`<div class="pc"><div class="pn">${esc(R[k].n)}</div><div class="pp">${txt(R[k])}</div><div class="ped p${k}" style="height:${h[k]}px">${med[k]}<b>${k+1}</b></div></div>`:'<div class="pc"></div>').join('');

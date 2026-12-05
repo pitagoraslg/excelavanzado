@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pantalla del profesor · Las 10 Bóvedas del Hardware</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0f1c;--p1:#111a2e;--p2:#17223b;--line:#2c3b60;--ink:#eef3ff;--mute:#b3c0dc;
+ --g:#3ee39f;--c:#4cc9f0;--v:#b197fc;--a:#ffb547;--r:#ff6b6b;--y:#ffd23f;--k:#05070d;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(#ffffff0c 1.2px,transparent 1.8px) 0 0/14px 14px,radial-gradient(circle at 80% -10%,#26386b 0,transparent 50%),var(--bg);background-attachment:fixed;
+ color:var(--ink);font:500 17px/1.45 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Sora,Arial,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.comic{background:var(--p1);border:3px solid var(--k);border-radius:16px;box-shadow:6px 6px 0 var(--k)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--k);border-radius:12px;padding:8px 15px;font:800 16px Sora,sans-serif;
+ background:var(--y);color:#1d1400;box-shadow:4px 4px 0 var(--k);white-space:nowrap}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--k)}
+.btn.g{background:var(--g);color:#032015}.btn.c{background:var(--c);color:#04202b}.btn.r{background:var(--r);color:#2b0505}.btn.ghost{background:var(--p2);color:var(--ink)}
+.btn.pulse{animation:pu 1.4s infinite}@keyframes pu{50%{box-shadow:4px 4px 0 var(--k),0 0 0 6px #ffd23f66}}
+/* puerta de clave */
+#gate{position:fixed;inset:0;display:grid;place-items:center;z-index:100;background:var(--bg)}
+#gate .comic{padding:26px;width:min(420px,92vw);text-align:center}
+#gate h1{font:400 40px Bangers,Impact,sans-serif;letter-spacing:.04em;color:var(--y)}
+#gate input{width:100%;margin:14px 0;padding:12px;border:3px solid var(--k);border-radius:12px;font:800 24px var(--mono);text-align:center;letter-spacing:.3em}
+/* cabecera */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(10px,2vw,24px);background:#0a0f1cee;border-bottom:3px solid var(--k);backdrop-filter:blur(6px)}
+header h1{font:400 clamp(24px,2.2vw,34px) Bangers,Impact,sans-serif;letter-spacing:.05em;color:var(--y);text-shadow:2px 2px 0 var(--k);white-space:nowrap}
+header h1 em{font-style:normal;color:var(--c)}
+.pill{border:2px solid var(--k);border-radius:999px;padding:4px 12px;font:800 14px Sora,sans-serif;background:#46557c}
+.pill.wait{background:var(--a);color:#2b1a00}.pill.live{background:var(--g);color:#032015}.pill.end{background:var(--v);color:#1b0f3d}
+.stat{font:700 16px var(--mono);background:var(--p2);border:2px solid var(--k);border-radius:10px;padding:4px 10px;white-space:nowrap}
+.sp{flex:1}
+.seg{display:inline-flex;border:3px solid var(--k);border-radius:12px;overflow:hidden;box-shadow:3px 3px 0 var(--k)}
+.seg button{border:0;padding:7px 12px;font:800 14.5px Sora,sans-serif;background:var(--p2)}
+.seg button.on{background:var(--c);color:#04202b}
+.icb{width:42px;height:42px;border-radius:10px;border:3px solid var(--k);background:var(--p2);font-size:19px;box-shadow:3px 3px 0 var(--k)}
+main{padding:16px clamp(10px,2vw,24px) 30px;max-width:1700px;margin:0 auto}
+/* espera */
+.espera{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.qr{padding:22px;text-align:center}
+.qr h2{font:400 clamp(30px,2.6vw,44px) Bangers,Impact,sans-serif;letter-spacing:.04em;color:var(--y)}
+.qr #qrB{background:#fff;border:3px solid var(--k);border-radius:14px;display:inline-block;padding:12px;margin:12px 0}
+.qr #qrB img{display:block;width:clamp(200px,20vw,300px);height:auto;image-rendering:pixelated}
+.url{font:700 clamp(13px,1vw,16px) var(--mono);color:var(--c);overflow-wrap:anywhere}
+.names{padding:20px}
+.names h2{font:400 34px Bangers,Impact,sans-serif;letter-spacing:.04em;color:var(--c);margin-bottom:12px}
+.nl{display:flex;flex-wrap:wrap;gap:10px}
+.nl span{display:inline-flex;align-items:center;gap:8px;background:var(--p2);border:2px solid var(--k);border-radius:999px;padding:6px 14px 6px 8px;font:700 18px Inter,sans-serif;animation:pin .4s cubic-bezier(.3,1.6,.5,1)}
+.nl span i{width:22px;height:22px;border-radius:50%;border:2px solid var(--k)}
+@keyframes pin{from{transform:scale(.4);opacity:0}}
+.hintBox{margin-top:16px;padding:14px;color:var(--mute);font-size:15.5px}
+.hintBox b{color:var(--ink)}
+/* en vivo */
+.vivo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.tbl{padding:10px 12px;overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}
+th{font:700 12.5px var(--mono);color:var(--mute);text-transform:uppercase;padding:2px 4px;text-align:center;white-space:nowrap}
+th.dn{font-size:20px;text-transform:none}
+td{padding:4px;text-align:center;background:var(--p2);border-top:2px solid var(--k);border-bottom:2px solid var(--k)}
+td:first-child{border-left:2px solid var(--k);border-radius:10px 0 0 10px;font:400 26px Bangers,Impact,sans-serif;color:var(--y);width:48px}
+td:last-child{border-right:2px solid var(--k);border-radius:0 10px 10px 0}
+tr.row{cursor:pointer}tr.row:hover td{background:#22305a}
+tr.row.fin td{background:#123a2e}
+tr.row.flash td{animation:fl 1.2s}
+@keyframes fl{30%{background:#5c4a10}}
+.nm{text-align:left!important;font:800 clamp(15px,1.15vw,19px) Sora,sans-serif;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.nm i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--k);margin-right:8px;vertical-align:-1px}
+.c{width:clamp(30px,3vw,46px);height:clamp(30px,3vw,42px);border-radius:8px;border:2px solid var(--k);display:grid;place-items:center;margin:0 auto;font:700 12px var(--mono);background:#1b2544;color:#5d6d96}
+.c.ok{background:var(--g);color:#032015;font-size:11.5px;letter-spacing:-.5px}
+.c.now{background:var(--y);color:#1d1400;animation:pu2 1s infinite;font-size:18px}
+@keyframes pu2{50%{transform:scale(1.12)}}
+.c.lk{opacity:.4}
+.k{font:400 24px Bangers,Impact,sans-serif;color:var(--y);white-space:nowrap}
+.mono{font:700 14px var(--mono);white-space:nowrap}
+.est{font-size:13.5px;color:var(--mute);white-space:nowrap}
+.side{display:flex;flex-direction:column;gap:14px}
+.side .comic{padding:14px}
+.side h3{font:400 24px Bangers,Impact,sans-serif;letter-spacing:.05em;color:var(--c);margin-bottom:8px}
+.dst div{display:grid;grid-template-columns:28px 1fr 34px;gap:6px;align-items:center;font-size:14px;margin:5px 0}
+.dst .bar{height:14px;border-radius:7px;background:#1b2544;border:2px solid var(--k);overflow:hidden}
+.dst .bar i{display:block;height:100%;background:var(--g);transition:width .5s}
+.feed{max-height:340px;overflow:auto;font-size:14.5px}
+.feed p{margin:0 0 7px;padding-bottom:7px;border-bottom:1px solid var(--line);animation:pin .4s}
+.feed small{color:var(--mute);font-family:var(--mono)}
+/* anuncio */
+#ban{position:fixed;left:50%;top:84px;transform:translateX(-50%) scale(.6);opacity:0;z-index:60;background:var(--y);color:#1d1400;border:4px solid var(--k);border-radius:18px;box-shadow:8px 8px 0 var(--k);
+ padding:14px 26px;font:800 clamp(20px,2vw,30px) Sora,sans-serif;text-align:center;transition:.35s cubic-bezier(.3,1.6,.5,1);pointer-events:none;max-width:90vw}
+#ban.on{opacity:1;transform:translateX(-50%) scale(1)}
+#ban.gold{background:linear-gradient(120deg,#ffd23f,#ff9f1c);font-size:clamp(24px,2.6vw,40px)}
+/* final */
+#rf{position:fixed;inset:0;z-index:70;display:none;overflow:auto;background:radial-gradient(circle at 50% 0,#3b2a7a,#0a0f1c 70%);text-align:center;padding:24px}
+#rf.on{display:block}
+#rf h2{font:400 clamp(46px,5vw,84px) Bangers,Impact,sans-serif;letter-spacing:.04em;color:var(--y);text-shadow:5px 5px 0 var(--k)}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:26px 0 12px}
+.pc{width:min(28%,280px)}
+.pc .pn{font:800 clamp(18px,1.7vw,28px) Sora,sans-serif;overflow-wrap:anywhere}.pc .pp{color:#dbe6ff;font-weight:700;font-size:clamp(14px,1.1vw,18px)}
+.ped{border:4px solid var(--k);border-radius:14px 14px 0 0;margin-top:10px;display:flex;flex-direction:column;align-items:center;padding-top:12px;font-size:44px;box-shadow:6px 0 0 var(--k)}
+.ped b{font:400 44px Bangers,Impact,sans-serif}
+.ped.p0{background:var(--y);color:#1d1400}.ped.p1{background:#c9d4ec;color:#1b2544}.ped.p2{background:#e7a46b;color:#3b1c00}
+.rest{max-width:760px;margin:10px auto;display:grid;gap:6px}
+.rest div{display:flex;justify-content:space-between;background:#ffffff14;border:2px solid var(--k);border-radius:10px;padding:7px 14px;font-weight:700}
+.rfb{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+dialog{border:3px solid var(--k);border-radius:16px;box-shadow:8px 8px 0 var(--k);background:var(--p1);color:var(--ink);padding:20px;max-width:min(760px,94vw);width:100%}
+dialog::backdrop{background:#05070dcc}
+dialog h3{font:400 32px Bangers,Impact,sans-serif;letter-spacing:.05em;color:var(--y);margin-bottom:10px}
+.bit{width:100%;border-collapse:collapse;font-size:15px}
+.bit th,.bit td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center;background:none;border-left:0;border-right:0;border-top:0;border-radius:0;font:inherit;color:inherit;width:auto}
+.bit th{font:700 12.5px var(--mono);color:var(--mute)}
+.bit td:nth-child(2){text-align:left}
+.bit tr.no td{color:#6f7da3}
+.bit tfoot td{font-weight:800;color:var(--y)}
+@media(max-width:1100px){.vivo{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.espera{grid-template-columns:1fr}.side{grid-template-columns:1fr}header h1 em{display:none}.c{width:26px;height:28px;font-size:10px}}
+</style>
+</head>
+<body>
+<div id="gate"><div class="comic"><h1>🔐 Pantalla del profesor</h1><p style="color:var(--mute)">Las 10 Bóvedas del Hardware</p>
+ <input id="clave" type="password" inputmode="numeric" maxlength="8" placeholder="••••" aria-label="Clave"><button class="btn g" id="gIn" style="width:100%">Entrar</button><p id="gM" style="color:var(--r);font-weight:700;min-height:22px"></p></div></div>
+
+<header>
+ <h1>Operación Núcleo <em>· 10 Bóvedas del Hardware</em></h1>
+ <span class="pill" id="st">Conectando…</span>
+ <span class="stat">👥 <b id="nJ">0</b></span>
+ <span class="stat" id="clkB">⏱ <b id="clk">0:00</b></span>
+ <div class="sp"></div>
+ <div class="seg" title="Cómo se abren las bóvedas"><button data-m="libre" id="mL">🔓 Libre</button><button data-m="orden" id="mO">🔢 En orden</button></div>
+ <button class="btn g" id="bIni">▶ Abrir las bóvedas</button>
+ <button class="btn" id="bFin" hidden>🏁 Terminar y ver ranking</button>
+ <button class="btn ghost" id="bRes">↺ Reiniciar</button>
+ <button class="icb" id="bSnd" title="Sonido">🔊</button>
+ <button class="icb" id="bFs" title="Pantalla completa">⛶</button>
+</header>
+<main id="main"></main>
+<div id="ban"></div>
+<div id="rf"><h2>🏆 Ranking final</h2><p style="color:#dbe6ff;font-size:clamp(18px,1.5vw,26px);margin:6px 0 0">Las 10 Bóvedas del Hardware · Operación Núcleo</p><div id="rfIn"></div>
+ <div class="rfb"><button class="btn g" id="rfMis">↺ Reiniciar (mismos jugadores)</button><button class="btn" id="rfNue">🆕 Empezar desde el inicio (nuevos participantes)</button><button class="btn ghost" id="rfVer">Ver tablero</button></div>
+ <p style="color:#c9f2d9;margin-top:20px">Juego creado por: Jarlin Figueroa M.A.</p></div>
+
+<dialog id="dlg"><h3>↺ ¿Reiniciar el juego?</h3><p style="color:var(--mute)"><b style="color:var(--ink)">Mismos jugadores:</b> todos siguen con su nombre y empiezan con 0 llaves.<br><b style="color:var(--ink)">Nuevos participantes:</b> se borra la lista y cada uno vuelve a escribir su nombre.</p>
+ <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" id="dNo">Cancelar</button><button class="btn" id="dNue">🆕 Nuevos participantes</button><button class="btn g" id="dMis">↺ Mismos jugadores</button></div></dialog>
+<dialog id="dAl"><h3 id="aT"></h3><div style="overflow:auto"><table class="bit" id="aTb"></table></div>
+ <div style="display:flex;gap:10px;justify-content:space-between;margin-top:14px;flex-wrap:wrap"><button class="btn r" id="aDel">Quitar de la lista</button><button class="btn" onclick="this.closest('dialog').close()">Cerrar</button></div></dialog>
+
+<script src="boveda-hardware-comun.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+const B=window.BOVEDA,{ROOT,LETRA,PUERTAS,esc,dur,reloj,S}=B;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let DBR=null,E={},J={},OFF=0,jRef=null,prev=null,vista='',verTablero=false,alumno=null;const feed=[];
+const now=()=>Date.now()+OFF;
+/* clave */
+const entrar=()=>{$('#gate').remove();B.ac();arrancar()};
+if(sessionStorage.getItem('bovedaHW-prof')==='1')setTimeout(entrar,0);
+$('#gIn').onclick=()=>{if($('#clave').value==='1022'){sessionStorage.setItem('bovedaHW-prof','1');entrar()}else{$('#gM').textContent='Clave incorrecta';S.mal()}};
+$('#clave').addEventListener('keydown',e=>{if(e.key==='Enter')$('#gIn').click()});
+/* sonido y pantalla completa */
+let mute=false;$('#bSnd').onclick=()=>{mute=!mute;B.setMuted(mute);$('#bSnd').textContent=mute?'🔇':'🔊';if(!mute){B.ac();S.click()}};
+document.addEventListener('pointerdown',()=>B.ac(),{passive:true});
+$('#bFs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})};
+/* anuncios en cola */
+const cola=[];let banOn=false;
+function anuncio(html,gold,snd){cola.push([html,gold,snd]);if(!banOn)sig()}
+function sig(){const b=cola.shift(),el=$('#ban');if(!b){banOn=false;return}banOn=true;el.innerHTML=b[0];el.classList.toggle('gold',!!b[1]);el.classList.add('on');if(b[2])b[2]();
+  setTimeout(()=>{el.classList.remove('on');setTimeout(sig,380)},b[1]?3600:2300)}
+const urlEst=()=>{const u=new URL('boveda-hardware.html',location.href);if(new URLSearchParams(location.search).get('raiz'))u.searchParams.set('raiz',ROOT);return u.href};
+
+function lista(){return B.ranking(J)}
+function modo(){return E.modo==='orden'?'orden':'libre'}
+
+function render(){const L=lista();$('#nJ').textContent=L.length;
+  const st=$('#st');$('#mL').classList.toggle('on',modo()==='libre');$('#mO').classList.toggle('on',modo()==='orden');
+  $('#bIni').hidden=!!E.iniciado;$('#bFin').hidden=!E.iniciado||!!E.final;$('#bFin').classList.toggle('pulse',L.length>0&&L.every(j=>j.fin));
+  if(E.final){st.className='pill end';st.textContent='Ranking final';if(!verTablero){$('#rf').classList.add('on');pintarFinal(L)}else $('#rf').classList.remove('on')}
+  else{$('#rf').classList.remove('on');verTablero=false}
+  if(!E.iniciado&&!E.final){st.className='pill wait';st.textContent='Sala de espera';if(vista!=='espera'){vista='espera';pintarEspera()}pintarNombres(L);return}
+  if(!E.final){st.className='pill live';st.textContent='En juego'}
+  if(vista!=='vivo'){vista='vivo';pintarVivo()}pintarTabla(L)}
+
+function pintarEspera(){$('#main').innerHTML=`<div class="espera"><div class="comic qr"><h2>¡Entra a la Ciudadela!</h2><div id="qrB"></div><div class="url">${esc(urlEst())}</div>
+   <p style="color:var(--mute);margin:10px 0 0">Escanea el código o escribe el enlace. Cada estudiante pone su nombre.</p></div>
+   <div><div class="comic names"><h2>👥 Técnicos conectados</h2><div class="nl" id="nl"></div></div>
+   <div class="comic hintBox"><b>Cómo funciona:</b> 10 bóvedas, cada una con un juego (fotos reales, memoria, aparear, completar, clasificar, armar la PC, hardware o software, puertos, ordenar y test). Cada reto da una llave; con las 10 se abre la Bóveda Central y la Sala del Trofeo, donde cada estudiante arma su póster con su foto (la foto no se sube a internet).<br><br>
+   <b>Modo:</b> elige arriba <b>🔓 Libre</b> (abren la bóveda que quieran) o <b>🔢 En orden</b> (cada llave abre la siguiente). Puedes cambiarlo en cualquier momento.<br><br>
+   Toca una fila del tablero para ver la actividad de ese estudiante.</div></div></div>`;
+  try{const q=qrcode(0,'M');q.addData(urlEst());q.make();$('#qrB').innerHTML=q.createImgTag(8,8)}catch(e){$('#qrB').textContent='QR no disponible'}}
+function pintarNombres(L){const el=$('#nl');if(!el)return;el.innerHTML=L.map(j=>`<span><i style="background:${B.color(j.id)}"></i>${esc(j.n)}</span>`).join('')||'<p style="color:var(--mute)">Todavía no ha entrado nadie.</p>'}
+
+function pintarVivo(){$('#main').innerHTML=`<div class="vivo"><div class="comic tbl"><table><thead><tr><th>#</th><th style="text-align:left">Técnico</th>${PUERTAS.map(p=>`<th class="dn" title="${esc(p.nom)}">${p.ico}<div style="font:700 11px var(--mono)">${p.n}</div></th>`).join('')}<th>🔑</th><th>⭐</th><th>⏱</th><th>Estado</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="side"><div class="comic"><h3>🚪 Bóvedas abiertas</h3><div class="dst" id="dst"></div></div><div class="comic"><h3>📡 Últimas noticias</h3><div class="feed" id="feed"></div></div></div></div>`;pintarFeed()}
+function pintarTabla(L){const tb=$('#tb');if(!tb)return;
+  tb.innerHTML=L.map((j,k)=>{const d=j.d||{};const t=j.fin?j.fin-(E.inicio||j.fin):j.t&&E.inicio?j.t-E.inicio:null;
+    return `<tr class="row ${j.fin?'fin':''}" data-id="${j.id}"><td>${j.fin?'🏆':k+1}</td><td class="nm"><i style="background:${B.color(j.id)}"></i>${esc(j.n)}</td>
+     ${PUERTAS.map(p=>{const r=d['p'+p.n];return `<td><div class="c ${r?'ok':j.a===p.n?'now':!B.abierta(modo(),d,p.n)?'lk':''}" title="${esc(p.nom)}">${r?'⭐'.repeat(r.s):j.a===p.n?p.ico:''}</div></td>`}).join('')}
+     <td class="k">${j.k}</td><td class="mono">${j.st}</td><td class="mono">${t!=null?reloj(t):'—'}</td>
+     <td class="est">${j.fin?'🏆 ¡Supremo!':j.k>=10?'🔐 Bóveda Central':j.a?`en la bóveda ${j.a}`:'en el mapa'}</td></tr>`}).join('')||`<tr><td colspan="16" style="border:0;background:none;color:var(--mute);font:600 17px Inter">Nadie conectado todavía.</td></tr>`;
+  $$('#tb tr.row').forEach(r=>r.onclick=()=>verAlumno(r.dataset.id));
+  const dst=$('#dst');if(dst){const n=Math.max(1,L.length);dst.innerHTML=PUERTAS.map(p=>{const c=L.filter(j=>j.d&&j.d['p'+p.n]).length;return `<div><span>${p.ico}</span><span class="bar"><i style="width:${c/n*100}%"></i></span><b class="mono">${c}</b></div>`}).join('')}}
+function pintarFeed(){const f=$('#feed');if(f)f.innerHTML=feed.slice(0,40).map(x=>`<p>${x[1]} <small>${x[0]}</small></p>`).join('')||'<p style="color:var(--mute)">Aquí verás cada bóveda que se abre.</p>'}
+function noticia(h){feed.unshift([reloj(now()-(E.inicio||now())),h]);pintarFeed()}
+
+/* detectar llaves nuevas */
+function cambios(){const L=lista();if(prev===null){prev={};L.forEach(j=>prev[j.id]={d:Object.keys(j.d||{}),fin:j.fin,n:j.n});return}
+  L.forEach(j=>{const p=prev[j.id];const ks=Object.keys(j.d||{});
+    if(!p){S.join();if(E.iniciado)noticia(`👋 <b>${esc(j.n)}</b> entró a la Ciudadela`)}
+    else{ks.filter(k=>!p.d.includes(k)).forEach(k=>{const n=+k.slice(1),pu=PUERTAS[n-1],r=j.d[k];
+        anuncio(`🔑 <b>${esc(j.n)}</b> abrió la bóveda ${n}: ${pu.ico} ${esc(pu.nom)}`,false,S.llave);
+        noticia(`🔑 <b>${esc(j.n)}</b> abrió ${pu.ico} ${esc(pu.nom)} · ${'⭐'.repeat(r.s)}`);
+        const tr=$(`#tb tr[data-id="${j.id}"]`);if(tr){tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}});
+      if(j.fin&&!p.fin){anuncio(`🏆 ¡<b>${esc(j.n)}</b> es el nuevo INFORMÁTICO SUPREMO!`,true,()=>{S.gana();B.confeti(240)});noticia(`🏆 <b>${esc(j.n)}</b> abrió la Bóveda Central`)}}
+    prev[j.id]={d:ks,fin:j.fin,n:j.n}})}
+
+/* actividad de un estudiante */
+function verAlumno(id){alumno=id;S.click();pintarAlumno();$('#dAl').showModal()}
+function pintarAlumno(){const j=J[alumno];if(!j){$('#dAl').close();return}const d=j.d||{};let ts=0,te=0,tp=0,tm=0,k=0;
+  $('#aT').textContent=`📒 ${j.n}`;
+  const rows=PUERTAS.map(p=>{const r=d['p'+p.n];if(r){k++;ts+=r.s;te+=r.e;tp+=r.p;tm+=r.ms}
+    return `<tr class="${r?'':'no'}"><td>${p.ico}</td><td>${p.n}. ${esc(p.nom)}</td><td>${r?'✅':j.a===p.n?'▶️ jugando':'—'}</td><td>${r?'⭐'.repeat(r.s):''}</td><td>${r?dur(r.ms):''}</td><td>${r?r.e:''}</td><td>${r?r.p:''}</td></tr>`}).join('');
+  $('#aTb').innerHTML=`<thead><tr><th></th><th>Bóveda</th><th>Estado</th><th>Estrellas</th><th>Tiempo</th><th>Errores</th><th>Pistas</th></tr></thead><tbody>${rows}</tbody>
+   <tfoot><tr><td>🔑</td><td>${k}/10 llaves${j.fin?' · 🏆 Bóveda Central':''}</td><td></td><td>${ts} ⭐</td><td>${dur(tm)}</td><td>${te}</td><td>${tp}</td></tr></tfoot>`}
+$('#aDel').onclick=()=>{const j=J[alumno];if(!j||!confirm(`¿Quitar a ${j.n} de la lista?`))return;DBR.ref(`${ROOT}/jugadores/${E.ronda}/${alumno}`).remove();$('#dAl').close()};
+
+/* final */
+function pintarFinal(L){const h=[280,210,160],ord=[1,0,2],med=['🥇','🥈','🥉'];
+  const txt=r=>r.fin?`🏆 ${reloj(r.fin-(E.inicio||r.fin))} · ${r.st} ⭐`:`🔑 ${r.k}/10 · ${r.st} ⭐`;
+  $('#rfIn').innerHTML=`<div class="pod">${ord.map(k=>L[k]?`<div class="pc"><div class="pn">${esc(L[k].n)}</div><div class="pp">${txt(L[k])}</div><div class="ped p${k}" style="height:${h[k]}px">${med[k]}<b>${k+1}</b></div></div>`:'<div class="pc"></div>').join('')}</div>
+   ${L.length>3?`<div class="rest">${L.slice(3).map((r,k)=>`<div><span>${k+4}. ${esc(r.n)}</span><span>${txt(r)}</span></div>`).join('')}</div>`:''}${!L.length?'<p style="font-size:24px">No hubo jugadores.</p>':''}`}
+
+/* botones */
+const est=()=>DBR.ref(`${ROOT}/estado`);
+$$('.seg button').forEach(b=>b.onclick=()=>{if(!DBR)return;S.click();est().update({modo:b.dataset.m})});
+$('#bIni').onclick=()=>{if(!DBR)return;B.ac();est().update({iniciado:true,final:false,inicio:firebase.database.ServerValue.TIMESTAMP});S.puerta();B.confeti(120);anuncio('🚪 ¡Las bóvedas están abiertas!',true)};
+$('#bFin').onclick=()=>{if(!DBR)return;if(!lista().every(j=>j.fin)&&!confirm('Algunos estudiantes no han terminado. ¿Terminar el juego y mostrar el ranking final?'))return;est().update({final:true});S.gana();B.confeti(260)};
+$('#bRes').onclick=()=>$('#dlg').showModal();$('#dNo').onclick=()=>$('#dlg').close();
+function mismos(){$('#dlg').close();if(!DBR||!E.ronda)return;const up={};Object.keys(J).forEach(id=>{['d','t','fin','a'].forEach(k=>up[`jugadores/${E.ronda}/${id}/${k}`]=null)});
+  up['estado/iniciado']=false;up['estado/final']=false;up['estado/inicio']=null;feed.length=0;prev=null;vista='';DBR.ref(ROOT).update(up)}
+function nuevos(){$('#dlg').close();if(!DBR)return;feed.length=0;prev=null;vista='';est().set({ronda:'r'+Date.now(),iniciado:false,final:false,modo:modo()})}
+$('#dMis').onclick=mismos;$('#dNue').onclick=nuevos;$('#rfMis').onclick=mismos;$('#rfNue').onclick=nuevos;
+$('#rfVer').onclick=()=>{verTablero=true;$('#rf').classList.remove('on');vista='';render()};
+
+setInterval(()=>{if(!E.inicio||!E.iniciado){$('#clk').textContent='0:00';return}const L=lista();const t=E.final?Math.max(0,...L.map(j=>j.fin||j.t||E.inicio))-E.inicio:now()-E.inicio;$('#clk').textContent=reloj(t)},500);
+
+function escuchar(){if(jRef)jRef.off();J={};prev=null;if(!E.ronda)return;jRef=DBR.ref(`${ROOT}/jugadores/${E.ronda}`);
+  jRef.on('value',s=>{J=s.val()||{};cambios();render();if(alumno&&$('#dAl').open)pintarAlumno()})}
+function arrancar(){B.firebaseListo().then(db=>{DBR=db;
+  DBR.ref('.info/serverTimeOffset').on('value',s=>{OFF=s.val()||0});
+  est().on('value',s=>{const e=s.val();if(!e||!e.ronda){est().set({ronda:'r'+Date.now(),iniciado:false,final:false,modo:'libre'});return}
+    const r=E.ronda;E=e;if(r!==E.ronda){vista='';escuchar()}render()})})
+  .catch(()=>{$('#st').textContent='Sin conexión: recarga la página'})}
+})();
+</script>
+</body>
+</html>

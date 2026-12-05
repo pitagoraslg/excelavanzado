@@ -221,7 +221,7 @@ function pintarTablero(tick){shown=tick;const c=ATRAPA.tablero(E.ronda,tick);$$(
 function pintarRanking(){const R=ATRAPA.ranking(J);$('#rkN').textContent=`${R.length} jugadores`;
   $('#rk').innerHTML=R.map((r,k)=>`<div class="${r.p>=META?'fin':''} ${(prevPts[r.id]!==undefined&&r.p>prevPts[r.id])?'up':''}"><span class="bar" style="width:${Math.min(100,r.p/META*100)}%"></span><span class="pos">${r.p>=META?'🏁':r.p>0&&k<3?['🥇','🥈','🥉'][k]:k+1}</span><span class="n"><i style="background:${ATRAPA.color(r.id)}"></i>${esc(r.n)}</span><span class="p">${r.p}<small>${r.p>=META?marca(r.t):`✔${r.ok} ✖${r.mal}`}</small></span></div>`).join('')||'<p style="color:var(--mute)">Nadie conectado.</p>';
   prevPts={};R.forEach(r=>prevPts[r.id]=r.p)}
-function pintarFinal(){const R=ATRAPA.ranking(J),h=[200,270,150],ord=[1,0,2],med=['🥇','🥈','🥉'];
+function pintarFinal(){const R=ATRAPA.ranking(J),h=[270,200,150],ord=[1,0,2],med=['🥇','🥈','🥉'];
   const txt=r=>r.p>=META?`🏁 30 en ${marca(r.t)}`:`${r.p} atrapada${r.p===1?'':'s'}`;
   $('#rfIn').innerHTML=`<h2>🏆 Ranking final</h2><p style="color:#dbe6ff;font-size:clamp(18px,1.5vw,26px);margin:8px 0 0">¡Ganas si me atrapas! · Términos de Google Drive</p>
    <div class="pod">${ord.map(k=>R[k]?`<div class="pc"><div class="pn">${esc(R[k].n)}</div><div class="pp">${txt(R[k])}</div><div class="ped p${k}" style="height:${h[k]}px">${med[k]}<b>${k+1}</b></div></div>`:'<div class="pc"></div>').join('')}</div>
