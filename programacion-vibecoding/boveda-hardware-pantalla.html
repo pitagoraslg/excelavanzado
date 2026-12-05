@@ -186,7 +186,7 @@ function render(){const L=lista();$('#nJ').textContent=L.length;
   if(!E.final){musica('base');st.className='pill live';st.textContent='En juego'}
   if(vista!=='vivo'){vista='vivo';pintarVivo()}pintarTabla(L)}
 
-function pintarEspera(){$('#main').innerHTML=`<div class="espera"><div class="pnl qr"><h2 class="tt">¡Entra a la Ciudadela!</h2><div id="qrB"></div><div class="url">${esc(urlEst())}</div>
+function pintarEspera(){$('#main').innerHTML=`<div class="espera"><div class="pnl qr"><h2 class="tt">¡Entra al Centro de Control!</h2><div id="qrB"></div><div class="url">${esc(urlEst())}</div>
    <p style="color:var(--mute);margin:10px 0 0">Escanea el código o escribe el enlace. Cada estudiante pone su nombre.</p></div>
    <div><div class="pnl names"><h2>👥 Técnicos conectados</h2><div class="nl" id="nl"></div></div>
    <div class="pnl hintBox"><b>Cómo funciona:</b> 10 bóvedas, cada una con un juego (fotos reales, memoria, aparear, completar, clasificar, armar la PC, hardware o software, puertos, ordenar y test). Cada reto da una llave; con las 10 se abre la Bóveda Central y la Sala del Trofeo, donde cada estudiante arma su póster con su foto (la foto no se sube a internet).<br><br>
@@ -211,7 +211,7 @@ function noticia(h){feed.unshift([reloj(now()-(E.inicio||now())),h]);pintarFeed(
 /* detectar llaves nuevas */
 function cambios(){const L=lista();if(prev===null){prev={};L.forEach(j=>prev[j.id]={d:Object.keys(j.d||{}),fin:j.fin,n:j.n});return}
   L.forEach(j=>{const p=prev[j.id];const ks=Object.keys(j.d||{});
-    if(!p){S.join();if(E.iniciado)noticia(`👋 <b>${esc(j.n)}</b> entró a la Ciudadela`)}
+    if(!p){S.join();if(E.iniciado)noticia(`👋 <b>${esc(j.n)}</b> entró al Centro de Control`)}
     else{ks.filter(k=>!p.d.includes(k)).forEach(k=>{const n=+k.slice(1),pu=PUERTAS[n-1],r=j.d[k];
         anuncio(`🔑 <b>${esc(j.n)}</b> abrió la bóveda ${n}: ${pu.ico} ${esc(pu.nom)}`,false,S.llave);
         noticia(`🔑 <b>${esc(j.n)}</b> abrió ${pu.ico} ${esc(pu.nom)} · ${'⭐'.repeat(r.s)}`);

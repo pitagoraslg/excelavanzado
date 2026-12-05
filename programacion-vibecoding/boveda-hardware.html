@@ -188,7 +188,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--c);outline-offs
 .hechos span{background:#0f3a35;border:1px solid #3ee39f88;border-radius:8px;padding:4px 9px;font-size:14px;font-weight:700}
 /* completar */
 .histo{font:500 clamp(16.5px,1.6vw,19px)/2.05 Inter,sans-serif;background:#071330;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:inset 0 0 40px #38e8ff0d}
-.histo::before{content:"> DIARIO_CIUDADELA.log";display:block;font:700 12.5px var(--mono);color:var(--g);margin-bottom:6px}
+.histo::before{content:"> DIARIO_CENTRO_CONTROL.log";display:block;font:700 12.5px var(--mono);color:var(--g);margin-bottom:6px}
 .histo .bl{display:inline-block;min-width:110px;border:1px dashed #4a6aa8;border-radius:8px;padding:0 8px;margin:0 2px;background:#0f1b38;color:var(--ink);font:800 16px/1.7 Sora,sans-serif;vertical-align:middle}
 .histo .bl.sel{border:1px solid var(--c);background:#0f2a4a;box-shadow:0 0 12px #38e8ff55}
 .histo .bl.ok{border:1px solid var(--g);background:#0f3a35;color:#b8ffe0}
@@ -363,14 +363,14 @@ dialog h3{font:900 22px var(--tit);letter-spacing:.04em;color:var(--c);margin-bo
 <section class="scr on" id="sJoin">
  <div class="hero">
   <div>
-   <div class="eyebrow">// ACCESO RESTRINGIDO · CIUDADELA BYTE</div>
+   <div class="eyebrow">// ACCESO RESTRINGIDO · CENTRO DE CONTROL BYTE</div>
    <h1 class="tt">Operación Núcleo<span>Las 10 Bóvedas del Hardware</span></h1>
-   <p>El virus <b>GLITCH</b> cerró las bóvedas de la Ciudadela Byte. Con la ayuda de <b>CHIP</b>, supera 10 retos, gana 10 llaves y conviértete en el <b>Informático Supremo</b>.</p>
+   <p>El virus <b>GLITCH</b> cerró las bóvedas del Centro de Control Byte. Con la ayuda de <b>CHIP</b>, supera 10 retos, gana 10 llaves y conviértete en el <b>Informático Supremo</b>.</p>
   </div>
   <div class="pnl join">
    <label for="nom">Escribe tu nombre y apellido</label>
    <input id="nom" maxlength="40" autocomplete="off" placeholder="Ej.: María Pérez">
-   <button class="btn g" id="bJoin">🚪 Entrar a la Ciudadela</button>
+   <button class="btn g" id="bJoin">🚪 Entrar al Centro de Control</button>
    <div class="msg" id="jMsg"></div>
   </div>
  </div>
@@ -397,7 +397,7 @@ dialog h3{font:900 22px var(--tit);letter-spacing:.04em;color:var(--c);margin-bo
 <!-- MAPA -->
 <section class="scr" id="sMap">
  <div class="pnl prbar" id="prBar" hidden><b>🧪 Modo prueba</b><span style="color:var(--mute);font-size:14.5px">Nada se guarda en internet. Usa «🔑 Llave automática» dentro de cada bóveda para saltar el reto.</span><span style="flex:1"></span><button class="btn ghost" id="prModo"></button><button class="btn auto" id="prAll">🔑 Dar las 10 llaves</button><button class="btn ghost" id="prRes">↺ Empezar de cero</button></div>
- <div class="mapH"><h2 class="tt">Mapa de la Ciudadela</h2><span class="modo" id="mModo"></span><div class="keys" id="mKeys"></div></div>
+ <div class="mapH"><h2 class="tt">Mapa del Centro de Control</h2><span class="modo" id="mModo"></span><div class="keys" id="mKeys"></div></div>
  <div class="doors" id="doors"></div>
  <div class="pnl central" id="cen"></div>
  <div class="foot"><button class="btn ghost" id="bBit2">📒 Mi bitácora</button></div>
@@ -427,7 +427,7 @@ dialog h3{font:900 22px var(--tit);letter-spacing:.04em;color:var(--c);margin-bo
  <div class="tro">
   <div>
    <h2 class="tt">🏆 Sala del Trofeo</h2>
-   <p style="color:var(--mute);font-size:18px">¡Venciste a GLITCH y salvaste la Ciudadela Byte! Sube una foto tuya para recibir tu credencial de <b style="color:var(--y)">Informático Supremo</b>.</p>
+   <p style="color:var(--mute);font-size:18px">¡Venciste a GLITCH y salvaste el Centro de Control Byte! Sube una foto tuya para recibir tu credencial de <b style="color:var(--y)">Informático Supremo</b>.</p>
    <div class="res" id="tRes"></div>
    <div class="upl">
     <label class="btn g" for="fCam">📷 Tomar foto</label><input id="fCam" type="file" accept="image/*" capture="user" hidden>
@@ -518,7 +518,7 @@ function tira(el,vins){const id=(el._tid=(el._tid||0)+1);
     if(skip){rows.forEach((x,k)=>{x.classList.add('on','done');x.querySelector('.tx2').textContent=vins[k][1]});return}
     c+=2;row.querySelector('.tx2').textContent=txt.slice(0,c);if(c%6===0&&el.offsetParent)S.type();
     if(c>=txt.length){row.classList.add('done');r++;c=0;setTimeout(paso,350)}else setTimeout(paso,24)})()}
-const INTRO=[['n','Año 2049. La Ciudadela Byte funciona gracias a miles de computadoras conectadas.'],['g','¡Jajaja! Soy GLITCH y cerré las 10 bóvedas del hardware. ¡Sin ellas, nada funciona!'],['c','Técnico, ¡te necesito! Supera cada reto, gana las llaves y abre las bóvedas.']];
+const INTRO=[['n','Año 2049. El Centro de Control Byte funciona gracias a miles de computadoras conectadas.'],['g','¡Jajaja! Soy GLITCH y cerré las 10 bóvedas del hardware. ¡Sin ellas, nada funciona!'],['c','Técnico, ¡te necesito! Supera cada reto, gana las llaves y abre las bóvedas.']];
 tira($('#tira0'),INTRO);tira($('#tira1'),INTRO);
 
 /* ---------- créditos ---------- */
@@ -822,7 +822,7 @@ async function poster(){if(!trofeoFoto)return;try{await document.fonts.load('900
   rr(60,60,960,1230,42);x.lineWidth=5;x.strokeStyle=grad(60,60,1020,1290);x.stroke();
   rr(78,78,924,1194,30);x.lineWidth=1.5;x.strokeStyle='#ffffff22';x.stroke();
   /* cabecera */
-  x.textAlign='center';x.textBaseline='middle';x.fillStyle=P.a;x.font='700 26px "JetBrains Mono", monospace';x.fillText('CIUDADELA BYTE · CREDENCIAL DE ACCESO TOTAL',540,128);
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle=P.a;x.font='700 26px "JetBrains Mono", monospace';x.fillText('CENTRO DE CONTROL BYTE · CREDENCIAL DE ACCESO TOTAL',540,128);
   x.fillStyle='#ffffff33';x.fillRect(140,156,800,2);
   const titulo=(t,y,size)=>{x.save();x.font=`900 ${size}px Orbitron, Sora, sans-serif`;let s=size;while(x.measureText(t).width>880&&s>40){s-=4;x.font=`900 ${s}px Orbitron, Sora, sans-serif`}
     x.shadowColor=P.a;x.shadowBlur=30;x.fillStyle=grad(140,y-50,940,y+50);x.fillText(t,540,y);x.shadowBlur=0;x.fillText(t,540,y);x.restore()};
