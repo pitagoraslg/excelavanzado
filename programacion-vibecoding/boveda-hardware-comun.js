@@ -37,7 +37,7 @@
     escaner: 'Escáner', gabinete: 'Gabinete (torre)'
   };
 
-  /* ---------- las 10 bóvedas: historieta, pistas y contenido ---------- */
+  /* ---------- las 10 bóvedas: transmisiones, pistas y contenido ---------- */
   const PUERTAS = [
     { n: 1, ico: '📸', nom: 'Sala de Identificación', juego: 'Fotos reales', col: '#4cc9f0',
       intro: [['n', 'Primera bóveda. Las luces parpadean. Sobre la mesa hay piezas sueltas de una computadora.'],
@@ -57,7 +57,7 @@
               ['c', 'Toca una pieza y luego su función. Cuidado, que la columna de la derecha cambia de lugar.']],
       pistas: ['La RAM guarda las cosas por un ratito y se borra al apagar; el SSD guarda los archivos aunque apagues.',
                'La tarjeta madre es la que comunica a todas las piezas. El disipador quita el calor del procesador.'] },
-    { n: 4, ico: '📖', nom: 'Archivo de la Historieta', juego: 'Completar frases', col: '#ffd23f',
+    { n: 4, ico: '📖', nom: 'Archivo del Diario', juego: 'Completar frases', col: '#ffd23f',
       intro: [['n', 'En el archivo está el diario de la Ciudadela… pero GLITCH borró palabras clave.'],
               ['g', '¡Puse palabras trampa en el banco! ¡Vas a caer!'],
               ['c', 'Completa la historia con los términos correctos. Algunas palabras del banco sobran.']],
@@ -117,43 +117,95 @@
   /* letra de la llave de cada bóveda (desordenadas: juntas forman PROCESADOR) */
   const LETRA = { 1: 'S', 2: 'O', 3: 'R', 4: 'P', 5: 'A', 6: 'C', 7: 'D', 8: 'E', 9: 'O', 10: 'R' };
 
-  /* ---------- sonido (Web Audio, sin archivos) ---------- */
-  let AC = null, OUT = null, muted = false;
+  /* ---------- sonido y música (Web Audio, sin archivos) ---------- */
+  let AC = null, OUT = null, muted = false, NB = null;
   function ac() {
-    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); const comp = AC.createDynamicsCompressor(); OUT = AC.createGain(); OUT.gain.value = 2.2; OUT.connect(comp); comp.connect(AC.destination); } catch (e) { return null; } }
+    if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); const comp = AC.createDynamicsCompressor(); OUT = AC.createGain(); OUT.gain.value = 2.2; OUT.connect(comp); comp.connect(AC.destination);
+      NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const ch = NB.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; } catch (e) { return null; } }
     if (AC.state === 'suspended') AC.resume();
     return AC;
   }
-  function tone(f, d, type, v, when, f2) {
+  function tone(f, d, type, v, when, f2, dest) {
     const a = ac(); if (!a || muted) return; const t = a.currentTime + (when || 0);
     const o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
     if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.2, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.connect(g); g.connect(OUT); o.start(t); o.stop(t + d + 0.05);
+    o.connect(g); g.connect(dest || OUT); o.start(t); o.stop(t + d + 0.05);
   }
-  function noise(d, v, when, fStart, fEnd) {
-    const a = ac(); if (!a || muted) return; const t = a.currentTime + (when || 0);
-    const b = a.createBuffer(1, Math.floor(a.sampleRate * d), a.sampleRate), ch = b.getChannelData(0);
-    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
-    const s = a.createBufferSource(); s.buffer = b; const fl = a.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 1.2;
+  function noise(d, v, when, fStart, fEnd, type, dest, at) {
+    const a = ac(); if (!a || muted) return; const t = at != null ? at : a.currentTime + (when || 0);
+    const s = a.createBufferSource(); s.buffer = NB; const fl = a.createBiquadFilter(); fl.type = type || 'bandpass'; fl.Q.value = 1.2;
     fl.frequency.setValueAtTime(fStart || 800, t); fl.frequency.exponentialRampToValueAtTime(fEnd || 200, t + d);
     const g = a.createGain(); g.gain.setValueAtTime(v || 0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    s.connect(fl); fl.connect(g); g.connect(OUT); s.start(t);
+    s.connect(fl); fl.connect(g); g.connect(dest || OUT); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.02);
   }
   const S = {
-    click: () => tone(660, 0.06, 'triangle', 0.12),
-    ok: () => { tone(660, 0.12, 'triangle', 0.22); tone(990, 0.18, 'triangle', 0.22, 0.08); },
-    mal: () => { tone(180, 0.22, 'sawtooth', 0.13, 0, 110); tone(140, 0.25, 'square', 0.06, 0.05, 90); },
-    flip: () => noise(0.09, 0.12, 0, 2500, 900),
-    pista: () => { [988, 1319, 1760].forEach((f, i) => tone(f, 0.35, 'sine', 0.13, i * 0.07)); },
-    puerta: () => { noise(0.7, 0.25, 0, 300, 60); tone(70, 0.5, 'sine', 0.35, 0.05, 45); tone(440, 0.25, 'triangle', 0.12, 0.45, 660); },
-    llave: () => { [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, 0.3, 'triangle', 0.18, i * 0.08)); tone(2637, 0.6, 'sine', 0.1, 0.42); },
-    gana: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.28, 'square', 0.1, i * 0.13)); [1047, 1319, 1568].forEach(f => tone(f, 1.1, 'triangle', 0.14, 0.58)); noise(0.5, 0.1, 0.58, 6000, 2000); },
+    click: () => { tone(1400, 0.05, 'sine', 0.09); tone(2100, 0.04, 'sine', 0.05, 0.02); },
+    ok: () => { tone(880, 0.12, 'triangle', 0.2); tone(1320, 0.22, 'sine', 0.18, 0.07); },
+    mal: () => { tone(220, 0.25, 'sawtooth', 0.12, 0, 90); noise(0.18, 0.12, 0, 900, 300); },
+    flip: () => { noise(0.08, 0.1, 0, 4000, 1500); tone(1000, 0.05, 'sine', 0.05, 0, 1600); },
+    pista: () => { [1175, 1568, 2093, 2637].forEach((f, i) => tone(f, 0.45, 'sine', 0.1, i * 0.06)); },
+    puerta: () => { noise(0.6, 0.18, 0, 200, 5000); tone(110, 0.6, 'sine', 0.3, 0, 220); tone(660, 0.3, 'triangle', 0.14, 0.5, 990); tone(1320, 0.4, 'sine', 0.08, 0.6); },
+    llave: () => { [988, 1319, 1568, 1976, 2637].forEach((f, i) => tone(f, 0.35, 'triangle', 0.15, i * 0.07)); tone(3136, 0.8, 'sine', 0.07, 0.4); noise(0.6, 0.05, 0.3, 9000, 4000, 'highpass'); },
+    gana: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, 'square', 0.08, i * 0.12)); [1047, 1319, 1568, 2093].forEach(f => tone(f, 1.4, 'triangle', 0.11, 0.55)); noise(0.8, 0.08, 0.55, 8000, 3000, 'highpass'); },
     join: () => { tone(880, 0.12, 'sine', 0.2); tone(1320, 0.2, 'sine', 0.18, 0.1); },
-    tick: () => tone(1200, 0.04, 'square', 0.05),
-    risa: () => { [420, 380, 440, 360, 400].forEach((f, i) => tone(f, 0.1, 'square', 0.07, i * 0.11, f * 0.8)); },
-    whoosh: () => noise(0.35, 0.16, 0, 400, 3000)
+    tick: () => tone(1500, 0.03, 'square', 0.04),
+    risa: () => { for (let i = 0; i < 7; i++) tone(200 + Math.random() * 600, 0.07, 'square', 0.05, i * 0.07, 120 + Math.random() * 300); noise(0.4, 0.06, 0, 3000, 600); },
+    whoosh: () => noise(0.4, 0.15, 0, 300, 4000),
+    type: () => tone(1700 + Math.random() * 500, 0.02, 'square', 0.018),
+    scan: () => tone(400, 0.35, 'sine', 0.1, 0, 1800),
+    place: () => { tone(180, 0.12, 'sine', 0.28, 0, 90); tone(2400, 0.05, 'square', 0.04, 0.03); },
+    racha: n => { [0, 4, 7, 12].slice(0, Math.min(4, n)).forEach((s, i) => tone(784 * Math.pow(2, s / 12), 0.15, 'triangle', 0.12, i * 0.05)); }
   };
+
+  /* música de fondo: 6 temas generados en vivo, cambian según la pantalla */
+  const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+  const TEMAS = {
+    base: { bpm: 96, prog: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], bass: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0], arp: [0, -1, 1, -1, 2, -1, 1, -1, 0, -1, 2, -1, 1, -1, 2, -1], arpT: 'sine', kick: [0, 8], hat: [4, 12], snare: [], lead: null, pad: 'triangle' },
+    calma: { bpm: 78, prog: [[50, 53, 57, 60], [55, 59, 62, 65], [48, 52, 55, 59], [45, 48, 52, 55]], bass: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], arp: [0, -1, -1, 2, -1, -1, 3, -1, 1, -1, -1, 2, -1, -1, -1, -1], arpT: 'triangle', kick: [], hat: [2, 6, 10, 14], snare: [], lead: null, pad: 'sine' },
+    enfoque: { bpm: 108, prog: [[52, 55, 59], [48, 52, 55], [55, 59, 62], [50, 54, 57]], bass: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0], arp: [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1], arpT: 'square', kick: [0, 4, 8, 12], hat: [2, 6, 10, 14], snare: [], lead: null, pad: 'triangle' },
+    accion: { bpm: 138, prog: [[57, 60, 64], [55, 59, 62], [53, 57, 60], [52, 56, 59]], bass: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], arp: [2, -1, 1, -1, 0, -1, 1, -1, 2, -1, 1, -1, 0, 1, 2, -1], arpT: 'sawtooth', kick: [0, 4, 8, 12], hat: [2, 6, 10, 14, 15], snare: [4, 12], lead: null, pad: 'sawtooth' },
+    tension: { bpm: 100, prog: [[48, 51, 55], [44, 48, 51], [46, 50, 53], [43, 47, 50]], bass: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1], arp: [-1, -1, -1, -1, 2, -1, -1, -1, -1, -1, -1, -1, 1, -1, -1, -1], arpT: 'sine', kick: [0, 10], hat: [3, 7, 11, 15], snare: [8], lead: [72, 0, 0, 0, 0, 0, 0, 0, 71, 0, 0, 0, 68, 0, 0, 0], pad: 'sawtooth' },
+    victoria: { bpm: 118, prog: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]], bass: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0], arp: [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1, 2, 1], arpT: 'triangle', kick: [0, 8], hat: [4, 12], snare: [4, 12], lead: [79, 0, 76, 0, 79, 0, 84, 0, 0, 0, 83, 0, 79, 0, 0, 0], pad: 'triangle' }
+  };
+  const MUS = (() => {
+    let tema = null, T = null, timer = null, step = 0, next = 0, bus = null, on = true; const VOL = 0.55;
+    function getBus() { const a = ac(); if (!a) return null; if (!bus) { bus = a.createGain(); bus.gain.value = 0.0001; const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; bus.connect(lp); lp.connect(OUT); } return bus; }
+    function nota(f, t, d, type, v, cut) {
+      const a = AC, o = a.createOscillator(), g = a.createGain(), fl = a.createBiquadFilter(); o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.value = cut || 2500;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(fl); fl.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.05);
+    }
+    function golpe(kind, t) {
+      const a = AC;
+      if (kind === 'k') { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.22); }
+      else if (kind === 'h') noise(0.04, 0.05, 0, 9000, 7000, 'highpass', bus, t);
+      else noise(0.14, 0.12, 0, 2000, 900, 'bandpass', bus, t);
+    }
+    function paso(s, t) {
+      const dur16 = 60 / T.bpm / 4, ch = T.prog[Math.floor(s / 16) % T.prog.length], i = s % 16;
+      if (i === 0) ch.forEach(m => nota(mf(m), t, dur16 * 16, T.pad, 0.028, T.pad === 'sawtooth' ? 900 : 1600));
+      if (T.bass[i]) nota(mf(ch[0] - 12), t, dur16 * (T.bass[(i + 1) % 16] ? 0.9 : 1.8), T === TEMAS.accion ? 'sawtooth' : 'sine', T === TEMAS.accion ? 0.07 : 0.11, 700);
+      const k = T.arp[i]; if (k >= 0 && ch[k % ch.length] != null) nota(mf(ch[k % ch.length] + 12 + (k >= ch.length ? 12 : 0)), t, dur16 * 1.6, T.arpT, T.arpT === 'sine' || T.arpT === 'triangle' ? 0.05 : 0.022, T.arpT === 'sine' ? 4000 : 2400);
+      if (T.lead && T.lead[i] && Math.floor(s / 16) % 2 === 1) nota(mf(T.lead[i]), t, dur16 * 5, 'sine', 0.045, 3000);
+      if (T.kick.includes(i)) golpe('k', t);
+      if (T.hat.includes(i)) golpe('h', t);
+      if (T.snare.includes(i)) golpe('s', t);
+    }
+    function sched() { const a = AC; if (!a || !T) return; while (next < a.currentTime + 0.15) { if (!muted) paso(step, next); next += 60 / T.bpm / 4; step = (step + 1) % 64; } }
+    function arrancar() {
+      const a = ac(); if (!a || !tema) return; getBus(); const t = a.currentTime;
+      bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(0.0001, t, 0.12);
+      setTimeout(() => { T = TEMAS[tema]; step = 0; next = AC.currentTime + 0.06; if (!timer) timer = setInterval(sched, 30);
+        if (on && !muted) bus.gain.setTargetAtTime(VOL, AC.currentTime, 0.5); }, timer ? 380 : 0);
+    }
+    return {
+      tema: n => { if (n === tema) return; tema = n; if (on) arrancar(); },
+      on: v => { if (v === undefined) return on; on = v; if (on) { if (!timer) arrancar(); else if (bus) bus.gain.setTargetAtTime(VOL, AC.currentTime, 0.4); } else if (bus) bus.gain.setTargetAtTime(0.0001, AC.currentTime, 0.2); },
+      despertar: () => { if (on && tema && !timer) arrancar(); },
+      actual: () => tema
+    };
+  })();
 
   /* ---------- confeti ---------- */
   function confeti(n) {
@@ -179,6 +231,6 @@
     return fb(APP).then(() => fb(DB)).then(() => { if (!firebase.apps.length) firebase.initializeApp(cfg); window.DBR = firebase.database(); return window.DBR; });
   }
 
-  window.BOVEDA = { ROOT, PALABRA, LETRA, IMG, CR, NOM, PUERTAS, esc, mezclar, dur, reloj, color, llaves, estrellas, ranking, abierta, S, ac,
+  window.BOVEDA = { ROOT, PALABRA, LETRA, IMG, CR, NOM, PUERTAS, esc, mezclar, dur, reloj, color, llaves, estrellas, ranking, abierta, S, MUS, ac,
     setMuted: m => { muted = m; }, isMuted: () => muted, audioOk: () => !!(AC && AC.state === 'running'), confeti, firebaseListo };
 })();
