@@ -142,6 +142,42 @@ footer{text-align:center;color:#7f93bd;font-size:13px;padding:10px}
 .flash.bad{background:radial-gradient(circle,transparent 40%,#ff6b6b55);animation:fla .6s ease}
 @keyframes fla{30%{opacity:1}100%{opacity:0}}
 canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
+/* computadora: todo más grande */
+@media(min-width:1100px){
+ body{font-size:20px}
+ .wrap{max-width:min(94vw,1500px);padding-top:22px}
+ .bar{font-size:16px}.snd{font-size:16px;padding:8px 14px}
+ .hero h1{font-size:clamp(40px,3.6vw,60px)}.hero p{font-size:20px}
+ .rule b{font-size:clamp(32px,2.8vw,44px)}.rule span{font-size:16px}
+ .topics span{font-size:14.5px}
+ .honor ul{font-size:18px}.honor .h{font-size:22px}
+ .namebox label.l{font-size:20px}.namebox input[type=text]{font-size:21px;padding:16px}.agree{font-size:16.5px}
+ .btn{min-height:62px;font-size:21px;padding:0 28px}
+ .qnum{font-size:21px}.score{font-size:21px}.streak{font-size:18px}
+ .dots{gap:6px;margin-bottom:18px}.dots i{height:11px}
+ .card{padding:34px 40px}
+ .tag{font-size:15.5px;padding:5px 12px;margin-bottom:14px}
+ .qtext{font-size:clamp(30px,2.6vw,42px)}
+ .qhead{gap:26px}.ring{width:118px;height:118px}.ring b{font-size:38px}
+ .opts{gap:16px;margin-top:28px}
+ .opt{min-height:92px;padding:14px 20px;gap:16px;font-size:clamp(20px,1.6vw,26px);border-radius:16px}
+ .opt .l{width:46px;height:46px;font-size:21px;border-radius:12px}
+ .fb{font-size:20px;padding:16px 20px;margin-top:20px}.fb .h{font-size:22px}
+ .next{margin-top:18px}
+ .who{font-size:clamp(32px,2.8vw,44px)}.meta{font-size:16px}
+ .grade{font-size:clamp(120px,10vw,170px)}.verdict{font-size:23px;padding:8px 20px}
+ .stats span{font-size:17.5px;padding:10px 14px}
+ .send .h{font-size:22px}.review h3{font-size:21px}
+ details.rv summary{font-size:20px}.rvitem{font-size:17px}
+ footer{font-size:15px}
+}
+/* pantallas bajas (laptop de 768 px): un poco menos alto para que la pregunta quepa sin desplazarse */
+@media(min-width:1100px) and (max-height:820px){
+ .wrap{padding-top:12px}.bar{margin-bottom:8px}
+ .card{padding:24px 32px}.qtext{font-size:clamp(26px,2.3vw,36px)}
+ .ring{width:100px;height:100px}.ring b{font-size:32px}
+ .opts{margin-top:20px;gap:12px}.opt{min-height:76px}
+}
 @media(max-width:900px){.intro,.result{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){body{font-size:16px}.rules{grid-template-columns:1fr 1fr}.opts{grid-template-columns:1fr}.qhead{grid-template-columns:minmax(0,1fr) 70px}.ring{width:70px;height:70px}.ring b{font-size:22px}.stats{grid-template-columns:1fr}.dots{gap:2px}}
 @media(prefers-reduced-motion:reduce){.screen.on,.card.shake,.btn.glow,.certif::before{animation:none!important}}
@@ -363,6 +399,7 @@ const KEY = "vibeM1exam", N = 20, PER = 2, PTS = 5, SECS = 30, RING = 2 * Math.P
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 
 /* ---------- Sonido ---------- */
 let AC = null, muted = store.get(KEY + ".mute", false), OUTN = null;
@@ -458,7 +495,7 @@ function renderQ() {
   $("qn").textContent = S.i + 1; $("ptsN").textContent = S.score;
   [...$("dots").children].forEach((d, j) => d.classList.toggle("cur", j === S.i));
   $("qc").textContent = T[t]; $("qt").textContent = q;
-  $("opts").innerHTML = opts.map((o, k) => `<button class="opt" type="button" data-k="${k}"><span class="l">${"ABCD"[k]}</span><span>${o}</span></button>`).join("");
+  $("opts").innerHTML = opts.map((o, k) => `<button class="opt" type="button" data-k="${k}"><span class="l">${"ABCD"[k]}</span><span>${cap(o)}</span></button>`).join("");
   $("opts").querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.k));
   $("fb").className = "fb"; $("nx").className = "next";
   const card = $("card"); card.classList.remove("good", "shake");
@@ -489,7 +526,7 @@ function answer(k) {
   $("ptsN").textContent = S.score;
   const fb = $("fb"); fb.className = "fb on" + (right ? "" : " bad");
   const head = right ? `✓ ¡Correcto! +${PTS}` : k === -1 ? "⏱ Se acabó el tiempo." : k === -2 ? "🚫 Saliste de la evaluación: pregunta perdida." : "✗ Incorrecto.";
-  fb.innerHTML = `<b class="h">${head}</b>${right ? "" : `Respuesta correcta: <b>${ok}</b>`}`;
+  fb.innerHTML = `<b class="h">${head}</b>${right ? "" : `Respuesta correcta: <b>${cap(ok)}</b>`}`;
   $("nxb").textContent = S.i + 1 < N ? "Siguiente →" : "Ver mi nota →";
   $("nx").className = "next on";
 }
@@ -531,7 +568,7 @@ function finish() {
   const keys = Object.keys(miss).sort((a, b) => miss[b] - miss[a]);
   $("rRev").innerHTML = keys.length ? `<h3>Temas para repasar</h3><ul>${keys.map(t => `<li>${T[t]}: ${miss[t]} ${miss[t] > 1 ? "errores" : "error"}</li>`).join("")}</ul>`
     : `<h3>¡Sin errores!</h3><p style="margin:0;font-size:15px">Dominas todos los temas del módulo.</p>`;
-  $("rvList").innerHTML = S.log.map((l, i) => `<div class="rvitem${l.right ? "" : " bad"}"><b>${i + 1}. ${l.q}</b><br>${l.right ? "✓ " + l.ok : `✗ ${l.exit ? "Saliste de la evaluación" : "Tu respuesta: " + (l.given ?? "sin responder")}<br><span class="m">Correcta: ${l.ok}</span>`}</div>`).join("");
+  $("rvList").innerHTML = S.log.map((l, i) => `<div class="rvitem${l.right ? "" : " bad"}"><b>${i + 1}. ${l.q}</b><br>${l.right ? "✓ " + cap(l.ok) : `✗ ${l.exit ? "Saliste de la evaluación" : "Tu respuesta: " + (l.given ? cap(l.given) : "sin responder")}<br><span class="m">Correcta: ${cap(l.ok)}</span>`}</div>`).join("");
   show("sR"); paintAtt();
   let v = 0; const el = $("rGrade"), step = Math.max(1, Math.round(g / 20)); el.textContent = "0";
   const up = setInterval(() => { v = Math.min(g, v + step); el.textContent = v; if (v >= g) { clearInterval(up); SFX.end(g); if (g >= 70) confetti(); } else SFX.tick(); }, 60);
