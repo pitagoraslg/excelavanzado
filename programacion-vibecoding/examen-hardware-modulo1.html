@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Evaluación · Módulo 1 · Hardware y Software para Programación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: evaluación seria pero amable para aprendices de programación
+   IDEA: 20 preguntas al azar de un banco de 100, 30 segundos cada una, sin salir de la pantalla
+   COLOUR and TYPE: noche azul con verde terminal, cian y violeta (igual que el curso); Sora + Inter + JetBrains Mono
+   LAYOUT: una tarjeta central grande; portada en dos columnas, resultado en certificado para capturar */
+:root{color-scheme:dark;--bg:#0a0f1c;--p1:#111a2e;--p2:#17223b;--line:#283657;--ink:#eef3ff;--mute:#b3c0dc;
+ --g:#3ee39f;--c:#4cc9f0;--v:#b197fc;--a:#ffb547;--r:#ff6b6b;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 80% -10%,#1b2f5e 0,transparent 55%),radial-gradient(ellipse at -10% 110%,#2a1d5c 0,transparent 50%),var(--bg);background-attachment:fixed;
+ color:var(--ink);font:18px/1.5 Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text}
+h1,h2,h3{font-family:Sora,Arial,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px clamp(12px,3vw,28px) 30px}
+.bar{display:flex;align-items:center;gap:12px;font:700 14px var(--mono);color:var(--g);margin-bottom:14px}
+.bar .sp{flex:1}
+.snd{background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font:600 14px Inter;color:var(--ink)}
+.pnl{background:linear-gradient(160deg,#14203be6,#0c1428f0);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px #0008}
+.screen{display:none}.screen.on{display:block;animation:pop .4s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--g);background:var(--g);color:#06231a;border-radius:12px;padding:0 22px;min-height:54px;font:700 18px Sora,Arial}
+.btn.alt{background:transparent;color:var(--g)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.glow{box-shadow:0 0 0 0 #3ee39f99;animation:glow 2s infinite}
+@keyframes glow{70%{box-shadow:0 0 0 14px #3ee39f00}}
+/* portada */
+.intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:start}
+.hero{padding:26px 26px 22px;position:relative;overflow:hidden}
+.hero .cap{font:700 14px var(--mono);color:var(--g);letter-spacing:.06em}
+.hero h1{font-size:clamp(30px,3.6vw,48px);margin:10px 0 12px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--g),var(--c),var(--v));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);margin:0}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.rule{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.rule b{display:block;font:800 clamp(24px,2.6vw,34px) Sora;color:var(--c)}
+.rule span{font-size:14px;color:var(--mute)}
+.topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.topics span{font:600 13px var(--mono);background:#0f1b38;border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--mute)}
+.honor{padding:20px 22px;border-color:#7a4a2a;background:linear-gradient(160deg,#2a1c14e6,#1a1220f0)}
+.honor .h{display:block;font:800 19px Sora;color:var(--a);margin-bottom:6px}
+.honor ul{margin:0;padding-left:20px;color:#f1e3d3;font-size:16px}
+.honor li{margin:5px 0}
+.namebox{padding:20px 22px;margin-top:14px}
+.namebox label.l{display:block;font-weight:700;margin-bottom:8px}
+.namebox input[type=text]{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#06102a;color:var(--ink);font:700 19px Inter}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:14px 0 6px;font-size:15px;color:var(--mute);cursor:pointer}
+.agree input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--g)}
+.err{color:var(--r);min-height:1.4em;margin:4px 0 10px;font-size:15px;font-weight:600}
+.namebox .btn{width:100%}
+.att{font:600 13px var(--mono);color:var(--mute);margin-top:10px;text-align:center}
+/* pregunta */
+.qtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.qnum{font:700 17px var(--mono);color:var(--mute)}.qnum b{color:var(--ink)}
+.qtop .sp{flex:1}
+.score{font:800 17px var(--mono);color:var(--a);position:relative}
+.streak{font:800 15px var(--mono);color:var(--a);opacity:0}.streak.on{animation:stk 1.6s ease forwards}
+@keyframes stk{15%{opacity:1;transform:scale(1.2)}80%{opacity:1}100%{opacity:0}}
+.float{position:absolute;right:0;top:-6px;color:var(--g);font:800 18px var(--mono);animation:fl 1s ease forwards}
+@keyframes fl{to{transform:translateY(-30px);opacity:0}}
+.dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.dots i{height:8px;border-radius:4px;background:#22355f}
+.dots i.cur{background:var(--c);box-shadow:0 0 10px var(--c)}.dots i.ok{background:var(--g)}.dots i.bad{background:var(--r)}
+.card{padding:clamp(18px,2.6vw,30px);transition:box-shadow .3s}
+.card.good{box-shadow:0 0 0 3px var(--g),0 0 30px #3ee39f55}
+.card.shake{animation:shk .4s;box-shadow:0 0 0 3px var(--r),0 0 30px #ff6b6b44}
+@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.qhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
+.tag{display:inline-block;font:700 13px var(--mono);color:var(--v);background:#241a3f;border:1px solid #5b4a99;border-radius:8px;padding:4px 10px;margin-bottom:10px}
+.qtext{font:700 clamp(21px,2.3vw,30px)/1.3 Sora,Arial;margin:0}
+.ring{position:relative;width:86px;height:86px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:#22355f}.ring .fg{stroke:var(--g);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .3s}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 28px var(--mono)}
+.ring.warn .fg{stroke:var(--r)}.ring.warn b{color:var(--r);animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.15)}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:66px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--p2);font:600 clamp(16px,1.4vw,19px)/1.35 Inter;transition:border-color .2s,transform .1s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--c);transform:translateY(-2px)}
+.opt .l{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#0b1530;border:1px solid var(--line);font:800 16px var(--mono);color:var(--c)}
+.opt.ok{border-color:var(--g);background:#123d2e}.opt.ok .l{background:var(--g);color:#06231a}
+.opt.bad{border-color:var(--r);background:#41191d}.opt.bad .l{background:var(--r);color:#2b0510}
+.opt.dim{opacity:.45}
+.opt:disabled{cursor:default}
+.fb{display:none;margin-top:16px;padding:12px 16px;border-radius:12px;border-left:5px solid var(--g);background:#0f2a22;color:#d5f7e8}
+.fb.on{display:block;animation:pop .3s}
+.fb.bad{border-left-color:var(--r);background:#2c1418;color:#ffdcdc}
+.fb .h{display:block;font:800 18px Sora;margin-bottom:2px}
+.next{display:none;justify-content:flex-end;margin-top:14px}.next.on{display:flex}
+/* resultado */
+.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:20px;align-items:start}
+.certif{padding:28px 24px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--g)}
+.certif::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,#3ee39f22,transparent 30%);animation:spin 7s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.certif>*{position:relative}
+.certif .cap{font:700 13px var(--mono);color:var(--g);letter-spacing:.06em}
+.who{font:800 clamp(24px,2.8vw,36px) Sora;margin:10px 0 4px}
+.meta{color:var(--mute);font:600 14px var(--mono);margin:0}
+.grade{font:800 clamp(84px,10vw,130px)/1 Sora;margin:14px 0 6px;background:linear-gradient(90deg,var(--g),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grade small{font-size:.3em;color:var(--mute);-webkit-text-fill-color:var(--mute)}
+.verdict{display:inline-block;font:800 19px Sora;background:var(--a);color:#2a1a00;border-radius:10px;padding:6px 16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;text-align:left}
+.stats span{background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px;color:var(--mute)}
+.stats b{color:var(--ink)}.stats .x b{color:var(--r)}
+.side>div{padding:18px 20px;margin-bottom:14px}
+.send .h{display:block;font:800 19px Sora;color:var(--g);margin-bottom:6px}
+.review h3{font-size:18px;margin-bottom:8px;color:var(--a)}
+.review ul{margin:0;padding-left:20px}
+.acts{display:grid;gap:10px}
+details.rv{margin-top:16px;padding:14px 18px}
+details.rv summary{cursor:pointer;font:700 17px Sora}
+.rvitem{border-left:4px solid var(--g);padding:8px 12px;margin-top:10px;background:var(--p1);border-radius:8px;font-size:15px}
+.rvitem.bad{border-left-color:var(--r)}
+.rvitem .m{color:var(--mute)}
+footer{text-align:center;color:#7f93bd;font-size:13px;padding:10px}
+/* capas */
+.count{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#050a16ee;text-align:center}
+.count.on{display:grid}
+.count span{display:block;font:700 22px var(--mono);color:var(--g)}
+.count b{display:block;font:900 clamp(90px,16vw,180px) Sora;animation:zoom .8s ease}
+@keyframes zoom{0%{transform:scale(2.2);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.9}}
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#1a0508ee;padding:18px}
+.modal.on{display:grid}
+.modal .box{max-width:520px;text-align:center;padding:28px 24px;border:2px solid var(--r)}
+.modal .h{display:block;font:800 26px Sora;color:var(--r);margin:6px 0}
+.modal p{color:#ffdcdc}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;z-index:70;background:#2c1418;border:1px solid var(--r);color:#ffdcdc;padding:10px 16px;border-radius:12px;font-weight:600;transition:all .3s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0}
+.flash.ok{background:radial-gradient(circle,transparent 40%,#3ee39f55);animation:fla .6s ease}
+.flash.bad{background:radial-gradient(circle,transparent 40%,#ff6b6b55);animation:fla .6s ease}
+@keyframes fla{30%{opacity:1}100%{opacity:0}}
+canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:45}
+@media(max-width:900px){.intro,.result{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){body{font-size:16px}.rules{grid-template-columns:1fr 1fr}.opts{grid-template-columns:1fr}.qhead{grid-template-columns:minmax(0,1fr) 70px}.ring{width:70px;height:70px}.ring b{font-size:22px}.stats{grid-template-columns:1fr}.dots{gap:2px}}
+@media(prefers-reduced-motion:reduce){.screen.on,.card.shake,.btn.glow,.certif::before{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="bar"><span>&gt; evaluacion_modulo_1</span><span class="sp"></span><button class="snd" id="snd" type="button">🔊 Sonido</button></div>
+
+ <!-- Portada -->
+ <section class="screen on" id="sIntro">
+  <div class="intro">
+   <div>
+    <div class="pnl hero">
+     <span class="cap">EVALUACIÓN · MÓDULO 1</span>
+     <h1>Fundamentos de <em>Hardware y Software</em> para Programación</h1>
+     <p>20 preguntas tomadas al azar de un banco de 100. Cada vez que lo intentes saldrán preguntas distintas. Al final verás tu nota sobre 100.</p>
+     <div class="rules">
+      <div class="rule"><b>20</b><span>preguntas al azar</span></div>
+      <div class="rule"><b>5</b><span>puntos cada una</span></div>
+      <div class="rule"><b>0:30</b><span>segundos por pregunta</span></div>
+      <div class="rule"><b>100</b><span>puntos en total</span></div>
+     </div>
+     <div class="topics" id="topics"></div>
+    </div>
+   </div>
+   <div>
+    <div class="pnl honor">
+     <b class="h">⚠️ Reglas de la evaluación.</b>
+     <ul>
+      <li>La evaluación se hace en <b>pantalla completa</b>.</li>
+      <li><b>No salgas de esta página.</b> Si minimizas, cambias de pestaña, abres otra ventana o sales de la pantalla completa, <b>pierdes la pregunta</b>.</li>
+      <li><b>No se permite copiar, pegar ni usar el clic derecho.</b></li>
+      <li>Cada salida <b>queda registrada</b> en tu nota final.</li>
+      <li>Si se acaban los 30 segundos sin responder, la pregunta cuenta como incorrecta.</li>
+      <li>Puedes intentarlo <b>las veces que quieras</b>. Envía la captura de tu mejor nota.</li>
+     </ul>
+    </div>
+    <div class="pnl namebox">
+     <label class="l" for="nm">Escribe tu nombre y apellido.</label>
+     <input id="nm" type="text" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Ejemplo: María Pérez">
+     <label class="agree"><input type="checkbox" id="ok"><span>Leí las reglas y haré la evaluación sin salir de la página y sin copiar ni pegar.</span></label>
+     <p class="err" id="nmErr"></p>
+     <button class="btn glow" id="go" type="button">▶ Comenzar la evaluación</button>
+     <div class="att" id="att"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- Pregunta -->
+ <section class="screen" id="sQ">
+  <div class="qtop"><span class="qnum">Pregunta <b id="qn">1</b> de 20</span><span class="streak" id="stk"></span><span class="sp"></span><span class="score" id="pts"><span id="ptsN">0</span> puntos</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="pnl card" id="card">
+   <div class="qhead">
+    <div><span class="tag" id="qc">Tema</span><p class="qtext" id="qt"></p></div>
+    <div class="ring" id="ring"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="34"/><circle class="fg" id="rfg" cx="40" cy="40" r="34"/></svg><b id="tt">30</b></div>
+   </div>
+   <div class="opts" id="opts"></div>
+   <div class="fb" id="fb"></div>
+   <div class="next" id="nx"><button class="btn" id="nxb" type="button">Siguiente →</button></div>
+  </div>
+ </section>
+
+ <!-- Resultado -->
+ <section class="screen" id="sR">
+  <div class="result">
+   <div class="pnl certif" id="cert">
+    <span class="cap">EVALUACIÓN · MÓDULO 1 · HARDWARE Y SOFTWARE PARA PROGRAMACIÓN</span>
+    <p class="who" id="rName"></p>
+    <p class="meta" id="rMeta"></p>
+    <p class="grade"><span id="rGrade">0</span><small> / 100</small></p>
+    <span class="verdict" id="rVerd"></span>
+    <div class="stats"><span>Correctas: <b id="rOk"></b></span><span>Incorrectas: <b id="rBad"></b></span><span>Sin responder: <b id="rTo"></b></span><span class="x">Salidas de la página: <b id="rEx"></b></span></div>
+   </div>
+   <div class="side">
+    <div class="pnl send"><b class="h">📸 Envía tu captura.</b>Toma una captura de esta pantalla donde se vean tu <b>nombre y tu nota</b> y envíasela al profesor. También puedes descargarla con el botón de abajo.<br><span style="font-size:13.5px;color:var(--mute)">En Windows: tecla Windows + Shift + S. En tablet o celular: botón de encendido + bajar volumen.</span></div>
+    <div class="pnl review" id="rRev"></div>
+    <div class="acts">
+     <button class="btn" id="dl" type="button">⬇ Descargar captura con mi nota</button>
+     <button class="btn alt" id="again" type="button">↻ Intentar de nuevo con otras preguntas</button>
+    </div>
+   </div>
+  </div>
+  <details class="pnl rv"><summary>Revisar mis respuestas</summary><div id="rvList"></div></details>
+ </section>
+</div>
+<footer>Realizado por: Jarlin Figueroa, M.A. · Fundamentos de Programación con VibeCoding</footer>
+
+<div class="count" id="count"><div><span>Prepárate</span><b id="cn">3</b></div></div>
+<div class="modal" id="away"><div class="pnl box"><span style="font-size:46px">🚫</span><b class="h">Saliste de la evaluación.</b><p id="awayTxt"></p><button class="btn" id="awayBtn" type="button">Volver y continuar →</button></div></div>
+<div class="toast" id="toast"></div>
+<div class="flash" id="flash"></div>
+<canvas class="confetti" id="conf"></canvas>
+
+<script>
+/* ---------- Temas ---------- */
+const T = ["Hardware y software","El programador y el hardware","Procesador (CPU)","Memoria RAM","Almacenamiento","Tarjeta madre y arranque","Tarjeta de video (GPU)","Fuente y disipador","Entrada y salida","Puertos y conectores"];
+const V = "Verdadero", F = "Falso";
+
+/* ---------- Banco de 100 preguntas: [tema, pregunta, correcta, [incorrectas]]
+   Regla: la respuesta correcta nunca es la opción más larga. ---------- */
+const BANK = [
+// 0 · Hardware y software (12)
+[0,"¿Cuál de estos grupos tiene SOLO hardware?","Teclado, RAM y monitor",["Windows, mouse y disco SSD","Teclado, Chrome y memoria RAM","Monitor, antivirus y bocinas"]],
+[0,"¿Cuál de estos grupos tiene SOLO software?","Android, Excel y Minecraft",["Android, router y Microsoft Excel","Linux, Zoom y tarjeta madre","WhatsApp, cable HDMI y Chrome"]],
+[0,"Un antivirus es…","software que protege el equipo",["una pieza que se conecta por USB","una parte de la memoria RAM","un chip dentro del procesador"]],
+[0,"¿Qué relación tienen el hardware y el software?","El software da órdenes y el hardware las cumple.",["El hardware da órdenes y el software las cumple.","Funcionan por separado y nunca se necesitan.","El software solo funciona si hay conexión a internet."]],
+[0,"Windows, Android y Linux son ejemplos de…","sistemas operativos",["lenguajes de programación","navegadores de internet","piezas de la tarjeta madre"]],
+[0,"¿Qué hace el sistema operativo?","Administra el hardware y los programas.",["Dibuja las imágenes que aparecen en la pantalla.","Guarda la energía cuando se va la luz eléctrica.","Enfría el procesador cuando trabaja."]],
+[0,"Visual Studio Code, el editor donde se escribe código, es…","software",["hardware","un periférico","un puerto de video"]],
+[0,"Un cable HDMI es…","hardware, porque es físico",["software de video para la GPU","un sistema operativo de pantallas","un programa que trae el monitor"]],
+[0,"«El software se puede tocar cuando está instalado en la computadora.»",F,[V]],
+[0,"¿Cuál de estos es hardware de red?","El router",["Google Chrome","La página web del colegio","El correo electrónico"]],
+[0,"En tu celular, la pantalla y la batería son ___; las apps son ___.","hardware; software",["software; hardware","hardware; hardware","software; software"]],
+[0,"Si una computadora no tiene ningún software instalado…","enciende, pero no sabe qué hacer",["funciona igual, solo que un poco más lenta que antes","abre los programas directamente desde internet","el monitor funciona, pero el teclado deja de responder"]],
+// 1 · El programador y el hardware (8)
+[1,"¿Por qué un programador debe conocer el hardware?","Porque su código se ejecuta en el hardware.",["Porque debe arreglar computadoras por dentro.","Porque así no necesita un sistema operativo.","Porque el software puede funcionar sin hardware."]],
+[1,"Tu programa va lento en una PC vieja y rápido en una nueva. ¿Qué te dice eso?","Que el hardware también influye en la velocidad.",["Que el código cambió solo al pasar de un equipo a otro.","Que la PC nueva tiene un mejor teclado y un mejor mouse.","Que la PC vieja no tiene sistema operativo instalado."]],
+[1,"¿Qué es lo más útil en una computadora para programar?","Buena RAM y un disco SSD.",["Un monitor curvo y bocinas grandes.","Un teclado con luces de colores.","Una impresora láser a color."]],
+[1,"Un programa guarda los datos del usuario solo en la RAM. ¿Qué problema tiene?","Se pierden al cerrar el programa.",["Ocupan demasiado espacio en el disco duro.","La GPU no los puede mostrar en pantalla.","Solo funcionan si hay internet en ese momento."]],
+[1,"Un programa mal hecho que se repite sin parar hace que…","el procesador trabaje sin parar y se caliente.",["la memoria RAM se borre sola cada pocos segundos.","el monitor se apague solo para ahorrar energía eléctrica.","el disco se llene de fotos repetidas."]],
+[1,"Todo programa recibe algo y responde algo. Al tocar un botón en una página web, el clic es…","la entrada",["la salida","el almacenamiento","el proceso de la GPU"]],
+[1,"¿Qué parte del trabajo de un programa hace el procesador?","Cumplir las instrucciones del código.",["Guardar el código cuando apagas.","Mostrar el resultado del programa en la pantalla.","Darle energía al resto de las piezas."]],
+[1,"Un juego pide «8 GB de RAM como mínimo» y tu PC tiene 4 GB. ¿Qué es lo más probable?","Irá muy lento o no abrirá.",["Funcionará igual, la RAM no importa en los juegos.","El juego usará la GPU para guardar sus archivos.","La computadora conseguirá más RAM automáticamente."]],
+// 2 · Procesador (12)
+[2,"¿Qué hace el procesador (CPU)?","Ejecuta las instrucciones de los programas.",["Guarda los archivos aunque apagues la computadora.","Dibuja las imágenes que ves en la pantalla.","Reparte la energía del enchufe a las piezas."]],
+[2,"¿Qué es un núcleo del procesador?","Un «ayudante» del chip que hace tareas.",["Un cable que une la CPU con la memoria RAM.","Una memoria que guarda fotos y videos del usuario.","Un ventilador pequeño encima del procesador."]],
+[2,"Un procesador de 8 núcleos, comparado con uno de 2, normalmente…","puede hacer más tareas a la vez.",["guarda más archivos que un disco duro.","muestra imágenes con muchos más colores.","funciona sin necesidad de un disipador."]],
+[2,"La velocidad de un procesador se mide en…","GHz (gigahercios)",["GB (gigabytes de memoria)","W (vatios de energía)","MP (megapíxeles por foto)"]],
+[2,"¿Dónde se instala el procesador?","En el zócalo de la tarjeta madre.",["En la ranura M.2 junto al disco NVMe.","Dentro de la caja de la fuente de poder.","En la ranura PCIe x16 de la tarjeta madre."]],
+[2,"¿Qué pieza se coloca justo encima del procesador?","El disipador",["La memoria RAM","La tarjeta de video","El disco SSD NVMe"]],
+[2,"«Es como un chef que lee la receta y prepara cada paso.» ¿Qué pieza describe?","El procesador",["La memoria RAM","El disco duro HDD","La fuente de poder"]],
+[2,"CPU significa…","Unidad Central de Procesamiento",["Unidad de Control de Pantalla","Computadora Personal Universal","Centro de Programas del Usuario final"]],
+[2,"Si escribes «sumar 2 + 3» en un programa, ¿qué pieza hace la suma?","La CPU",["La RAM","El monitor","El teclado"]],
+[2,"El Administrador de tareas muestra la CPU al 100 %. Significa que…","el procesador trabaja al máximo.",["el disco duro está completamente lleno de archivos.","la tarjeta de video dejó de funcionar del todo.","la computadora tiene el 100 % de la batería cargada."]],
+[2,"¿Cuáles de estas marcas fabrican procesadores?","AMD e Intel",["Google y WhatsApp","HDMI y VGA","Windows y Linux"]],
+[2,"¿Qué diferencia hay entre la CPU y la GPU?","La CPU hace de todo; la GPU, imágenes.",["La CPU dibuja la pantalla; la GPU guarda los archivos.","Las dos hacen exactamente el mismo trabajo.","La GPU ejecuta el sistema operativo; la CPU, el sonido."]],
+// 3 · Memoria RAM (12)
+[3,"¿Qué pasa con la información de la RAM al apagar la computadora?","Se borra, porque es temporal.",["Se queda guardada hasta que la borres.","Se mueve sola al disco duro sin avisar.","Se envía a la nube automáticamente."]],
+[3,"¿Por qué los programas se copian del disco a la RAM para usarlos?","Porque la RAM es mucho más rápida.",["Porque la RAM guarda más que el disco duro.","Porque el disco se borra al abrir un programa.","Porque la RAM no necesita electricidad."]],
+[3,"Si la RAM es la «mesa de trabajo», ¿qué es el «armario»?","El disco",["La tarjeta de video","El procesador","La fuente de poder"]],
+[3,"Normalmente, ¿qué tiene más capacidad?","El disco: 1 TB",["La RAM: 16 GB","La memoria del procesador","El monitor de 24 pulgadas"]],
+[3,"Tu PC se pone lenta con muchas pestañas abiertas. ¿Qué se está llenando, probablemente?","La memoria RAM",["La fuente de poder","El disco de arranque NVMe","La tarjeta de red"]],
+[3,"Estás escribiendo un trabajo y se va la luz. ¿Qué se pierde?","Lo que no habías guardado.",["Todo lo que había en el disco.","Solo los programas instalados.","Nada, la RAM lo protege siempre."]],
+[3,"¿Dónde se coloca la memoria RAM?","En sus ranuras de la tarjeta madre.",["En el zócalo del procesador, debajo del disipador.","Dentro del disco duro, junto al plato que gira.","En un puerto USB de la parte trasera del gabinete."]],
+[3,"¿Cuál es una cantidad común de RAM en una computadora actual?","16 GB",["16 KB","16 TB","16 MB"]],
+[3,"Mientras tu programa corre, los datos que está usando viven en…","la memoria RAM",["la fuente de poder","el puerto HDMI","la tarjeta de video"]],
+[3,"«La RAM y el SSD son lo mismo porque los dos guardan datos.»",F,[V]],
+[3,"DDR4 y DDR5 son…","tipos de memoria RAM",["tipos de puertos de video","modelos de procesadores AMD","versiones de Windows y Linux"]],
+[3,"¿Qué significa que la RAM es «volátil»?","Que necesita energía para guardar datos.",["Que puede volar a la nube cuando hay internet.","Que es muy pequeña y se pierde con facilidad.","Que solo funciona con juegos de video."]],
+// 4 · Almacenamiento (12)
+[4,"¿Por qué un SSD es más rápido que un disco duro HDD?","No tiene piezas que se muevan.",["Porque tiene un ventilador más grande.","Porque su plato gira más rápido que el del HDD.","Porque guarda los archivos en internet."]],
+[4,"¿Qué tiene dentro un disco duro (HDD)?","Un plato que gira y un brazo que lee.",["Chips de memoria sin partes que se muevan.","Un procesador y una tarjeta de video.","Una batería que guarda los archivos."]],
+[4,"¿Cuál de estos es el más veloz?","SSD NVMe M.2",["Disco duro HDD","SSD SATA de 2,5 pulgadas","Memoria USB 2.0"]],
+[4,"Ordena de menor a mayor:","KB < MB < GB < TB",["MB < KB < GB < TB","KB < GB < MB < TB","GB < MB < KB < TB"]],
+[4,"¿Cuántos GB tiene, aproximadamente, 1 TB?","1 000 GB",["10 GB","100 GB","1 000 000 GB"]],
+[4,"¿Dónde quedan tus proyectos de programación cuando apagas la PC?","En el disco SSD o HDD",["En la memoria RAM","En el procesador","En la memoria de la tarjeta de video"]],
+[4,"El disco SSD NVMe se conecta en…","la ranura M.2 de la tarjeta madre",["el zócalo del procesador, junto al disipador","un puerto HDMI de la parte trasera","la ranura de la memoria RAM DDR5"]],
+[4,"Un SSD SATA de 2,5 pulgadas se conecta con…","un cable al puerto SATA",["la ranura PCIe x16 de la tarjeta de video","el conector de 24 pines de la fuente","un cable de red al puerto RJ45"]],
+[4,"Una memoria USB es un dispositivo de…","almacenamiento",["procesamiento","salida de video","entrada de sonido"]],
+[4,"¿Qué ventaja tiene el HDD sobre el SSD?","Más espacio por menos dinero.",["Es más rápido al abrir programas.","No tiene ninguna pieza que se mueva.","Gasta menos energía y no hace ruido."]],
+[4,"Un juego de 10 GB abre en 60 segundos con un HDD. Con un NVMe, lo más probable es que…","abra en unos pocos segundos.",["tarde lo mismo, porque el disco no influye","abra más lento por ser un disco tan pequeño","no abra, porque un NVMe solo guarda fotos"]],
+[4,"Cuando «guardas» un archivo, los datos pasan de…","la RAM al disco",["el disco a la RAM","la CPU a la GPU","el monitor al teclado"]],
+// 5 · Tarjeta madre y arranque (12)
+[5,"¿Cuál es la función principal de la tarjeta madre?","Conectar y comunicar todas las piezas.",["Ejecutar las instrucciones de los programas.","Guardar los archivos aunque se apague el equipo.","Enfriar el procesador mientras trabaja."]],
+[5,"«Es como una ciudad con calles por donde viajan los datos.» ¿Qué pieza describe?","La tarjeta madre",["La fuente de poder","La memoria RAM","El disco duro HDD"]],
+[5,"La tarjeta de video se instala en…","la ranura PCIe x16",["la ranura M.2 del disco","el zócalo del procesador","las ranuras de la memoria RAM"]],
+[5,"¿Qué es la BIOS?","Un programa de la tarjeta madre que revisa el equipo al encender.",["Un tipo de disco duro más rápido que el SSD normal y el NVMe.","Una ranura donde se conectan los audífonos y el micrófono del equipo.","El ventilador que enfría la tarjeta madre y el procesador al mismo tiempo."]],
+[5,"¿Cuál es el orden correcto al encender la computadora?","Botón → fuente → BIOS → sistema operativo",["Botón → sistema operativo → fuente → BIOS","BIOS → botón → sistema operativo → fuente","Fuente → sistema operativo → BIOS → botón"]],
+[5,"¿Qué hace la BIOS durante la prueba de encendido (POST)?","Revisa que el hardware esté bien.",["Descarga actualizaciones de internet.","Borra los archivos temporales del disco.","Abre los programas que usaste ayer."]],
+[5,"Después de que la BIOS revisa el equipo, ¿qué se carga desde el disco?","El sistema operativo",["La tarjeta de video","La memoria RAM nueva","El cable de energía"]],
+[5,"El conector de 24 pines de la tarjeta madre recibe…","la energía de la fuente",["la imagen que va al monitor","los datos del teclado USB","el internet del router por cable"]],
+[5,"Presionas una tecla y la letra aparece en pantalla. ¿Qué viaje es correcto?","Teclado → CPU → RAM → GPU → monitor",["Monitor → GPU → RAM → CPU → teclado","Teclado → monitor → CPU → RAM → GPU","CPU → teclado → GPU → monitor → RAM"]],
+[5,"Los puertos SATA de la tarjeta madre sirven para conectar…","discos SSD o HDD",["la memoria RAM","el procesador","monitores con cable HDMI o VGA"]],
+[5,"Si la tarjeta madre se daña…","las piezas no pueden comunicarse.",["solo deja de funcionar el sonido del equipo.","el monitor muestra imágenes en blanco y negro.","los archivos del disco se vuelven más pesados."]],
+[5,"«Al encender, la computadora carga primero el sistema operativo y después la BIOS.»",F,[V]],
+// 6 · Tarjeta de video (8)
+[6,"¿Qué hace la tarjeta de video?","Dibuja las imágenes que ves en pantalla.",["Guarda tus fotos y videos aunque apagues la PC.","Convierte la corriente del enchufe.","Conecta la computadora a internet."]],
+[6,"¿Por qué la inteligencia artificial usa mucho la GPU?","Hace miles de cuentas pequeñas a la vez.",["Porque tiene más espacio que el disco duro.","Porque se conecta directamente a internet.","Porque reemplaza al sistema operativo."]],
+[6,"¿Qué tiene la GPU que la hace tan buena para las imágenes?","Muchos núcleos sencillos trabajando juntos.",["Un disco duro interno para guardar los videos.","Un solo núcleo muy grande, pero muy lento.","Una conexión directa con la impresora."]],
+[6,"Si vas a crear videojuegos en 3D, ¿qué pieza conviene que sea potente?","La tarjeta de video",["La impresora","El teclado","El cable de red RJ45 y el router"]],
+[6,"«Es como un pintor súper rápido.» ¿Qué pieza describe?","La GPU",["La RAM","La BIOS","El SSD"]],
+[6,"Normalmente, el monitor se conecta a…","la salida HDMI de la GPU",["el puerto de audio de 3,5 mm del equipo","la ranura M.2 de la tarjeta madre","el conector de 24 pines de la fuente"]],
+[6,"GPU significa…","Unidad de Procesamiento Gráfico",["Unidad General de Programas","Gestor de Puertos Universales","Generador de Pantallas y Ubicaciones"]],
+[6,"Un juego se ve «a saltos», con pocas imágenes por segundo. Lo más probable es que…","la tarjeta de video no dé abasto.",["el teclado esté conectado al puerto incorrecto.","el disco duro tenga demasiado espacio libre.","la impresora esté apagada en ese momento."]],
+// 7 · Fuente y disipador (8)
+[7,"¿Cuál es la función de la fuente de poder?","Convierte la corriente del enchufe para la PC.",["Guarda energía como una batería para cuando se vaya la luz.","Hace las cuentas más rápido que la CPU.","Enfría todas las piezas con agua fría."]],
+[7,"¿Para qué sirve el disipador?","Saca el calor del procesador.",["Aumenta la velocidad de internet del equipo.","Guarda la configuración de la BIOS.","Reparte la energía a cada pieza."]],
+[7,"Si el procesador se calienta demasiado…","baja su velocidad o el equipo se apaga.",["trabaja todavía más rápido para terminar antes.","guarda los archivos en la memoria RAM.","la pantalla cambia de colores."]],
+[7,"La potencia de una fuente de poder se mide en…","vatios (W)",["gigabytes (GB)","gigahercios (GHz)","pulgadas de largo"]],
+[7,"«Es como el corazón que reparte la energía a todo el cuerpo.» ¿Qué pieza describe?","La fuente de poder",["La tarjeta madre","El disipador con ventilador","La memoria RAM"]],
+[7,"¿Por qué no debes tapar las rejillas de ventilación de una laptop?","Porque el calor no podría salir.",["Porque por ahí entra la señal del Wi-Fi.","Porque ahí se guarda la información.","Porque el teclado dejaría de funcionar."]],
+[7,"«Un programa mal hecho que se repite sin parar puede calentar la computadora.»",V,[F]],
+[7,"Una fuente de poder dañada provoca, normalmente, que…","la computadora no encienda.",["se borren los programas instalados en el disco.","el mouse se mueva solo por la pantalla.","el monitor muestre todo al revés."]],
+// 8 · Entrada y salida (8)
+[8,"¿Cuál de estos grupos es solo de ENTRADA?","Teclado, micrófono y escáner",["Teclado, monitor y bocinas","Micrófono, impresora y mouse","Cámara web, audífonos y teclado"]],
+[8,"¿Cuál de estos grupos es solo de SALIDA?","Monitor, impresora y audífonos",["Monitor, teclado y bocinas","Impresora, escáner y audífonos","Bocinas, micrófono y monitor"]],
+[8,"El escáner es un dispositivo de…","entrada: mete una imagen a la PC",["salida: imprime el documento en papel","almacenamiento: guarda las fotos","proceso: calcula los colores"]],
+[8,"¿Por qué el micrófono es de entrada?","Lleva tu voz a la computadora.",["Saca el sonido de la computadora hacia ti.","Guarda las canciones en el disco duro.","Procesa el audio como lo hace la CPU."]],
+[8,"Una pantalla táctil es…","de entrada y de salida a la vez",["solo de entrada, porque la tocas","solo de salida, porque muestra imágenes","de almacenamiento, porque guarda fotos"]],
+[8,"Al clasificar las piezas, la CPU y la GPU van en el grupo de…","Proceso",["Entrada","Salida","Almacenamiento"]],
+[8,"Imprimes una tarea que escribiste. ¿Cuál es el orden correcto?","Teclado (entrada) → CPU (proceso) → impresora (salida)",["Impresora (entrada) → CPU (proceso) → teclado (salida)","CPU (entrada) → teclado (proceso) → impresora (salida)","Teclado (salida) → impresora (proceso) → CPU (entrada)"]],
+[8,"Los audífonos son un dispositivo de…","salida",["entrada","proceso","almacenamiento"]],
+// 9 · Puertos y conectores (8)
+[9,"Para proyectar tu presentación en el televisor del aula usas el cable…","HDMI",["RJ45","Jack de 3,5 mm","USB tipo A"]],
+[9,"Para conectar la computadora a internet por cable usas…","RJ45 (Ethernet)",["VGA","HDMI","USB tipo C de carga"]],
+[9,"¿Qué conector entra por los dos lados, sin importar cómo lo pongas?","USB tipo C",["USB tipo A","VGA de 15 pines","HDMI"]],
+[9,"¿Para qué sirve el conector VGA?","Video en monitores antiguos",["Internet por cable en oficinas","Cargar el celular rápidamente","Conectar audífonos con micrófono"]],
+[9,"¿Qué lleva un cable HDMI?","Video y sonido",["Solo energía eléctrica","Solo datos de internet","Solo el sonido estéreo"]],
+[9,"El jack de audio de 3,5 mm se usa para…","audífonos y bocinas",["monitores y proyectores","memorias USB y discos","internet por cable"]],
+[9,"Una memoria USB común usa el conector…","USB tipo A",["Jack de 3,5 mm","VGA de 15 pines","RJ45 de red"]],
+[9,"¿Qué conector usan los celulares modernos para cargar y pasar datos?","USB tipo C",["VGA","Jack de audio de 3,5 mm","RJ45 de internet"]]
+];
+
+/* ---------- Ajustes ---------- */
+const KEY = "vibeM1exam", N = 20, PER = 2, PTS = 5, SECS = 30, RING = 2 * Math.PI * 34;
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- Sonido ---------- */
+let AC = null, muted = store.get(KEY + ".mute", false), OUTN = null;
+const ac = () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume().catch(() => {}); return AC; };
+const out = a => { if (!OUTN) { const g = a.createGain(), c = a.createDynamicsCompressor(); g.gain.value = 2.2; g.connect(c).connect(a.destination); OUTN = g; } return OUTN; };
+function tone(f, d = .15, type = "sine", v = .18, t0 = 0, f2) { const a = ac(); if (!a || muted) return; const t = a.currentTime + t0, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out(a)); o.start(t); o.stop(t + d + .05); }
+const SFX = {
+  click() { tone(1500, .035, "square", .03); tone(760, .07, "triangle", .08, .01); },
+  ok() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, "triangle", .14, i * .06)); },
+  streak() { [659, 784, 988, 1319, 1568].forEach((f, i) => tone(f, .18, "triangle", .14, i * .05)); },
+  bad() { tone(260, .2, "sawtooth", .07, 0, 160); tone(170, .3, "square", .05, .12); },
+  tick() { tone(1400, .04, "square", .04); },
+  beep() { tone(660, .15, "square", .08); }, go() { tone(990, .35, "square", .1); tone(1320, .4, "triangle", .08, .05); },
+  whoosh() { tone(300, .25, "sine", .06, 0, 1200); },
+  alarm() { [880, 660, 880, 660].forEach((f, i) => tone(f, .14, "square", .09, i * .16)); },
+  end(g) { (g >= 70 ? [523, 659, 784, 1047, 1319] : g >= 50 ? [523, 659, 784] : [392, 330, 262]).forEach((f, i) => tone(f, .32, "triangle", .2, i * .13)); }
+};
+const paintSnd = () => { $("snd").textContent = muted ? "🔇 Sin sonido" : "🔊 Sonido"; };
+$("snd").onclick = () => { muted = !muted; store.set(KEY + ".mute", muted); paintSnd(); SFX.click(); };
+paintSnd();
+document.addEventListener("pointerdown", () => ac(), { passive: true });
+
+/* ---------- Avisos ---------- */
+let toastT;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600); }
+function flash(kind) { const f = $("flash"); f.className = "flash"; void f.offsetWidth; f.className = "flash " + kind; }
+
+/* ---------- Bloqueos: copiar, pegar, menú, herramientas ---------- */
+["copy", "cut", "paste", "contextmenu", "dragstart", "drop"].forEach(ev =>
+  document.addEventListener(ev, e => { e.preventDefault(); toast(ev === "contextmenu" ? "🚫 El clic derecho está desactivado." : "🚫 No se permite copiar ni pegar en esta evaluación."); }));
+document.addEventListener("selectstart", e => { if (e.target.tagName !== "INPUT") e.preventDefault(); });
+document.addEventListener("keydown", e => {
+  const k = (e.key || "").toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && ["c", "v", "x", "a", "s", "p", "u", "f", "g", "h", "j"].includes(k)) { e.preventDefault(); toast("🚫 Esa combinación de teclas está bloqueada."); }
+  if ((e.shiftKey && k === "insert") || (e.ctrlKey && k === "insert")) { e.preventDefault(); toast("🚫 No se permite copiar ni pegar en esta evaluación."); }
+  if (k === "f12" || k === "f5" || ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].includes(k)) || ((e.ctrlKey || e.metaKey) && k === "r")) e.preventDefault();
+});
+
+/* ---------- Portada ---------- */
+$("topics").innerHTML = T.map(t => `<span>${t}</span>`).join("");
+$("nm").value = store.get(KEY + ".name", "");
+$("nm").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+const paintAtt = () => { const n = store.get(KEY + ".attempt", 0), b = store.get(KEY + ".best", null); $("att").textContent = n ? `Intentos en este dispositivo: ${n}${b !== null ? " · Mejor nota: " + b + " / 100" : ""}` : ""; };
+paintAtt();
+
+/* 2 preguntas de cada tema; primero las que menos han salido en este dispositivo */
+function pickQuestions() {
+  const seen = store.get(KEY + ".seen", {}), chosen = [];
+  T.forEach((_, t) => {
+    const pool = shuffle(BANK.map((_, i) => i).filter(i => BANK[i][0] === t)).sort((a, b) => (seen[a] || 0) - (seen[b] || 0));
+    pool.slice(0, PER).forEach(i => { chosen.push(i); seen[i] = (seen[i] || 0) + 1; });
+  });
+  store.set(KEY + ".seen", seen);
+  return shuffle(chosen);
+}
+
+/* ---------- Pantalla completa ---------- */
+const fsOK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function enterFS() { const d = document.documentElement; try { const p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+function exitFS() { try { if (isFS()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
+
+/* ---------- Evaluación ---------- */
+let S = null, timerId = null;
+function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo({ top: 0 }); }
+
+$("go").onclick = () => {
+  const name = $("nm").value.trim().replace(/\s+/g, " ");
+  if (name.split(" ").length < 2 || name.length < 5) { $("nmErr").textContent = "Escribe tu nombre y tu apellido para que aparezcan en tu nota."; $("nm").focus(); SFX.bad(); return; }
+  if (!$("ok").checked) { $("nmErr").textContent = "Marca la casilla para confirmar que leíste las reglas."; SFX.bad(); return; }
+  $("nmErr").textContent = ""; store.set(KEY + ".name", name);
+  if (fsOK) enterFS();
+  const attempt = store.get(KEY + ".attempt", 0) + 1; store.set(KEY + ".attempt", attempt);
+  S = { name, attempt, qs: pickQuestions(), i: 0, score: 0, log: [], exits: 0, streak: 0, start: Date.now(), live: false };
+  $("dots").innerHTML = "<i></i>".repeat(N);
+  history.pushState({ exam: 1 }, "");
+  countdown(() => { S.live = true; show("sQ"); renderQ(); });
+};
+
+function countdown(done) {
+  const box = $("count"), n = $("cn"); box.classList.add("on");
+  const steps = ["3", "2", "1", "¡Ya!"]; let k = 0;
+  const step = () => { n.textContent = steps[k]; n.style.animation = "none"; void n.offsetWidth; n.style.animation = ""; k < 3 ? SFX.beep() : SFX.go();
+    if (++k < steps.length) setTimeout(step, 800); else setTimeout(() => { box.classList.remove("on"); done(); }, 650); };
+  step();
+}
+
+function renderQ() {
+  const idx = S.qs[S.i], [t, q, ok, bad] = BANK[idx];
+  const opts = ok === V || ok === F ? [V, F] : shuffle([ok, ...bad]);
+  S.cur = { idx, ok, opts, done: false };
+  $("qn").textContent = S.i + 1; $("ptsN").textContent = S.score;
+  [...$("dots").children].forEach((d, j) => d.classList.toggle("cur", j === S.i));
+  $("qc").textContent = T[t]; $("qt").textContent = q;
+  $("opts").innerHTML = opts.map((o, k) => `<button class="opt" type="button" data-k="${k}"><span class="l">${"ABCD"[k]}</span><span>${o}</span></button>`).join("");
+  $("opts").querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.k));
+  $("fb").className = "fb"; $("nx").className = "next";
+  const card = $("card"); card.classList.remove("good", "shake");
+  SFX.whoosh(); startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerId); let left = SECS; const fg = $("rfg");
+  fg.style.strokeDasharray = RING;
+  const paint = () => { $("tt").textContent = left; fg.style.strokeDashoffset = RING * (1 - left / SECS); $("ring").classList.toggle("warn", left <= 10); };
+  fg.style.transition = "none"; paint(); void fg.getBoundingClientRect(); fg.style.transition = "";
+  timerId = setInterval(() => { left--; paint(); if (left <= 10 && left > 0) SFX.tick(); if (left <= 0) { clearInterval(timerId); answer(-1); } }, 1000);
+}
+
+/* k ≥ 0: opción elegida · −1: se acabó el tiempo · −2: salió de la evaluación */
+function answer(k) {
+  if (!S || !S.cur || S.cur.done) return; S.cur.done = true; clearInterval(timerId);
+  const { idx, ok, opts } = S.cur, right = k >= 0 && opts[k] === ok, [t, q] = BANK[idx];
+  $("opts").querySelectorAll(".opt").forEach((b, j) => { b.disabled = true; if (opts[j] === ok) b.classList.add("ok"); else if (j === k) b.classList.add("bad"); else b.classList.add("dim"); });
+  const dot = $("dots").children[S.i]; dot.classList.remove("cur"); dot.classList.add(right ? "ok" : "bad");
+  if (right) {
+    S.score += PTS; S.streak++;
+    const f = document.createElement("span"); f.className = "float"; f.textContent = "+" + PTS; $("pts").appendChild(f); setTimeout(() => f.remove(), 1000);
+    $("card").classList.add("good"); flash("ok");
+    if (S.streak >= 3) { const s = $("stk"); s.textContent = "🔥 Racha x" + S.streak; s.className = "streak"; void s.offsetWidth; s.className = "streak on"; SFX.streak(); } else SFX.ok();
+  } else { S.streak = 0; $("card").classList.add("shake"); flash("bad"); SFX.bad(); }
+  S.log.push({ t, q, ok, given: k >= 0 ? opts[k] : null, right, exit: k === -2 });
+  $("ptsN").textContent = S.score;
+  const fb = $("fb"); fb.className = "fb on" + (right ? "" : " bad");
+  const head = right ? `✓ ¡Correcto! +${PTS}` : k === -1 ? "⏱ Se acabó el tiempo." : k === -2 ? "🚫 Saliste de la evaluación: pregunta perdida." : "✗ Incorrecto.";
+  fb.innerHTML = `<b class="h">${head}</b>${right ? "" : `Respuesta correcta: <b>${ok}</b>`}`;
+  $("nxb").textContent = S.i + 1 < N ? "Siguiente →" : "Ver mi nota →";
+  $("nx").className = "next on";
+}
+function nextQ() { S.i++; if (S.i < N) renderQ(); else finish(); }
+$("nxb").onclick = () => { SFX.click(); nextQ(); };
+
+/* ---------- Salir = pregunta perdida ---------- */
+function leftPage(why) {
+  if (!S || !S.live) return;
+  S.exits++;
+  if (S.cur && !S.cur.done) answer(-2);
+  $("awayTxt").textContent = `${why}. Durante la evaluación no puedes minimizar, cambiar de pestaña, abrir otra ventana ni salir de la pantalla completa.${S.log.length && S.log[S.log.length - 1].exit ? ` Perdiste la pregunta ${S.i + 1}.` : ""} Salidas registradas: ${S.exits}.`;
+  $("away").classList.add("on"); SFX.alarm();
+}
+let lastExit = 0;
+const exitOnce = why => { const n = Date.now(); if (n - lastExit < 800) return; lastExit = n; leftPage(why); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) exitOnce("Saliste de la página"); });
+window.addEventListener("blur", () => exitOnce("La página perdió el foco"));
+["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (fsOK && !isFS() && S && S.live) exitOnce("Saliste de la pantalla completa"); }));
+$("awayBtn").onclick = () => {
+  $("away").classList.remove("on"); SFX.click(); if (fsOK && !isFS()) enterFS();
+  if (S && S.live && S.cur && S.cur.done && !$("nx").classList.contains("on")) nextQ();
+};
+window.addEventListener("popstate", () => { if (S && S.live) { history.pushState({ exam: 1 }, ""); toast("🚫 No puedes salir de la evaluación hasta terminar."); } });
+window.addEventListener("beforeunload", e => { if (S && S.live) { e.preventDefault(); e.returnValue = ""; } });
+
+function finish() {
+  S.live = false; exitFS();
+  const g = S.score, okN = S.log.filter(l => l.right).length, toN = S.log.filter(l => l.given === null && !l.exit).length, exN = S.log.filter(l => l.exit).length;
+  const now = new Date(), mins = Math.max(1, Math.round((Date.now() - S.start) / 60000));
+  S.when = now.toLocaleDateString("es-DO", { day: "2-digit", month: "long", year: "numeric" }) + " · " + now.toLocaleTimeString("es-DO", { hour: "2-digit", minute: "2-digit" });
+  S.verd = g >= 90 ? "¡Excelente!" : g >= 70 ? "¡Muy bien!" : g >= 50 ? "Puedes mejorar" : "Repasa la presentación";
+  const best = store.get(KEY + ".best", null); if (best === null || g > best) store.set(KEY + ".best", g);
+  $("rName").textContent = S.name;
+  $("rMeta").innerHTML = S.when + "<br>Intento " + S.attempt + " · " + mins + " min";
+  $("rVerd").textContent = S.verd;
+  $("rOk").textContent = okN + " de " + N; $("rBad").textContent = N - okN - toN - exN; $("rTo").textContent = toN; $("rEx").textContent = S.exits;
+  const miss = {}; S.log.filter(l => !l.right).forEach(l => miss[l.t] = (miss[l.t] || 0) + 1);
+  const keys = Object.keys(miss).sort((a, b) => miss[b] - miss[a]);
+  $("rRev").innerHTML = keys.length ? `<h3>Temas para repasar</h3><ul>${keys.map(t => `<li>${T[t]}: ${miss[t]} ${miss[t] > 1 ? "errores" : "error"}</li>`).join("")}</ul>`
+    : `<h3>¡Sin errores!</h3><p style="margin:0;font-size:15px">Dominas todos los temas del módulo.</p>`;
+  $("rvList").innerHTML = S.log.map((l, i) => `<div class="rvitem${l.right ? "" : " bad"}"><b>${i + 1}. ${l.q}</b><br>${l.right ? "✓ " + l.ok : `✗ ${l.exit ? "Saliste de la evaluación" : "Tu respuesta: " + (l.given ?? "sin responder")}<br><span class="m">Correcta: ${l.ok}</span>`}</div>`).join("");
+  show("sR"); paintAtt();
+  let v = 0; const el = $("rGrade"), step = Math.max(1, Math.round(g / 20)); el.textContent = "0";
+  const up = setInterval(() => { v = Math.min(g, v + step); el.textContent = v; if (v >= g) { clearInterval(up); SFX.end(g); if (g >= 70) confetti(); } else SFX.tick(); }, 60);
+}
+$("again").onclick = () => { SFX.click(); $("ok").checked = false; show("sIntro"); $("nm").focus(); };
+
+/* ---------- Captura descargable ---------- */
+$("dl").onclick = () => {
+  const W = 1000, H = 640, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  const gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, "#111a2e"); gr.addColorStop(1, "#0a0f1c"); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#3ee39f"; x.fillRect(0, 0, W, 10);
+  x.textAlign = "center";
+  x.fillStyle = "#3ee39f"; x.font = "700 17px 'JetBrains Mono', Consolas, monospace"; x.fillText("EVALUACIÓN · MÓDULO 1 · HARDWARE Y SOFTWARE PARA PROGRAMACIÓN", W / 2, 66);
+  x.fillStyle = "#ffffff"; x.font = "800 42px Sora, Arial, sans-serif"; x.fillText(S.name, W / 2, 132, W - 80);
+  x.fillStyle = "#b3c0dc"; x.font = "17px 'JetBrains Mono', Consolas, monospace"; x.fillText(S.when + " · Intento " + S.attempt, W / 2, 170);
+  const gs = String(S.score);
+  x.font = "800 170px Sora, Arial, sans-serif"; const gw = x.measureText(gs).width;
+  x.font = "700 50px Sora, Arial, sans-serif"; const sw = x.measureText(" / 100").width;
+  const gx = W / 2 - (gw + sw) / 2; x.textAlign = "left";
+  x.fillStyle = "#4cc9f0"; x.font = "800 170px Sora, Arial, sans-serif"; x.fillText(gs, gx, 365);
+  x.fillStyle = "#b3c0dc"; x.font = "700 50px Sora, Arial, sans-serif"; x.fillText(" / 100", gx + gw, 365);
+  x.textAlign = "center";
+  const vw = 380; x.fillStyle = "#ffb547"; x.fillRect(W / 2 - vw / 2, 395, vw, 50);
+  x.fillStyle = "#2a1a00"; x.font = "800 24px Sora, Arial, sans-serif"; x.fillText(S.verd, W / 2, 429);
+  const okN = S.log.filter(l => l.right).length;
+  x.fillStyle = "#dbe4f7"; x.font = "20px Inter, 'Segoe UI', Arial, sans-serif"; x.fillText(`Correctas: ${okN} de ${N} · ${PTS} puntos cada una`, W / 2, 492);
+  x.fillStyle = S.exits ? "#ff9b9b" : "#dbe4f7"; x.fillText(`Salidas de la evaluación: ${S.exits}`, W / 2, 526);
+  x.fillStyle = "#7f93bd"; x.font = "16px 'JetBrains Mono', Consolas, monospace"; x.fillText("Realizado por: Jarlin Figueroa, M.A. · Fundamentos de Programación con VibeCoding", W / 2, 598);
+  const a = document.createElement("a");
+  a.download = "Modulo1_Evaluacion_" + S.name.replace(/[^\p{L}\p{N}]+/gu, "_") + "_Intento" + S.attempt + ".png";
+  a.href = cv.toDataURL("image/png"); document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* ---------- Confeti ---------- */
+function confetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("conf"), x = cv.getContext("2d"); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#3ee39f", "#4cc9f0", "#b197fc", "#ffb547", "#ffffff"];
+  const P = Array.from({ length: 160 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6.28, s: 6 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] }));
+  let f = 0; (function step() { x.clearRect(0, 0, cv.width, cv.height);
+    P.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+    if (++f < 260) requestAnimationFrame(step); else x.clearRect(0, 0, cv.width, cv.height); })();
+}
+</script>
+</body>
+</html>
