@@ -99,7 +99,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--c);outline-offs
 .mapH .modo{font:700 13.5px var(--mono);background:#0f1b38;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--c)}
 .keys{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .keys span{width:34px;height:40px;border:1px solid var(--line);border-radius:9px;background:#0b1530;display:grid;place-items:center;font:800 18px var(--tit);color:#3b5182}
-.keys span.on{background:linear-gradient(160deg,#ffe58a,var(--y));color:#231a00;border-color:transparent;box-shadow:0 0 14px #ffd75e66}
+.keys span.on{background:linear-gradient(160deg,#ffffffaa,var(--kc,var(--y)) 45%);color:#0b1020;border-color:transparent;box-shadow:0 0 14px color-mix(in srgb,var(--kc,var(--y)) 60%,transparent)}
 .doors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .door{position:relative;text-align:left;padding:14px 13px 12px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(165deg,#13244ae6,#0a1430f2);overflow:hidden;min-height:178px;display:flex;flex-direction:column;gap:6px;transition:transform .15s,box-shadow .2s,border-color .2s}
 .door::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 0,var(--dc),transparent 60%);opacity:.16;pointer-events:none}
@@ -111,7 +111,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--c);outline-offs
 .door .bd b{font:800 15.5px/1.2 Sora,sans-serif}
 .door .bd small{color:var(--mute);font-size:13px;line-height:1.3}
 .door .st{margin-top:auto;font:700 12.5px var(--mono);color:var(--c);padding-top:8px;border-top:1px dashed #25406e;}
-.door.done{border-color:#3ee39f88;background:linear-gradient(165deg,#0f3a35e6,#081d22f2)}.door.done .st{color:var(--g)}
+.door.done{border-color:var(--kc);background:linear-gradient(165deg,color-mix(in srgb,var(--kc) 30%,#0b1a33),#081d22f2);box-shadow:0 0 0 1px var(--kc),0 0 24px color-mix(in srgb,var(--kc) 38%,transparent)}
+.door.done .st{color:var(--g)}
+.door.done::after{background:radial-gradient(circle at 80% 0,var(--kc),transparent 65%);opacity:.32}
+.door .ban{margin:-14px -13px 2px;padding:6px 12px;background:linear-gradient(90deg,var(--g),color-mix(in srgb,var(--kc) 70%,var(--g)));color:#02261a;font:900 12.5px var(--mono);letter-spacing:.14em;display:flex;align-items:center;gap:6px;position:relative;z-index:1}
+.door.done .tp i{background:color-mix(in srgb,var(--kc) 22%,#0b1530);border-color:var(--kc);box-shadow:0 0 22px color-mix(in srgb,var(--kc) 55%,transparent)}
+.door .tp i svg{width:86%;height:auto;transform:rotate(-35deg)}
+.door.nuevo{animation:abre 1.3s ease 2}
+@keyframes abre{0%{transform:scale(.92)}35%{transform:scale(1.07);box-shadow:0 0 0 4px var(--kc),0 0 70px var(--kc)}100%{transform:none}}
+.door.nuevo .ban{animation:banIn .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes banIn{from{transform:translateY(-100%)}}
 .door.lock{opacity:.5;filter:saturate(.2)}
 .door.lock .tp i{font-size:22px}
 .door .lk{position:absolute;right:12px;top:40px;font-size:18px;z-index:1}
@@ -303,12 +312,30 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--c);outline-offs
 .ov{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:#030712e6;backdrop-filter:blur(6px);padding:18px}
 .ov.on{display:grid;animation:pop .3s}
 .ovc{max-width:520px;width:100%;text-align:center;padding:28px 22px}
+.keyBig svg{width:min(240px,62vw);height:auto;overflow:visible}
+.kNom{font:800 15px var(--mono);letter-spacing:.08em;color:var(--kc);margin-top:4px}
 .keyBig{font-size:96px;line-height:1;display:inline-block;filter:drop-shadow(0 0 22px #ffd75e);animation:kspin 1.1s cubic-bezier(.3,1.5,.5,1)}
 @keyframes kspin{from{transform:scale(0) rotate(-200deg)}}
 .ovc h2{font:900 clamp(22px,4.4vw,32px) var(--tit);letter-spacing:.03em;color:var(--y);margin:8px 0}
 .ovc .lt{display:inline-grid;place-items:center;width:64px;height:76px;background:linear-gradient(160deg,#ffe58a,var(--y));color:#231a00;border-radius:12px;font:900 40px var(--tit);box-shadow:0 0 26px #ffd75e88;margin:6px 0 10px}
 .ovc .stx{font-size:30px;letter-spacing:4px}
 .ovc p{color:var(--mute);margin:6px 0 16px}
+/* cerradura */
+.lockc{max-width:560px}
+.lkTop{font:800 14px var(--mono);letter-spacing:.12em;color:var(--kc);text-transform:uppercase}
+.lkBtn{background:none;border:0;padding:0;display:block;margin:4px auto 0;-webkit-tap-highlight-color:transparent}
+.lkBtn svg{height:min(50vh,430px);width:auto;max-width:100%;overflow:visible;display:block}
+.lkBtn .kmov{transition:transform .75s cubic-bezier(.5,0,.3,1)}
+.lkBtn .kturn{transition:transform .35s ease}
+.lkBtn .sh{transition:transform .55s cubic-bezier(.3,1.6,.5,1);transform-box:view-box;transform-origin:162px 150px}
+.lkBtn.open .sh{transform:translateY(-34px) rotate(-22deg)}
+.lkBtn .glow{opacity:0;transition:opacity .4s}
+.lkBtn.open .glow{opacity:1}
+.lkBtn .bodyc{transition:filter .4s}.lkBtn.open .bodyc{filter:brightness(1.25)}
+.lkBtn.wait .kmov{animation:kbob 1.2s ease-in-out infinite}
+@keyframes kbob{50%{transform:translate(120px,288px)}}
+.lkHint{font:800 17px Sora,sans-serif;color:var(--y)!important;animation:pl 1.4s infinite}
+#lkDone h2{animation:pop .5s ease}
 dialog{border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,#122247,#0a1328);color:var(--ink);padding:20px;max-width:min(680px,94vw);width:100%;box-shadow:0 0 40px #38e8ff22,0 30px 60px #000c}
 dialog::backdrop{background:#030712d0;backdrop-filter:blur(4px)}
 dialog h3{font:900 22px var(--tit);letter-spacing:.04em;color:var(--c);margin-bottom:12px}
@@ -345,6 +372,15 @@ dialog h3{font:900 22px var(--tit);letter-spacing:.04em;color:var(--c);margin-bo
  .mb{aspect-ratio:1}.zn{font-size:10px}.tun{height:30vh}.stage{padding:12px}
  .tl{grid-template-columns:42px minmax(0,1fr);gap:10px}.av{width:42px;height:42px;font-size:24px;border-radius:12px}.tl .tx2{font-size:15.5px}
  .lg1{display:none}.tag-pr{font-size:10.5px;padding:1px 5px}.tx .hd>span:not(.live){display:none}}
+/* PC: mapa más grande */
+@media(min-width:1280px){.wrap:has(#sMap.on),body:has(#sMap.on) .top .in{max-width:1500px}
+ .lockc{max-width:640px}.lkBtn svg{height:min(56vh,500px)}
+ .mapH h2{font-size:42px}.mapH .modo{font-size:15px;padding:7px 12px}.keys span{width:42px;height:50px;font-size:22px}
+ .doors{gap:20px}.door{min-height:250px;padding:20px 18px 16px;gap:10px;border-radius:22px}.door .ban{margin:-20px -18px 4px;padding:8px 16px;font-size:14px}
+ .door .tp em{font-size:13.5px}.door .tp i{width:82px;height:82px;font-size:46px;border-radius:20px}.door.lock .tp i{font-size:30px}
+ .door .bd b{font-size:20px}.door .bd small{font-size:15.5px}.door .st{font-size:14.5px}.door .lk{top:50px;font-size:22px}
+ .central{padding:24px 28px;margin-top:22px}.central .ic{width:92px;height:92px;font-size:56px}.central h3{font-size:30px}.central p{font-size:18px}}
+@media(min-width:1280px) and (min-height:860px){.door{min-height:290px}.door .tp i{width:96px;height:96px;font-size:54px}}
 @media(max-width:380px){.logo{font-size:14px}#tKeys{display:none}}
 </style>
 </head>
@@ -456,11 +492,19 @@ dialog h3{font:900 22px var(--tit);letter-spacing:.04em;color:var(--c);margin-bo
 
 <!-- llave -->
 <div class="ov" id="ovKey"><div class="pnl ovc">
- <div class="keyBig">🔑</div><h2 id="kT">¡Llave obtenida!</h2>
+ <div class="keyBig" id="kBig">🔑</div><div class="kNom" id="kNom"></div><h2 id="kT">¡Llave obtenida!</h2>
  <div class="lt" id="kL"></div>
  <div class="stx" id="kS"></div>
  <p id="kM"></p>
- <button class="btn g" id="kOk">Volver al mapa</button>
+ <button class="btn g" id="kOk">Siguiente ▶</button>
+</div></div>
+
+<!-- cerradura -->
+<div class="ov" id="ovLock"><div class="pnl ovc lockc">
+ <div class="lkTop" id="lkTop"></div>
+ <button class="lkBtn" id="lkBtn" aria-label="Tomar la llave y abrir la cerradura"></button>
+ <p class="lkHint" id="lkHint">👆 Toca la llave para abrir la cerradura</p>
+ <div id="lkDone" hidden><h2 id="lkT"></h2><p id="lkM"></p><button class="btn g" id="lkOk">Volver al mapa</button></div>
 </div></div>
 
 <dialog id="dHint"><h3>💡 Pista de CHIP</h3><div class="hint"><span>🤖</span><div id="hTx"></div></div>
@@ -538,20 +582,76 @@ $('#bJoin').onclick=async()=>{B.ac();
   $('#bJoin').disabled=false};
 $('#nom').addEventListener('keydown',e=>{if(e.key==='Enter')$('#bJoin').click()});
 
+/* ---------- llaves: cada una distinta (color, forma y dientes) ---------- */
+const KEYS=[['Cristal','#4cc9f0','circ',[3,1,2,0]],['Amatista','#b197fc','hex',[1,3,0,2]],['Esmeralda','#3ee39f','trebol',[2,2,3,1]],['Dorada','#ffd23f','estrella',[0,3,1,3]],['Rosa','#ff8fab','corazon',[3,0,3,1]],
+ ['Ámbar','#ffb547','engrane',[1,2,1,3]],['Plata','#d5deec','rombo',[2,0,2,3]],['Cobalto','#5b8cff','cuadro',[3,3,0,1]],['Turquesa','#2ee6c8','triangulo',[0,1,3,2]],['Rubí','#ff4d6d','escudo',[2,3,1,0]]].map(([nom,c,f,d])=>({nom,c,f,d}));
+const ORD=['','Primera','Segunda','Tercera','Cuarta','Quinta','Sexta','Séptima','Octava','Novena','Décima'];
+let kid=0,ultimaAbierta=null,lockN=null;
+function poly(r,n,rot){return Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return (r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)}).join(' ')}
+function estrella(ro,ri,n){return Array.from({length:n*2},(_,i)=>{const r=i%2?ri:ro,a=-Math.PI/2+i*Math.PI/n;return (r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)}).join(' ')}
+/* llave vertical: punta arriba (y=0), mango abajo (centro y=135) */
+function llaveG(n){const K=KEYS[n-1],id='kg'+(++kid),fl=`fill="url(#${id})" stroke="#0007" stroke-width="2.5"`;let m,ty=0;
+  switch(K.f){case 'circ':m=`<circle r="31" ${fl}/>`;break;
+   case 'hex':m=`<polygon points="${poly(33,6,Math.PI/6)}" ${fl}/>`;break;
+   case 'trebol':m=[0,1,2,3].map(i=>`<circle cx="${(15*Math.cos(i*Math.PI/2+Math.PI/4)).toFixed(1)}" cy="${(15*Math.sin(i*Math.PI/2+Math.PI/4)).toFixed(1)}" r="17" ${fl}/>`).join('')+`<circle r="16" fill="url(#${id})"/>`;break;
+   case 'estrella':m=`<polygon points="${estrella(38,20,5)}" ${fl}/>`;ty=4;break;
+   case 'corazon':m=`<path d="M0 30C-44 2-32-36 0-14C32-36 44 2 0 30Z" ${fl}/>`;ty=-2;break;
+   case 'engrane':m=`<polygon points="${estrella(36,27,10)}" ${fl}/>`;break;
+   case 'rombo':m=`<polygon points="0,-38 32,0 0,38 -32,0" ${fl}/>`;break;
+   case 'cuadro':m=`<rect x="-29" y="-29" width="58" height="58" rx="13" ${fl}/>`;break;
+   case 'triangulo':m=`<polygon points="0,-36 36,28 -36,28" ${fl}/>`;ty=9;break;
+   default:m=`<path d="M-30-30H30V2C30 22 14 32 0 38C-14 32-30 22-30 2Z" ${fl}/>`}
+  const dientes=K.d.map((v,i)=>`<rect x="6" y="${8+i*19}" width="${7+v*6}" height="12" rx="2" fill="url(#${id})" stroke="#0006" stroke-width="1.5"/>`).join('');
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${K.c}"/><stop offset="1" stop-color="color-mix(in srgb,${K.c} 55%,#000)"/></linearGradient></defs>
+   ${dientes}<rect x="-8" y="0" width="16" height="104" rx="5" fill="url(#${id})" stroke="#0007" stroke-width="2.5"/>
+   <rect x="-14" y="96" width="28" height="10" rx="4" fill="url(#${id})" stroke="#0007" stroke-width="2"/>
+   <g transform="translate(0 135)">${m}<text y="${ty+9}" text-anchor="middle" font-family="Sora,Arial" font-weight="900" font-size="26" fill="#0b1020" opacity=".85">${LETRA[n]}</text></g>`}
+function llaveSVG(n){return `<svg viewBox="-176 -44 186 88" aria-hidden="true"><g transform="rotate(90)">${llaveG(n)}</g></svg>`}
+function abrirCerradura(n){const K=KEYS[n-1],p=PUERTAS[n-1];lockN=n;
+  const ov=$('#ovLock');ov.style.setProperty('--kc',K.c);
+  $('#lkTop').textContent=`Bóveda ${n} · ${p.nom}`;$('#lkDone').hidden=true;$('#lkHint').hidden=false;
+  const b=$('#lkBtn');b.className='lkBtn wait';b.disabled=false;
+  b.innerHTML=`<svg viewBox="0 0 240 470">
+   <defs><linearGradient id="lkSh" x1="0" x2="1"><stop offset="0" stop-color="#8b96ad"/><stop offset=".5" stop-color="#f2f6ff"/><stop offset="1" stop-color="#6b768d"/></linearGradient>
+    <linearGradient id="lkBd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in srgb,${K.c} 55%,#fff)"/><stop offset=".5" stop-color="${K.c}"/><stop offset="1" stop-color="color-mix(in srgb,${K.c} 45%,#000)"/></linearGradient>
+    <radialGradient id="lkGl"><stop offset="0" stop-color="${K.c}" stop-opacity=".9"/><stop offset="1" stop-color="${K.c}" stop-opacity="0"/></radialGradient></defs>
+   <circle class="glow" cx="120" cy="190" r="150" fill="url(#lkGl)"/>
+   <path class="sh" d="M78 150V96a42 42 0 0 1 84 0V150" fill="none" stroke="url(#lkSh)" stroke-width="20" stroke-linecap="round"/>
+   <g class="kmov" style="transform:translate(120px,300px)"><g class="kturn">${llaveG(n)}</g></g>
+   <g class="bodyc"><rect x="46" y="138" width="148" height="142" rx="24" fill="url(#lkBd)" stroke="#0008" stroke-width="3"/>
+    <rect x="58" y="150" width="124" height="118" rx="16" fill="none" stroke="#fff5" stroke-width="2" stroke-dasharray="6 6"/>
+    <circle cx="120" cy="196" r="14" fill="#0b1530"/><path d="M112 204h16l5 34h-26z" fill="#0b1530"/>
+    <text x="120" y="262" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="15" fill="#0b1020" opacity=".7">BÓVEDA ${String(n).padStart(2,'0')}</text></g>
+  </svg>`;
+  ov.classList.add('on');S.whoosh()}
+$('#lkBtn').onclick=()=>{const b=$('#lkBtn');if(!b.classList.contains('wait'))return;const n=lockN,k=Object.keys(D()).length;
+  b.classList.remove('wait');b.disabled=true;$('#lkHint').hidden=true;S.click();S.whoosh();
+  const mv=b.querySelector('.kmov'),tr=b.querySelector('.kturn');mv.style.transform='translate(120px,172px)';
+  setTimeout(()=>{S.place();tr.style.transform='scaleX(.32)';setTimeout(()=>{S.tick();setTimeout(S.tick,90)},200)},800);
+  setTimeout(()=>{b.classList.add('open');S.puerta();S.llave();B.confeti(160)},1350);
+  setTimeout(()=>{$('#lkT').textContent=`¡${ORD[k]||k+'.ª'} misión cumplida!`;
+    $('#lkM').innerHTML=`Abriste la <b>Bóveda ${n}</b> con la <b style="color:${KEYS[n-1].c}">Llave ${KEYS[n-1].nom}</b>. ${k>=10?'¡Ya tienes las 10 llaves!':`Te faltan <b>${10-k}</b> ${10-k===1?'bóveda':'bóvedas'}.`}`;
+    $('#lkOk').textContent=k>=10?'🔐 Ir a la Bóveda Central':'Volver al mapa';$('#lkDone').hidden=false;$('#lkOk').focus()},2000)};
+$('#lkOk').onclick=()=>{$('#ovLock').classList.remove('on');const k=Object.keys(D()).length;ultimaAbierta=lockN;game=null;cur=null;vista='mapa';
+  if(k>=10&&!(yo()&&yo().fin)){S.puerta();abrirCentral()}else render()};
+
 /* ---------- mapa ---------- */
 function pintarMapa(){const d=D(),k=Object.keys(d).length,modo=E.modo==='orden'?'orden':'libre';
   $('#mModo').textContent=modo==='orden'?'🔢 Modo en orden: cada llave abre la siguiente':'🔓 Modo libre: abre la bóveda que quieras';
-  $('#mKeys').innerHTML=PUERTAS.map(p=>`<span class="${d['p'+p.n]?'on':''}" title="Llave ${p.n}">${d['p'+p.n]?LETRA[p.n]:'?'}</span>`).join('');
+  $('#mKeys').innerHTML=PUERTAS.map(p=>`<span class="${d['p'+p.n]?'on':''}" style="--kc:${KEYS[p.n-1].c}" title="Llave ${p.n}${d['p'+p.n]?' · '+KEYS[p.n-1].nom:''}">${d['p'+p.n]?LETRA[p.n]:'?'}</span>`).join('');
   let nx=null;
   $('#doors').innerHTML=PUERTAS.map(p=>{const r=d['p'+p.n],ab=B.abierta(modo,d,p.n);if(!r&&ab&&nx===null)nx=p.n;
-    return `<button class="door ${r?'done':ab?'':'lock'} ${!r&&ab&&modo==='orden'?'nx':''}" data-n="${p.n}" style="--dc:${p.col}" ${!r&&!ab?'aria-disabled="true"':''}>
-     <div class="tp"><em>MÓDULO ${String(p.n).padStart(2,'0')}</em><i>${ab||r?p.ico:'🔒'}</i></div>
+    return `<button class="door ${r?'done':ab?'':'lock'} ${!r&&ab&&modo==='orden'?'nx':''}" data-n="${p.n}" style="--dc:${p.col};--kc:${KEYS[p.n-1].c}" ${!r&&!ab?'aria-disabled="true"':''}>
+     ${r?'<div class="ban">🔓 BÓVEDA ABIERTA</div>':''}
+     <div class="tp"><em>MÓDULO ${String(p.n).padStart(2,'0')}</em><i>${r?llaveSVG(p.n):ab?p.ico:'🔒'}</i></div>
      <div class="bd"><b>${esc(p.nom)}</b><small>${esc(p.juego)}</small>
-     <span class="st">${r?`✅ ${'⭐'.repeat(r.s)} · 🔑 ${LETRA[p.n]}`:ab?'▶ Toca para entrar':'🔒 Abre la anterior'}</span></div></button>`}).join('');
+     <span class="st">${r?`✅ ${'⭐'.repeat(r.s)} · Llave ${KEYS[p.n-1].nom} (${LETRA[p.n]})`:ab?'▶ Toca para entrar':'🔒 Abre la anterior'}</span></div></button>`}).join('');
   $$('#doors .door').forEach(b=>b.onclick=()=>{const n=+b.dataset.n,r=D()['p'+n];
     if(!r&&!B.abierta(E.modo==='orden'?'orden':'libre',D(),n)){S.mal();toast('🔒 Primero abre la bóveda '+(n-1));return}
     if(r){S.click();toast(`✅ Ya abriste esta bóveda (${'⭐'.repeat(r.s)}). Puedes ver tus datos en la bitácora.`);return}
     entrar(n)});
+  if(ultimaAbierta){const el=$(`#doors .door[data-n="${ultimaAbierta}"]`);ultimaAbierta=null;
+    if(el){el.classList.add('nuevo');el.scrollIntoView({block:'center',behavior:'smooth'})}}
   const fin=yo()&&yo().fin;
   $('#cen').innerHTML=`<div class="ic">${fin?'🏆':k>=10?'🔐':'🔒'}</div><div><h3>Bóveda Central</h3><p>${fin?'¡La abriste! GLITCH fue derrotado.':k>=10?'¡Tienes las 10 llaves! Forma la contraseña maestra.':`Necesitas las 10 llaves. Llevas <b>${k}</b>.`}</p></div>
    ${fin?'<button class="btn g" id="goTro">🏆 Sala del Trofeo</button>':k>=10?'<button class="btn" id="goCen">🔐 Abrir</button>':''}`;
@@ -600,13 +700,12 @@ async function completar(){if(!cur||cur.done)return;cur.done=true;if(game&&game.
   const up={};up['d/p'+n]=r;up.t=TS();up.a=null;
   try{await guardar(up)}catch(e){toast('Sin conexión: revisa tu internet');cur.done=false;return}
   const k=Object.keys(D()).length;
-  S.llave();B.confeti(120);
+  S.llave();B.confeti(120);lockN=n;$('#ovKey').style.setProperty('--kc',KEYS[n-1].c);$('#kBig').innerHTML=llaveSVG(n);$('#kNom').textContent='LLAVE '+KEYS[n-1].nom.toUpperCase();
   $('#kT').textContent=`¡Llave número ${n} obtenida!`;$('#kL').textContent=LETRA[n];$('#kS').textContent='⭐'.repeat(s)+'☆'.repeat(3-s);
   $('#kM').innerHTML=`Tiempo: <b>${dur(ms)}</b> · errores: <b>${cur.err}</b> · pistas: <b>${cur.pis}</b><br>${k>=10?'🎉 ¡Tienes las 10 llaves! Ya puedes abrir la <b>Bóveda Central</b>.':`Llevas <b>${k}</b> de 10 llaves. La letra <b>${LETRA[n]}</b> es parte de la contraseña maestra.`}`;
-  $('#kOk').textContent=k>=10?'🔐 Ir a la Bóveda Central':'Volver al mapa';
+  $('#kOk').textContent='Siguiente ▶';
   $('#ovKey').classList.add('on')}
-$('#kOk').onclick=()=>{$('#ovKey').classList.remove('on');const k=Object.keys(D()).length;game=null;cur=null;vista='mapa';
-  if(k>=10&&!(yo()&&yo().fin)){S.puerta();abrirCentral()}else render()};
+$('#kOk').onclick=()=>{$('#ovKey').classList.remove('on');S.click();abrirCerradura(lockN)};
 
 /* ---------- motor de preguntas (fotos, puertos, test) ---------- */
 function quiz(el,items,cfg){cfg=cfg||{};let i=0;const qs=items;
@@ -890,7 +989,7 @@ function render(){pintarTop();
   if(!E.ronda){show('sJoin');$('#jMsg').textContent=DBR?'':'Conectando…';return}
   if(!me||me.ronda!==E.ronda||(jLoaded&&!J[me.id])){if(me&&jLoaded&&!J[me.id]){me=null;localStorage.removeItem(LS)}if(!$('#sJoin').classList.contains('on'))show('sJoin');return}
   if(!jLoaded)return;
-  if(E.final){if(game&&game.stop)game.stop();game=null;cur=null;$('#ovKey').classList.remove('on');if(vista!=='trofeo'||!(yo()&&yo().fin)){vista='final';musica('victoria');pintarFinal();if(!$('#sFin').classList.contains('on'))show('sFin')}return}
+  if(E.final){if(game&&game.stop)game.stop();game=null;cur=null;$('#ovKey').classList.remove('on');$('#ovLock').classList.remove('on');if(vista!=='trofeo'||!(yo()&&yo().fin)){vista='final';musica('victoria');pintarFinal();if(!$('#sFin').classList.contains('on'))show('sFin')}return}
   if(!E.iniciado){vista='mapa';$('#wN').textContent=me.n.split(' ')[0];$('#wModo').textContent=E.modo==='orden'?'🔢 Hoy las bóvedas se abren en orden: cada llave abre la siguiente.':'🔓 Hoy puedes abrir las bóvedas en el orden que quieras.';if(!$('#sWait').classList.contains('on')){show('sWait');tira($('#tira1'),INTRO)}musica('base');return}
   if(vista==='mapa'||vista==='final'){vista='mapa';musica('base');pintarMapa();if(!$('#sMap').classList.contains('on'))show('sMap')}}
 
@@ -912,7 +1011,7 @@ else B.firebaseListo().then(db=>{DBR=db;
   DBR.ref('.info/serverTimeOffset').on('value',s=>{OFF=s.val()||0});
   DBR.ref(`${ROOT}/estado`).on('value',s=>{if(!s.val()||!s.val().ronda){DBR.ref(`${ROOT}/estado`).transaction(c=>c&&c.ronda?c:{ronda:'r'+Date.now(),iniciado:false,final:false,modo:'libre'});return}
     const e=s.val()||{},r=E.ronda,antes=!!(E.iniciado||E.final);E=e;
-    if(r&&r===E.ronda&&antes&&!E.iniciado&&!E.final){if(game&&game.stop)game.stop();game=null;cur=null;vista='mapa';trofeoFoto=null;$('#tCtl').hidden=true;$('#tFr').innerHTML='<div class="ph0"><span>🤳</span>Aquí aparecerá tu credencial de campeón</div>';$('#ovKey').classList.remove('on')}
+    if(r&&r===E.ronda&&antes&&!E.iniciado&&!E.final){if(game&&game.stop)game.stop();game=null;cur=null;vista='mapa';trofeoFoto=null;$('#tCtl').hidden=true;$('#tFr').innerHTML='<div class="ph0"><span>🤳</span>Aquí aparecerá tu credencial de campeón</div>';$('#ovKey').classList.remove('on');$('#ovLock').classList.remove('on')}
     if(r!==E.ronda){if(r&&me&&me.ronda!==E.ronda){me=null;localStorage.removeItem(LS);$('#nom').value=''}vista='mapa';escuchar()}
     if(E.iniciado&&!antes&&r===E.ronda&&me){S.puerta();toast('🚪 ¡Las bóvedas están abiertas! ¡A jugar!')}
     render()})})
