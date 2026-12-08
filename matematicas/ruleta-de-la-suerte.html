@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruleta de la Suerte Matemáticas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg1:#0b1033;--bg2:#1d0b3d;--oro:#fbbf24;--rosa:#f43f5e;--txt:#f8fafc}
+  html,body{height:100%}
+  body{font-family:'Nunito',system-ui,sans-serif;color:var(--txt);background:radial-gradient(ellipse at top,#2a1366 0%,var(--bg2) 40%,var(--bg1) 100%);overflow:hidden;min-height:100vh;min-height:100dvh}
+  /* Símbolos flotantes */
+  #simbolos{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  #simbolos span{position:absolute;bottom:-60px;font-family:'Bungee',cursive;opacity:.13;animation:subir linear infinite}
+  @keyframes subir{to{transform:translateY(-120vh) rotate(360deg)}}
+  .pantalla{position:relative;z-index:1;display:none;width:100%;height:100vh;height:100dvh}
+  .pantalla.activa{display:flex}
+  .titulo{font-family:'Bungee',cursive;text-align:center;line-height:1.02;background:linear-gradient(180deg,#fff7c2 0%,#fbbf24 45%,#f97316 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #7c2d12) drop-shadow(0 0 22px rgba(251,191,36,.45))}
+  .titulo small{display:block;font-size:.62em;background:linear-gradient(180deg,#a5f3fc,#38bdf8 60%,#6366f1);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #1e1b4b)}
+  .credito{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:clamp(11px,1.3vw,14px);opacity:.7;z-index:2;pointer-events:none}
+  /* Botón sonido */
+  #btnSonido{position:fixed;top:12px;right:12px;z-index:20;border:2px solid rgba(255,255,255,.35);background:rgba(15,23,42,.65);color:#fff;font:800 clamp(13px,1.5vw,17px) 'Nunito';padding:.5em 1em;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
+  #btnSonido.off{border-color:var(--oro);color:var(--oro);animation:latido 1.2s infinite}
+  @keyframes latido{50%{transform:scale(1.07)}}
+
+  /* INICIO */
+  #inicio{flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.5vh,40px);padding:24px}
+  #inicio .titulo{font-size:clamp(38px,7.2vw,104px)}
+  .tarjeta{background:rgba(15,23,42,.72);border:3px solid rgba(251,191,36,.55);border-radius:28px;padding:clamp(20px,3.5vw,40px);width:min(640px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 0 40px rgba(251,191,36,.08);text-align:center}
+  .tarjeta label{display:block;font-weight:900;font-size:clamp(20px,2.6vw,30px);margin-bottom:14px}
+  .tarjeta input{width:100%;font:800 clamp(22px,2.8vw,32px) 'Nunito';padding:.55em .8em;border-radius:16px;border:3px solid #6366f1;background:#0f172a;color:#fff;text-align:center;outline:none}
+  .tarjeta input:focus{border-color:var(--oro);box-shadow:0 0 0 5px rgba(251,191,36,.25)}
+  .tarjeta .nota{margin-top:14px;font-size:clamp(15px,1.8vw,20px);opacity:.85}
+  .btn{font-family:'Bungee',cursive;font-size:clamp(22px,3vw,38px);color:#3b0764;background:linear-gradient(180deg,#fde68a,#fbbf24 55%,#f59e0b);border:none;border-radius:20px;padding:.45em 1.4em;cursor:pointer;box-shadow:0 8px 0 #b45309,0 14px 30px rgba(0,0,0,.4);transition:transform .1s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(6px);box-shadow:0 2px 0 #b45309}
+  .btn:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed;transform:none}
+  #error{color:#fda4af;font-weight:800;margin-top:10px;min-height:1.3em;font-size:clamp(14px,1.7vw,19px)}
+  .premios{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-weight:900;font-size:clamp(14px,1.8vw,20px)}
+  .premios span{padding:.35em .9em;border-radius:999px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+
+  /* JUEGO */
+  #juego{align-items:center;justify-content:center;gap:clamp(16px,3vw,56px);padding:clamp(52px,6vh,70px) clamp(12px,3vw,40px) 34px}
+  .zonaRuleta{position:relative;flex:0 0 auto;width:var(--tam);height:var(--tam)}
+  :root{--tam:min(84vh,52vw)}
+  #ruedaCanvas{width:100%;height:100%;border-radius:50%;display:block;will-change:transform}
+  .aro{position:absolute;inset:-3.2%;border-radius:50%;background:radial-gradient(circle,transparent 66%,#7c2d12 66.5%,#f59e0b 69%,#fde68a 71%,#b45309 73%);pointer-events:none}
+  .foco{position:absolute;width:3.2%;height:3.2%;border-radius:50%;background:#fff7c2;box-shadow:0 0 10px 3px #fbbf24;transform:translate(-50%,-50%);animation:parpadeo .8s infinite}
+  .foco:nth-child(even){animation-delay:.4s}
+  .girando .foco{animation-duration:.18s}
+  @keyframes parpadeo{50%{background:#7c2d12;box-shadow:none}}
+  .centro{position:absolute;left:50%;top:50%;width:19%;height:19%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#fbbf24 45%,#b45309);box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 -4px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-family:'Bungee',cursive;color:#7c2d12;font-size:calc(var(--tam)*.075)}
+  .puntero{position:absolute;left:50%;top:-6.5%;width:11%;height:14%;transform:translateX(-50%);transform-origin:50% 22%;z-index:3;filter:drop-shadow(0 5px 4px rgba(0,0,0,.55))}
+  .puntero.flick{animation:flick .12s ease-out}
+  @keyframes flick{40%{transform:translateX(-50%) rotate(-22deg)}}
+
+  .panel{flex:1 1 0;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,22px);text-align:center;min-width:0}
+  .panel .titulo{font-size:clamp(26px,3.6vw,56px)}
+  .jugador{font-size:clamp(20px,2.6vw,34px);font-weight:900}
+  .jugador b{color:var(--oro)}
+  .intentos{display:flex;gap:clamp(5px,.8vw,10px);flex-wrap:wrap;justify-content:center}
+  .intentos i{width:clamp(22px,2.6vw,36px);height:clamp(22px,2.6vw,36px);border-radius:50%;border:3px solid #fbbf24;background:radial-gradient(circle at 35% 30%,#fff7c2,#fbbf24);box-shadow:0 0 10px rgba(251,191,36,.6);transition:.3s}
+  .intentos i.usado{background:#1e293b;border-color:#475569;box-shadow:none;transform:scale(.85)}
+  .contador{font-size:clamp(18px,2.3vw,30px);font-weight:800}
+  .contador b{font-family:'Bungee',cursive;color:var(--oro);font-size:1.25em}
+  #enVivo{font-family:'Bungee',cursive;font-size:clamp(24px,3.4vw,52px);min-height:1.3em;padding:.1em .6em;border-radius:18px;transition:color .1s}
+  #enVivo.suspenso{animation:suspenso .25s infinite alternate}
+  @keyframes suspenso{to{transform:scale(1.12);text-shadow:0 0 30px currentColor}}
+  #mensaje{font-size:clamp(20px,2.7vw,38px);font-weight:900;min-height:2.6em;display:flex;align-items:center;justify-content:center;line-height:1.15}
+  #mensaje.malo{color:#fda4af;animation:temblor .5s}
+  @keyframes temblor{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+  #btnGirar{font-size:clamp(26px,3.6vw,52px)}
+  .historial{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:100%}
+  .historial span{font-size:clamp(12px,1.4vw,16px);font-weight:800;background:rgba(244,63,94,.18);border:2px solid rgba(244,63,94,.6);padding:.15em .6em;border-radius:999px}
+
+  /* FIN */
+  #fin{flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,34px);padding:24px;text-align:center}
+  #fin .candado{font-size:clamp(70px,12vw,150px);animation:balanceo 2s ease-in-out infinite}
+  @keyframes balanceo{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+  #fin h2{font-family:'Bungee',cursive;font-size:clamp(34px,6vw,86px);line-height:1.05;background:linear-gradient(180deg,#fff7c2,#fbbf24 50%,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #7c2d12)}
+  #fin .nombreFin{font-size:clamp(26px,3.8vw,52px);font-weight:900;color:#a5f3fc}
+  #fin p{font-size:clamp(18px,2.4vw,30px);font-weight:800;max-width:900px;opacity:.92}
+
+  /* Efectos */
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:15}
+  #flash{position:fixed;inset:0;pointer-events:none;z-index:14;opacity:0;background:radial-gradient(circle,rgba(255,247,194,.85),rgba(251,191,36,.35) 45%,transparent 75%)}
+  #flash.on{animation:flash .9s ease-out}
+  @keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+  #sello{position:fixed;left:50%;top:50%;z-index:16;pointer-events:none;font-family:'Bungee',cursive;font-size:clamp(60px,13vw,190px);color:#fff;-webkit-text-stroke:4px #be123c;text-shadow:0 8px 0 #7f1d1d,0 0 40px rgba(244,63,94,.8);transform:translate(-50%,-50%) scale(0) rotate(-14deg);opacity:0;white-space:nowrap}
+  #sello.on{animation:sello 1.6s cubic-bezier(.2,1.6,.4,1) forwards}
+  @keyframes sello{0%{transform:translate(-50%,-50%) scale(3.5) rotate(-14deg);opacity:0}18%{transform:translate(-50%,-50%) scale(1) rotate(-14deg);opacity:1}75%{transform:translate(-50%,-50%) scale(1.05) rotate(-10deg);opacity:1}100%{transform:translate(-50%,-50%) scale(.6) rotate(-10deg);opacity:0}}
+  body.sacudir #juego{animation:sacudir .55s}
+  @keyframes sacudir{10%,50%,90%{transform:translate(-12px,6px) rotate(-1deg)}30%,70%{transform:translate(12px,-6px) rotate(1deg)}}
+  #ruedaCanvas{transition:box-shadow .3s}
+  .zonaRuleta.brillo #ruedaCanvas{box-shadow:0 0 60px 18px rgba(251,191,36,.85)}
+  .emoji{position:fixed;top:-80px;z-index:15;pointer-events:none;animation:caer linear forwards}
+  @keyframes caer{to{transform:translateY(115vh) rotate(540deg)}}
+  #btnGirar:not(:disabled){animation:invita 1.4s ease-in-out infinite}
+  @keyframes invita{50%{transform:scale(1.06);box-shadow:0 8px 0 #b45309,0 0 40px rgba(251,191,36,.7)}}
+
+  @media (max-width:900px),(orientation:portrait){
+    :root{--tam:min(86vw,52vh)}
+    #juego{flex-direction:column;justify-content:flex-start;padding-top:clamp(54px,8vh,80px);gap:clamp(18px,3vh,30px);overflow-y:auto}
+    .panel{flex:0 0 auto;width:100%}
+    .panel .titulo{display:none}
+    .zonaRuleta{margin-top:4%}
+  }
+  @media (max-height:560px) and (orientation:landscape){
+    :root{--tam:min(80vh,46vw)}
+    .panel .titulo{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<div id="simbolos"></div>
+<button id="btnSonido" class="off" type="button">🔇 Activar sonido</button>
+
+<!-- INICIO -->
+<section id="inicio" class="pantalla activa">
+  <h1 class="titulo">RULETA DE LA SUERTE<small>MATEMÁTICAS</small></h1>
+  <div class="premios">
+    <span style="background:#16a34a">10 PUNTOS</span>
+    <span style="background:#2563eb">15 PUNTOS</span>
+    <span style="background:#9333ea">25 PUNTOS</span>
+    <span style="background:#d97706">⭐ EXONERACIÓN</span>
+  </div>
+  <form class="tarjeta" id="formNombre" autocomplete="off">
+    <label for="nombre">✏️ Escribe tu nombre completo.</label>
+    <input id="nombre" maxlength="40" placeholder="Nombre y apellido">
+    <div id="error"></div>
+    <p class="nota">Tienes <b>10 giros</b>. ¡Que la suerte matemática te acompañe!</p>
+    <div style="margin-top:22px"><button class="btn" type="submit">¡A JUGAR!</button></div>
+  </form>
+</section>
+
+<!-- JUEGO -->
+<section id="juego" class="pantalla">
+  <div class="zonaRuleta" id="zonaRuleta">
+    <div class="aro" id="aro"></div>
+    <canvas id="ruedaCanvas" width="1000" height="1000"></canvas>
+    <div class="centro">∑</div>
+    <svg class="puntero" id="puntero" viewBox="0 0 100 130">
+      <defs><linearGradient id="gp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs>
+      <circle cx="50" cy="28" r="26" fill="url(#gp)" stroke="#7c2d12" stroke-width="5"/>
+      <path d="M22 40 L50 126 L78 40 Z" fill="url(#gp)" stroke="#7c2d12" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="50" cy="28" r="9" fill="#7c2d12"/>
+    </svg>
+  </div>
+  <div class="panel">
+    <h1 class="titulo">RULETA DE LA SUERTE<small>MATEMÁTICAS</small></h1>
+    <div class="jugador">Jugador: <b id="nombreJugador"></b></div>
+    <div class="intentos" id="intentos"></div>
+    <div class="contador">Giros restantes: <b id="restantes">10</b></div>
+    <div id="enVivo">&nbsp;</div>
+    <div id="mensaje">¡Pulsa GIRAR y prueba tu suerte!</div>
+    <button class="btn" id="btnGirar" type="button">🎡 GIRAR</button>
+    <div class="historial" id="historial"></div>
+  </div>
+</section>
+
+<!-- FIN -->
+<section id="fin" class="pantalla">
+  <div class="candado">🔒</div>
+  <h2>¡GRACIAS POR PARTICIPAR!</h2>
+  <div class="nombreFin" id="nombreFin"></div>
+  <p>Usaste tus 10 giros. La ruleta quedó bloqueada para ti.<br>¡Ahora a demostrar lo que sabes en la evaluación! 📐✨</p>
+  <button class="btn" id="btnSiguiente" type="button">SIGUIENTE PARTICIPANTE</button>
+</section>
+
+<canvas id="fx"></canvas>
+<div id="flash"></div>
+<div id="sello">¡CASI!</div>
+<div class="credito">Juego desarrollado por: Jarlin Figueroa, M.A.</div>
+
+<script>
+/* ---------- Datos ---------- */
+const MAX = 10;
+const SEG = [
+  {a:'10', b:'PUNTOS', nom:'10 PUNTOS', c:'#16a34a', premio:true},
+  {a:'INTENTA', b:'DE NUEVO', nom:'INTENTA DE NUEVO', c:'#e11d48'},
+  {a:'15', b:'PUNTOS', nom:'15 PUNTOS', c:'#2563eb', premio:true},
+  {a:'INTENTA', b:'DE NUEVO', nom:'INTENTA DE NUEVO', c:'#ea580c'},
+  {a:'EXONE-', b:'RACIÓN', nom:'⭐ EXONERACIÓN ⭐', c:'#facc15', tc:'#422006', premio:true, exo:true},
+  {a:'INTENTA', b:'DE NUEVO', nom:'INTENTA DE NUEVO', c:'#e11d48'},
+  {a:'25', b:'PUNTOS', nom:'25 PUNTOS', c:'#9333ea', premio:true},
+  {a:'INTENTA', b:'DE NUEVO', nom:'INTENTA DE NUEVO', c:'#ea580c'},
+  {a:'10', b:'PUNTOS', nom:'10 PUNTOS', c:'#0d9488', premio:true},
+  {a:'INTENTA', b:'DE NUEVO', nom:'INTENTA DE NUEVO', c:'#be123c'}
+];
+const N = SEG.length, S = 360 / N;
+// Premios hacia los que "casi" cae (peso: más veces cerca de la exoneración y 25 puntos)
+const CEBOS = [4,4,4,4,6,6,6,2,2,0,8];
+
+const FRASES = [
+  p => `¡Uy! Por un pelito… casi ${p}.`,
+  p => `¡Casi, casi! ${p} se escapó.`,
+  p => `¡Noooo! Estuvo rozando ${p}.`,
+  p => `¡Faltó un milímetro para ${p}!`,
+  p => `¡La ruleta está traviesa hoy!`,
+  p => `¡Ni Pitágoras lo hubiera calculado!`,
+  p => `¡${p} te guiñó el ojo y se fue!`,
+  p => `¡Ay! La suerte está calentando…`,
+  p => `¡Tan cerca de ${p}! Sigue intentando.`,
+  p => `¡Esa estuvo cerquísima!`
+];
+
+/* ---------- Símbolos flotantes ---------- */
+(() => {
+  const s = ['π','√','∑','÷','×','+','−','=','%','∞','x²','∫','Δ','θ','½','7','3','9'];
+  const cont = document.getElementById('simbolos');
+  for (let i = 0; i < 26; i++) {
+    const e = document.createElement('span');
+    e.textContent = s[i % s.length];
+    e.style.left = Math.random() * 100 + 'vw';
+    e.style.fontSize = (24 + Math.random() * 46) + 'px';
+    e.style.animationDuration = (14 + Math.random() * 18) + 's';
+    e.style.animationDelay = (-Math.random() * 30) + 's';
+    e.style.color = ['#fbbf24','#38bdf8','#f472b6','#a78bfa','#34d399'][i % 5];
+    cont.appendChild(e);
+  }
+})();
+
+/* ---------- Dibujo de la ruleta ---------- */
+const cv = document.getElementById('ruedaCanvas'), g = cv.getContext('2d');
+function dibujar() {
+  const R = 500, c = 500;
+  g.clearRect(0,0,1000,1000);
+  for (let i = 0; i < N; i++) {
+    const a0 = i * S * Math.PI / 180, a1 = (i + 1) * S * Math.PI / 180;
+    g.beginPath(); g.moveTo(c,c); g.arc(c,c,R-4,a0,a1); g.closePath();
+    const gr = g.createRadialGradient(c,c,60,c,c,R);
+    gr.addColorStop(0, SEG[i].c); gr.addColorStop(1, sombra(SEG[i].c, -.28));
+    g.fillStyle = gr; g.fill();
+    g.lineWidth = 7; g.strokeStyle = '#fff7c2'; g.stroke();
+    // Texto
+    g.save(); g.translate(c,c); g.rotate((i + .5) * S * Math.PI / 180);
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    g.fillStyle = SEG[i].tc || '#fff';
+    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = SEG[i].tc ? 0 : 8;
+    const num = /^\d+$/.test(SEG[i].a);
+    if (num) {
+      g.font = "96px Bungee"; g.fillText(SEG[i].a, R-48, -22);
+      g.font = "42px Bungee"; g.fillText(SEG[i].b, R-48, 46);
+    } else if (SEG[i].exo) {
+      g.font = "52px Bungee"; g.fillText('EXONE-', R-40, -28);
+      g.fillText('RACIÓN', R-40, 30);
+      g.font = "40px serif"; g.fillText('⭐', R-330, 2);
+    } else {
+      g.font = "48px Bungee"; g.fillText('INTENTA', R-44, -26);
+      g.font = "36px Bungee"; g.fillText('DE NUEVO', R-44, 28);
+    }
+    g.restore();
+  }
+}
+function sombra(hex, f) {
+  const n = parseInt(hex.slice(1),16);
+  let r = n>>16, gg = (n>>8)&255, b = n&255;
+  const t = f < 0 ? 0 : 255, p = Math.abs(f);
+  r = Math.round((t-r)*p+r); gg = Math.round((t-gg)*p+gg); b = Math.round((t-b)*p+b);
+  return `rgb(${r},${gg},${b})`;
+}
+
+// Focos del aro
+(() => {
+  const z = document.getElementById('zonaRuleta');
+  for (let i = 0; i < 24; i++) {
+    const f = document.createElement('div'); f.className = 'foco';
+    const ang = i / 24 * 2 * Math.PI, rr = 51.6;
+    f.style.left = (50 + rr * Math.cos(ang)) + '%';
+    f.style.top = (50 + rr * Math.sin(ang)) + '%';
+    z.appendChild(f);
+  }
+})();
+
+/* ---------- Sonido ---------- */
+let ac = null, sonido = false;
+const btnSon = document.getElementById('btnSonido');
+function activarAudio() {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  sonido = true; btnSon.textContent = '🔊 Sonido activado'; btnSon.classList.remove('off');
+}
+btnSon.onclick = () => {
+  if (sonido) { sonido = false; btnSon.textContent = '🔇 Activar sonido'; btnSon.classList.add('off'); }
+  else { activarAudio(); tono(880,.12,'triangle',.5); }
+};
+function tono(f, d, tipo='sine', vol=.4, t0=0) {
+  if (!sonido || !ac) return;
+  const t = ac.currentTime + t0, o = ac.createOscillator(), v = ac.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f, t);
+  v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(v).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+}
+function tic() { tono(2200, .035, 'square', .35); tono(1100, .05, 'triangle', .45); }
+function ruido(d, vol=.5) {
+  if (!sonido || !ac) return;
+  const buf = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), x = buf.getChannelData(0);
+  for (let i = 0; i < x.length; i++) {
+    const tt = i / ac.sampleRate;
+    x[i] = (Math.random()*2-1) * (0.55 + 0.45 * Math.sin(tt * 2 * Math.PI * 22)); // redoble
+  }
+  const s = ac.createBufferSource(), v = ac.createGain(), fl = ac.createBiquadFilter();
+  fl.type = 'bandpass'; fl.frequency.value = 900;
+  s.buffer = buf; v.gain.setValueAtTime(vol*.4, ac.currentTime); v.gain.linearRampToValueAtTime(vol, ac.currentTime + d);
+  s.connect(fl).connect(v).connect(ac.destination); s.start();
+}
+function suspensoSube(d) {
+  if (!sonido || !ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), v = ac.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(880, t + d);
+  v.gain.setValueAtTime(.08, t); v.gain.linearRampToValueAtTime(.22, t + d); v.gain.linearRampToValueAtTime(.001, t + d + .05);
+  o.connect(v).connect(ac.destination); o.start(t); o.stop(t + d + .1);
+}
+function trombonTriste() {
+  if (!sonido || !ac) return;
+  const notas = [392, 370, 349, 330], t = ac.currentTime;
+  notas.forEach((f, i) => {
+    const largo = i === 3 ? 1.1 : .38, t0 = t + i * .42;
+    const o = ac.createOscillator(), v = ac.createGain(), fl = ac.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0);
+    if (i === 3) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 6; lg.gain.value = 9; l.connect(lg).connect(o.frequency); l.start(t0); l.stop(t0 + largo); o.frequency.linearRampToValueAtTime(f - 20, t0 + largo); }
+    fl.type = 'lowpass'; fl.frequency.value = 1400;
+    v.gain.setValueAtTime(.001, t0); v.gain.linearRampToValueAtTime(.5, t0 + .04); v.gain.setValueAtTime(.5, t0 + largo - .08); v.gain.linearRampToValueAtTime(.001, t0 + largo);
+    o.connect(fl).connect(v).connect(ac.destination); o.start(t0); o.stop(t0 + largo + .05);
+  });
+}
+function silbatoBaja() {
+  if (!sonido || !ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), v = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(1800, t); o.frequency.exponentialRampToValueAtTime(260, t + 1.1);
+  l.frequency.value = 7; lg.gain.value = 25; l.connect(lg).connect(o.frequency);
+  v.gain.setValueAtTime(.45, t); v.gain.linearRampToValueAtTime(.001, t + 1.15);
+  o.connect(v).connect(ac.destination); o.start(t); l.start(t); o.stop(t + 1.2); l.stop(t + 1.2);
+}
+function silbatoSube() {
+  if (!sonido || !ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), v = ac.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(400, t); o.frequency.exponentialRampToValueAtTime(2000, t + .45);
+  v.gain.setValueAtTime(.35, t); v.gain.linearRampToValueAtTime(.001, t + .5);
+  o.connect(v).connect(ac.destination); o.start(t); o.stop(t + .55);
+}
+function boing() {
+  if (!sonido || !ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), v = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(420, t + .08); o.frequency.exponentialRampToValueAtTime(110, t + .6);
+  l.frequency.value = 18; lg.gain.value = 40; l.connect(lg).connect(o.frequency);
+  v.gain.setValueAtTime(.7, t); v.gain.exponentialRampToValueAtTime(.001, t + .7);
+  o.connect(v).connect(ac.destination); o.start(t); l.start(t); o.stop(t + .75); l.stop(t + .75);
+}
+function bocina() {
+  if (!sonido || !ac) return;
+  [0, .32].forEach(d => {
+    const t = ac.currentTime + d;
+    [330, 336, 165].forEach(f => {
+      const o = ac.createOscillator(), v = ac.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * .92, t + .25);
+      v.gain.setValueAtTime(.001, t); v.gain.linearRampToValueAtTime(.18, t + .02); v.gain.linearRampToValueAtTime(.001, t + .27);
+      o.connect(v).connect(ac.destination); o.start(t); o.stop(t + .3);
+    });
+  });
+}
+function fanfarriaFalsa() {
+  [523,659,784,1047,1319].forEach((f,i)=>{ tono(f,.18,'square',.22,i*.08); tono(f*2,.12,'triangle',.18,i*.08); });
+}
+function multitudOh() {
+  if (!sonido || !ac) return;
+  const t = ac.currentTime;
+  [180, 220, 260, 300].forEach((f,i) => {
+    const o = ac.createOscillator(), v = ac.createGain(), fl = ac.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * .7, t + 1.2);
+    fl.type = 'bandpass'; fl.frequency.value = 700; fl.Q.value = 2;
+    v.gain.setValueAtTime(.001, t); v.gain.linearRampToValueAtTime(.12, t + .15 + i*.03); v.gain.linearRampToValueAtTime(.001, t + 1.3);
+    o.connect(fl).connect(v).connect(ac.destination); o.start(t); o.stop(t + 1.35);
+  });
+}
+let musicaId = null;
+function musicaGiro(on) {
+  clearInterval(musicaId); musicaId = null;
+  if (!on) return;
+  const esc = [523,659,784,659,587,698,880,698,523,659,784,1047,988,784,659,587]; let k = 0;
+  musicaId = setInterval(() => { tono(esc[k % esc.length], .1, 'square', .12); if (k % 4 === 0) tono(131, .14, 'triangle', .35); k++; }, 115);
+}
+const FALLOS = [trombonTriste, () => { bocina(); setTimeout(boing, 650); }, () => { silbatoBaja(); setTimeout(bocina, 1100); }, () => { boing(); setTimeout(trombonTriste, 500); }];
+
+/* ---------- Partículas y efectos ---------- */
+const fx = document.getElementById('fx'), fg = fx.getContext('2d');
+let parts = [], fxCorriendo = false;
+function ajustarFx() { fx.width = innerWidth; fx.height = innerHeight; }
+addEventListener('resize', ajustarFx); ajustarFx();
+function confeti(n, x, y, colores, fuerza = 14) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = Math.random() * fuerza + 4;
+    parts.push({x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 6, g: .35, w: 6 + Math.random()*8, h: 4 + Math.random()*6, r: Math.random()*6, vr: (Math.random()-.5)*.4, c: colores[i % colores.length], vida: 90 + Math.random()*60, estrella: Math.random() < .3});
+  }
+  if (!fxCorriendo) { fxCorriendo = true; requestAnimationFrame(cicloFx); }
+}
+function cicloFx() {
+  fg.clearRect(0,0,fx.width,fx.height);
+  parts = parts.filter(p => p.vida > 0 && p.y < fx.height + 40);
+  for (const p of parts) {
+    p.vx *= .985; p.vy += p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vida--;
+    fg.save(); fg.globalAlpha = Math.min(1, p.vida / 40); fg.translate(p.x, p.y); fg.rotate(p.r); fg.fillStyle = p.c;
+    if (p.estrella) { fg.font = (p.w*2.4)+'px serif'; fg.fillText('✨', -p.w, p.w); } else fg.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    fg.restore();
+  }
+  if (parts.length) requestAnimationFrame(cicloFx); else { fxCorriendo = false; fg.clearRect(0,0,fx.width,fx.height); }
+}
+function centroRueda() { const b = document.getElementById('zonaRuleta').getBoundingClientRect(); return [b.left + b.width/2, b.top + b.height * .05]; }
+function lluviaEmojis(lista, n = 22) {
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement('div'); e.className = 'emoji';
+    e.textContent = lista[Math.floor(Math.random()*lista.length)];
+    e.style.left = Math.random() * 96 + 'vw';
+    e.style.fontSize = (30 + Math.random()*40) + 'px';
+    e.style.animationDuration = (2.2 + Math.random()*1.8) + 's';
+    e.style.animationDelay = (Math.random()*.9) + 's';
+    document.body.appendChild(e); setTimeout(() => e.remove(), 5000);
+  }
+}
+function destello() { const f = document.getElementById('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+function sello(txt) { const s = document.getElementById('sello'); s.textContent = txt; s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); }
+function sacudir() { document.body.classList.remove('sacudir'); void document.body.offsetWidth; document.body.classList.add('sacudir'); }
+const SELLOS = ['¡CASI!', '¡UY!', '¡NOOO!', '¡POR POCO!', '¡AY!', '¡RAYOS!'];
+const EMOJIS = ['😱','😭','🙈','💔','🤡','😩','🫣','🥲','💸','🍀','😵','🙃'];
+
+function fanfarriaInicio() { [523,659,784,1047].forEach((f,i)=>tono(f,.25,'triangle',.45,i*.11)); }
+
+/* ---------- Estado ---------- */
+const CLAVE = 'ruletaSuerteMat2026';
+let datos = JSON.parse(localStorage.getItem(CLAVE) || '{}');
+let jugador = null;    // {nombre, usados, hist}
+let llave = '';
+let rot = 0, girando = false;
+const $ = id => document.getElementById(id);
+
+function normalizar(t) { return t.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' '); }
+function guardar() { datos[llave] = jugador; localStorage.setItem(CLAVE, JSON.stringify(datos)); }
+function mostrar(id) { document.querySelectorAll('.pantalla').forEach(p => p.classList.toggle('activa', p.id === id)); }
+
+$('formNombre').onsubmit = e => {
+  e.preventDefault();
+  const nom = $('nombre').value.trim().replace(/\s+/g,' ');
+  if (nom.length < 3) { $('error').textContent = 'Escribe tu nombre para poder jugar.'; return; }
+  $('error').textContent = '';
+  activarAudio();
+  llave = normalizar(nom);
+  jugador = datos[llave] || {nombre: nom, usados: 0, hist: []};
+  if (jugador.usados >= MAX) { finalizar(); return; }
+  fanfarriaInicio();
+  $('nombreJugador').textContent = jugador.nombre;
+  $('mensaje').textContent = jugador.usados ? '¡Bienvenido de vuelta! Sigue probando tu suerte.' : '¡Pulsa GIRAR y prueba tu suerte!';
+  $('mensaje').className = '';
+  $('enVivo').innerHTML = '&nbsp;';
+  pintarIntentos();
+  mostrar('juego');
+};
+
+function pintarIntentos() {
+  const c = $('intentos'); c.innerHTML = '';
+  for (let i = 0; i < MAX; i++) { const b = document.createElement('i'); if (i < jugador.usados) b.className = 'usado'; c.appendChild(b); }
+  $('restantes').textContent = MAX - jugador.usados;
+  $('historial').innerHTML = jugador.hist.map((h,i) => `<span>Giro ${i+1}: Intenta de nuevo</span>`).join('');
+  $('btnGirar').disabled = jugador.usados >= MAX;
+}
+
+/* ---------- Giro (siempre termina en INTENTA DE NUEVO) ---------- */
+const puntero = $('puntero');
+function segEn(r) { const a = (((270 - r) % 360) + 360) % 360; return Math.floor(a / S); }
+function aplicar(r) { cv.style.transform = `rotate(${r}deg)`; }
+function marcarVivo(i) { const s = SEG[i]; $('enVivo').textContent = s.nom; $('enVivo').style.color = s.exo ? '#facc15' : (s.premio ? sombra(s.c, .35) : '#fda4af'); }
+
+let ultimoSeg = segEn(0);
+function animar(desde, hasta, dur, ease) {
+  return new Promise(res => {
+    const t0 = performance.now();
+    function paso(t) {
+      const p = Math.min(1, (t - t0) / dur), r = desde + (hasta - desde) * ease(p);
+      aplicar(r); rot = r;
+      const s = segEn(r);
+      if (s !== ultimoSeg) {
+        ultimoSeg = s; tic(); marcarVivo(s);
+        puntero.classList.remove('flick'); void puntero.offsetWidth; puntero.classList.add('flick');
+      }
+      p < 1 ? requestAnimationFrame(paso) : res();
+    }
+    requestAnimationFrame(paso);
+  });
+}
+const easeOut = p => 1 - Math.pow(1 - p, 4);
+const easeInOut = p => p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;
+const easeLento = p => 1 - Math.pow(1 - p, 2);
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const azar = (a, b) => a + Math.random() * (b - a);
+
+async function girar() {
+  if (girando || !jugador || jugador.usados >= MAX) return;
+  girando = true;
+  $('btnGirar').disabled = true;
+  jugador.usados++; jugador.hist.push('x'); guardar();   // se descuenta al empezar (recargar no regala giros)
+  $('mensaje').className = ''; $('mensaje').textContent = '¡Girando… girando…!';
+  $('zonaRuleta').classList.add('girando');
+  ruido(.5, .35); silbatoSube();
+  setTimeout(() => musicaGiro(true), 350);
+
+  const p = CEBOS[Math.floor(Math.random() * CEBOS.length)];   // premio que "casi" sale
+  const variante = Math.floor(Math.random() * 3);
+  let a1, a2 = null;
+  // a = ángulo de la rueda bajo el puntero. Al girar, a disminuye: se entra a un segmento por su borde (i+1)*S y se sale por i*S.
+  if (variante === 0) {        // se detiene dentro del premio… y avanza lentito hasta "Intenta de nuevo"
+    a1 = p * S + S * azar(.05, .12);
+    a2 = p * S - S * azar(.2, .35);
+  } else if (variante === 1) { // entra apenas al premio… y rebota hacia atrás
+    a1 = (p + 1) * S - S * azar(.08, .15);
+    a2 = (p + 1) * S + S * azar(.25, .4);
+  } else {                     // se frena justo en el borde, sin llegar al premio
+    a1 = (p + 1) * S + S * azar(.1, .2);
+    a2 = (p + 1) * S + S * azar(.02, .05);
+  }
+  const delta = (((270 - a1 - rot) % 360) + 360) % 360;
+  const destino = rot + 360 * Math.floor(azar(5, 8)) + delta;
+  setTimeout(() => musicaGiro(false), 3800);
+  await animar(rot, destino, azar(5200, 6600), easeOut);
+  musicaGiro(false);
+
+  // Suspenso
+  const sAct = segEn(rot);
+  const prem = SEG[p];
+  $('zonaRuleta').classList.add('brillo');
+  if (SEG[sAct].premio) {
+    marcarVivo(sAct); $('mensaje').textContent = '¿¿¿ ' + prem.nom.replace(/⭐/g,'').trim() + ' ???';
+    destello(); fanfarriaFalsa();
+    const [cx, cy] = centroRueda();
+    confeti(prem.exo ? 90 : 55, cx, cy, ['#fbbf24','#fde68a','#f472b6','#38bdf8','#34d399','#fff']);
+  } else { $('mensaje').textContent = '¡Se está frenando… se está frenando…!'; }
+  $('enVivo').classList.add('suspenso');
+  ruido(1.1, .55); suspensoSube(1.1);
+  await espera(variante === 2 ? 700 : 1100);
+  $('enVivo').classList.remove('suspenso');
+
+  const finR = rot + (a1 - a2);
+  if (variante === 0) silbatoBaja(); else if (variante === 1) boing(); else tono(160, .3, 'square', .3);
+  await animar(rot, finR, variante === 2 ? 900 : azar(1300, 1800), variante === 1 ? easeInOut : easeLento);
+
+  // Seguridad: debe quedar en "Intenta de nuevo"
+  if (SEG[segEn(rot)].premio) {
+    const s = segEn(rot), fix = rot + (((270 - (s * S - S * .5) - rot) % 360) + 360) % 360;
+    await animar(rot, fix, 600, easeInOut);
+  }
+  $('zonaRuleta').classList.remove('girando', 'brillo');
+  marcarVivo(segEn(rot));
+  FALLOS[Math.floor(Math.random() * FALLOS.length)]();
+  setTimeout(multitudOh, 250);
+  sello(SELLOS[Math.floor(Math.random() * SELLOS.length)]);
+  sacudir();
+  lluviaEmojis(EMOJIS);
+  const msg = FRASES[Math.floor(Math.random() * FRASES.length)](prem.nom.replace(/⭐/g,'').trim());
+  $('mensaje').textContent = '😩 ' + msg;
+  $('mensaje').className = 'malo';
+  pintarIntentos();
+  girando = false;
+
+  if (jugador.usados >= MAX) {
+    $('btnGirar').disabled = true;
+    await espera(2600);
+    finalizar();
+  } else $('btnGirar').disabled = false;
+}
+$('btnGirar').onclick = girar;
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && $('juego').classList.contains('activa')) { e.preventDefault(); girar(); }
+});
+
+function finalizar() {
+  $('nombreFin').textContent = jugador.nombre;
+  mostrar('fin');
+  if (sonido) [784,659,523,659,784,1047].forEach((f,i)=>tono(f,.3,'triangle',.4,i*.16));
+  confeti(140, innerWidth/2, innerHeight*.35, ['#fbbf24','#f472b6','#38bdf8','#34d399','#a78bfa','#fff'], 18);
+  lluviaEmojis(['🎉','👏','📐','➗','✨','🧮','💯','🎊'], 30);
+}
+$('btnSiguiente').onclick = () => {
+  jugador = null; llave = ''; $('nombre').value = '';
+  mostrar('inicio'); setTimeout(() => $('nombre').focus(), 50);
+};
+
+/* ---------- Arranque ---------- */
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(dibujar);
+dibujar();
+aplicar(rot);
+</script>
+</body>
+</html>
