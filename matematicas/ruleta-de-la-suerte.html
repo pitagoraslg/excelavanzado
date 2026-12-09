@@ -130,7 +130,7 @@
     <label for="nombre">✏️ Escribe tu nombre completo.</label>
     <input id="nombre" maxlength="40" placeholder="Nombre y apellido">
     <div id="error"></div>
-    <p class="nota">Tienes <b>10 giros</b>. ¡Que la suerte matemática te acompañe!</p>
+    <p class="nota">Tienes <b>5 giros</b>. ¡Que la suerte matemática te acompañe!</p>
     <div style="margin-top:22px"><button class="btn" type="submit">¡A JUGAR!</button></div>
   </form>
 </section>
@@ -152,7 +152,7 @@
     <h1 class="titulo">RULETA DE LA SUERTE<small>MATEMÁTICAS</small></h1>
     <div class="jugador">Jugador: <b id="nombreJugador"></b></div>
     <div class="intentos" id="intentos"></div>
-    <div class="contador">Giros restantes: <b id="restantes">10</b></div>
+    <div class="contador">Giros restantes: <b id="restantes">5</b></div>
     <div id="enVivo">&nbsp;</div>
     <div id="mensaje">¡Pulsa GIRAR y prueba tu suerte!</div>
     <button class="btn" id="btnGirar" type="button">🎡 GIRAR</button>
@@ -165,7 +165,7 @@
   <div class="candado">🔒</div>
   <h2>¡GRACIAS POR PARTICIPAR!</h2>
   <div class="nombreFin" id="nombreFin"></div>
-  <p>Usaste tus 10 giros. La ruleta quedó bloqueada para ti.<br>¡Ahora a demostrar lo que sabes en la evaluación! 📐✨</p>
+  <p>Usaste tus 5 giros. La ruleta quedó bloqueada para ti.<br>¡Ahora a demostrar lo que sabes en la evaluación! 📐✨</p>
   <button class="btn" id="btnSiguiente" type="button">SIGUIENTE PARTICIPANTE</button>
 </section>
 
@@ -176,7 +176,7 @@
 
 <script>
 /* ---------- Datos ---------- */
-const MAX = 10;
+const MAX = 5;
 const SEG = [
   {a:'10', b:'PUNTOS', nom:'10 PUNTOS', c:'#16a34a', premio:true},
   {a:'INTENTA', b:'DE NUEVO', nom:'INTENTA DE NUEVO', c:'#e11d48'},
@@ -190,20 +190,12 @@ const SEG = [
   {a:'INTENTA', b:'DE NUEVO', nom:'INTENTA DE NUEVO', c:'#be123c'}
 ];
 const N = SEG.length, S = 360 / N;
-// Premios hacia los que "casi" cae (peso: más veces cerca de la exoneración y 25 puntos)
-const CEBOS = [4,4,4,4,6,6,6,2,2,0,8];
-
 const FRASES = [
-  p => `¡Uy! Por un pelito… casi ${p}.`,
-  p => `¡Casi, casi! ${p} se escapó.`,
-  p => `¡Noooo! Estuvo rozando ${p}.`,
-  p => `¡Faltó un milímetro para ${p}!`,
-  p => `¡La ruleta está traviesa hoy!`,
-  p => `¡Ni Pitágoras lo hubiera calculado!`,
-  p => `¡${p} te guiñó el ojo y se fue!`,
-  p => `¡Ay! La suerte está calentando…`,
-  p => `¡Tan cerca de ${p}! Sigue intentando.`,
-  p => `¡Esa estuvo cerquísima!`
+  '¡Intenta de nuevo!',
+  '¡Esta vez no fue! Gira otra vez.',
+  '¡Sigue intentando!',
+  '¡La próxima puede ser la tuya!',
+  '¡Otra vez será! Dale de nuevo.'
 ];
 
 /* ---------- Símbolos flotantes ---------- */
@@ -428,7 +420,7 @@ const EMOJIS = ['😱','😭','🙈','💔','🤡','😩','🫣','🥲','💸','
 function fanfarriaInicio() { [523,659,784,1047].forEach((f,i)=>tono(f,.25,'triangle',.45,i*.11)); }
 
 /* ---------- Estado ---------- */
-const CLAVE = 'ruletaSuerteMat2026';
+const CLAVE = 'ruletaSuerteMat2026-5giros';
 let datos = JSON.parse(localStorage.getItem(CLAVE) || '{}');
 let jugador = null;    // {nombre, usados, hist}
 let llave = '';
@@ -504,59 +496,21 @@ async function girar() {
   ruido(.5, .35); silbatoSube();
   setTimeout(() => musicaGiro(true), 350);
 
-  const p = CEBOS[Math.floor(Math.random() * CEBOS.length)];   // premio que "casi" sale
-  const variante = Math.floor(Math.random() * 3);
-  let a1, a2 = null;
-  // a = ángulo de la rueda bajo el puntero. Al girar, a disminuye: se entra a un segmento por su borde (i+1)*S y se sale por i*S.
-  if (variante === 0) {        // se detiene dentro del premio… y avanza lentito hasta "Intenta de nuevo"
-    a1 = p * S + S * azar(.05, .12);
-    a2 = p * S - S * azar(.2, .35);
-  } else if (variante === 1) { // entra apenas al premio… y rebota hacia atrás
-    a1 = (p + 1) * S - S * azar(.08, .15);
-    a2 = (p + 1) * S + S * azar(.25, .4);
-  } else {                     // se frena justo en el borde, sin llegar al premio
-    a1 = (p + 1) * S + S * azar(.1, .2);
-    a2 = (p + 1) * S + S * azar(.02, .05);
-  }
-  const delta = (((270 - a1 - rot) % 360) + 360) % 360;
+  // Siempre cae en una casilla "Intenta de nuevo" (índices impares), en un punto al azar dentro de ella
+  const intenta = SEG.map((s, i) => s.premio ? -1 : i).filter(i => i >= 0);
+  const k = intenta[Math.floor(Math.random() * intenta.length)];
+  const a = k * S + S * azar(.18, .82);
+  const delta = (((270 - a - rot) % 360) + 360) % 360;
   const destino = rot + 360 * Math.floor(azar(5, 8)) + delta;
-  setTimeout(() => musicaGiro(false), 3800);
-  await animar(rot, destino, azar(5200, 6600), easeOut);
+  const dur = azar(5200, 6600);
+  setTimeout(() => musicaGiro(false), dur * .6);
+  await animar(rot, destino, dur, easeOut);
   musicaGiro(false);
 
-  // Suspenso
-  const sAct = segEn(rot);
-  const prem = SEG[p];
-  $('zonaRuleta').classList.add('brillo');
-  if (SEG[sAct].premio) {
-    marcarVivo(sAct); $('mensaje').textContent = '¿¿¿ ' + prem.nom.replace(/⭐/g,'').trim() + ' ???';
-    destello(); fanfarriaFalsa();
-    const [cx, cy] = centroRueda();
-    confeti(prem.exo ? 90 : 55, cx, cy, ['#fbbf24','#fde68a','#f472b6','#38bdf8','#34d399','#fff']);
-  } else { $('mensaje').textContent = '¡Se está frenando… se está frenando…!'; }
-  $('enVivo').classList.add('suspenso');
-  ruido(1.1, .55); suspensoSube(1.1);
-  await espera(variante === 2 ? 700 : 1100);
-  $('enVivo').classList.remove('suspenso');
-
-  const finR = rot + (a1 - a2);
-  if (variante === 0) silbatoBaja(); else if (variante === 1) boing(); else tono(160, .3, 'square', .3);
-  await animar(rot, finR, variante === 2 ? 900 : azar(1300, 1800), variante === 1 ? easeInOut : easeLento);
-
-  // Seguridad: debe quedar en "Intenta de nuevo"
-  if (SEG[segEn(rot)].premio) {
-    const s = segEn(rot), fix = rot + (((270 - (s * S - S * .5) - rot) % 360) + 360) % 360;
-    await animar(rot, fix, 600, easeInOut);
-  }
-  $('zonaRuleta').classList.remove('girando', 'brillo');
+  $('zonaRuleta').classList.remove('girando');
   marcarVivo(segEn(rot));
-  FALLOS[Math.floor(Math.random() * FALLOS.length)]();
-  setTimeout(multitudOh, 250);
-  sello(SELLOS[Math.floor(Math.random() * SELLOS.length)]);
-  sacudir();
-  lluviaEmojis(EMOJIS);
-  const msg = FRASES[Math.floor(Math.random() * FRASES.length)](prem.nom.replace(/⭐/g,'').trim());
-  $('mensaje').textContent = '😩 ' + msg;
+  trombonTriste();
+  $('mensaje').textContent = FRASES[Math.floor(Math.random() * FRASES.length)];
   $('mensaje').className = 'malo';
   pintarIntentos();
   girando = false;
