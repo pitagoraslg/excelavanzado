@@ -15,19 +15,24 @@
   #simbolos{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
   #simbolos span{position:absolute;bottom:-60px;font-family:'Bungee',cursive;opacity:.13;animation:subir linear infinite}
   @keyframes subir{to{transform:translateY(-120vh) rotate(360deg)}}
-  .pantalla{position:relative;z-index:1;display:none;width:100%;height:100vh;height:100dvh}
+  .pantalla{position:relative;z-index:1;display:none;width:100%;height:100vh;height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:70px !important}
   .pantalla.activa{display:flex}
   .titulo{font-family:'Bungee',cursive;text-align:center;line-height:1.02;background:linear-gradient(180deg,#fff7c2 0%,#fbbf24 45%,#f97316 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #7c2d12) drop-shadow(0 0 22px rgba(251,191,36,.45))}
   .titulo small{display:block;font-size:.62em;background:linear-gradient(180deg,#a5f3fc,#38bdf8 60%,#6366f1);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #1e1b4b)}
-  .credito{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:clamp(11px,1.3vw,14px);opacity:.7;z-index:2;pointer-events:none}
+  .credito{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:12;pointer-events:none;white-space:nowrap;font-weight:800;font-size:clamp(13px,1.7vw,20px);color:#fff;background:linear-gradient(90deg,rgba(124,45,18,.92),rgba(30,27,75,.92));border:2px solid #fbbf24;border-radius:999px;padding:.4em 1.2em;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 18px rgba(251,191,36,.35)}
+  .credito b{color:#fde68a;font-weight:900}
+  @media (max-width:420px){.credito{font-size:12px;padding:.35em .9em}}
   /* Botón sonido */
   #btnSonido{position:fixed;top:12px;right:12px;z-index:20;border:2px solid rgba(255,255,255,.35);background:rgba(15,23,42,.65);color:#fff;font:800 clamp(13px,1.5vw,17px) 'Nunito';padding:.5em 1em;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
   #btnSonido.off{border-color:var(--oro);color:var(--oro);animation:latido 1.2s infinite}
   @keyframes latido{50%{transform:scale(1.07)}}
 
   /* INICIO */
-  #inicio{flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.5vh,40px);padding:24px}
-  #inicio .titulo{font-size:clamp(38px,7.2vw,104px)}
+  #inicio>:first-child,#fin>:first-child{margin-top:auto}
+  #inicio>:last-child,#fin>:last-child{margin-bottom:auto}
+  #inicio{flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(18px,3.5vh,40px);padding:24px}
+  #inicio .titulo{font-size:clamp(34px,min(7.2vw,10.5vh),104px)}
+  @media (max-height:760px) and (orientation:landscape){.tarjeta{padding:18px 28px}.tarjeta label{margin-bottom:8px}.tarjeta .nota{margin-top:8px}.tarjeta>div{margin-top:12px!important}#inicio{gap:14px}}
   .tarjeta{background:rgba(15,23,42,.72);border:3px solid rgba(251,191,36,.55);border-radius:28px;padding:clamp(20px,3.5vw,40px);width:min(640px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 0 40px rgba(251,191,36,.08);text-align:center}
   .tarjeta label{display:block;font-weight:900;font-size:clamp(20px,2.6vw,30px);margin-bottom:14px}
   .tarjeta input{width:100%;font:800 clamp(22px,2.8vw,32px) 'Nunito';padding:.55em .8em;border-radius:16px;border:3px solid #6366f1;background:#0f172a;color:#fff;text-align:center;outline:none}
@@ -42,9 +47,9 @@
   .premios span{padding:.35em .9em;border-radius:999px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3)}
 
   /* JUEGO */
-  #juego{align-items:center;justify-content:center;gap:clamp(16px,3vw,56px);padding:clamp(52px,6vh,70px) clamp(12px,3vw,40px) 34px}
+  #juego{align-items:flex-start;justify-content:center;gap:clamp(16px,3vw,56px);padding:clamp(60px,9vh,80px) clamp(12px,3vw,40px) 34px}
   .zonaRuleta{position:relative;flex:0 0 auto;width:var(--tam);height:var(--tam)}
-  :root{--tam:min(84vh,52vw)}
+  :root{--tam:min(84vh,calc(100vh - 150px),52vw)}
   #ruedaCanvas{width:100%;height:100%;border-radius:50%;display:block;will-change:transform}
   .aro{position:absolute;inset:-3.2%;border-radius:50%;background:radial-gradient(circle,transparent 66%,#7c2d12 66.5%,#f59e0b 69%,#fde68a 71%,#b45309 73%);pointer-events:none}
   .foco{position:absolute;width:3.2%;height:3.2%;border-radius:50%;background:#fff7c2;box-shadow:0 0 10px 3px #fbbf24;transform:translate(-50%,-50%);animation:parpadeo .8s infinite}
@@ -57,7 +62,9 @@
   @keyframes flick{40%{transform:translateX(-50%) rotate(-22deg)}}
 
   .panel{flex:1 1 0;max-width:640px;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,22px);text-align:center;min-width:0}
-  .panel .titulo{font-size:clamp(26px,3.6vw,56px)}
+  .panel .titulo{font-size:clamp(24px,min(3.6vw,6.5vh),56px)}
+  #juego>.zonaRuleta,#juego>.panel{margin-top:auto;margin-bottom:auto}
+  .historial{display:none!important}
   .jugador{font-size:clamp(20px,2.6vw,34px);font-weight:900}
   .jugador b{color:var(--oro)}
   .intentos{display:flex;gap:clamp(5px,.8vw,10px);flex-wrap:wrap;justify-content:center}
@@ -69,14 +76,14 @@
   #enVivo.suspenso{animation:suspenso .25s infinite alternate}
   @keyframes suspenso{to{transform:scale(1.12);text-shadow:0 0 30px currentColor}}
   #mensaje{font-size:clamp(20px,2.7vw,38px);font-weight:900;min-height:2.6em;display:flex;align-items:center;justify-content:center;line-height:1.15}
-  #mensaje.malo{color:#fda4af;animation:temblor .5s}
+  #mensaje.malo{color:#fde68a}
   @keyframes temblor{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
   #btnGirar{font-size:clamp(26px,3.6vw,52px)}
   .historial{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:100%}
   .historial span{font-size:clamp(12px,1.4vw,16px);font-weight:800;background:rgba(244,63,94,.18);border:2px solid rgba(244,63,94,.6);padding:.15em .6em;border-radius:999px}
 
   /* FIN */
-  #fin{flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,34px);padding:24px;text-align:center}
+  #fin{flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(14px,3vh,34px);padding:24px;text-align:center}
   #fin .candado{font-size:clamp(70px,12vw,150px);animation:balanceo 2s ease-in-out infinite}
   @keyframes balanceo{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
   #fin h2{font-family:'Bungee',cursive;font-size:clamp(34px,6vw,86px);line-height:1.05;background:linear-gradient(180deg,#fff7c2,#fbbf24 50%,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #7c2d12)}
@@ -108,7 +115,7 @@
     .zonaRuleta{margin-top:4%}
   }
   @media (max-height:560px) and (orientation:landscape){
-    :root{--tam:min(80vh,46vw)}
+    :root{--tam:min(calc(100vh - 140px),46vw)}
     .panel .titulo{font-size:24px}
   }
 </style>
@@ -172,7 +179,7 @@
 <canvas id="fx"></canvas>
 <div id="flash"></div>
 <div id="sello">¡CASI!</div>
-<div class="credito">Juego desarrollado por: Jarlin Figueroa, M.A.</div>
+<div class="credito">🎮 Juego desarrollado por: <b>Jarlin Figueroa, M.A.</b></div>
 
 <script>
 /* ---------- Datos ---------- */
@@ -417,6 +424,9 @@ function sacudir() { document.body.classList.remove('sacudir'); void document.bo
 const SELLOS = ['¡CASI!', '¡UY!', '¡NOOO!', '¡POR POCO!', '¡AY!', '¡RAYOS!'];
 const EMOJIS = ['😱','😭','🙈','💔','🤡','😩','🫣','🥲','💸','🍀','😵','🙃'];
 
+function timbre() {   // campanita neutral al detenerse
+  [[659,0],[523,.18]].forEach(([f,d]) => { tono(f, .6, 'sine', .45, d); tono(f*2, .35, 'triangle', .12, d); });
+}
 function fanfarriaInicio() { [523,659,784,1047].forEach((f,i)=>tono(f,.25,'triangle',.45,i*.11)); }
 
 /* ---------- Estado ---------- */
@@ -509,7 +519,7 @@ async function girar() {
 
   $('zonaRuleta').classList.remove('girando');
   marcarVivo(segEn(rot));
-  trombonTriste();
+  timbre();
   $('mensaje').textContent = FRASES[Math.floor(Math.random() * FRASES.length)];
   $('mensaje').className = 'malo';
   pintarIntentos();
