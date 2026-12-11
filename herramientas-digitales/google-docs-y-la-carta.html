@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Documentos de Google y la carta.</title>
+<link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/6/66/Google_Docs_2020_Logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clase de secundaria, cercana y práctica; se proyecta con sonido
+   IDEA: del procesador de texto a Google Docs (con sus menús reales) y de ahí a la carta que van a escribir
+   COLOUR and TYPE: tema claro del curso (azul marino, cielo) con el azul de Documentos como acento; Fredoka + Nunito
+   LAYOUT: simuladores de Docs + panel explicativo, láminas llenas a pantalla completa */
+:root{color-scheme:light;--bg:#F3F7FE;--p1:#FFFFFF;--p2:#EAF1FD;--line:#D3E0F5;--ink:#12246B;--mute:#4A5B85;
+ --b:#1A73E8;--s:#4FB3F6;--g:#1FA463;--y:#F5B700;--r:#E5484D;--dk:#4285F4;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Fredoka,Arial,sans-serif;line-height:1.08;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(28px,3.4vw,46px)}h3{font-size:21px;margin-bottom:6px;font-weight:600}
+p{margin:0 0 12px}
+[hidden]{display:none!important}
+.deck{position:fixed;inset:0 0 68px 0;perspective:1400px}
+.slide{position:absolute;inset:0;overflow-y:auto;visibility:hidden;opacity:0;background:var(--bg)}
+.slide.on{visibility:visible;opacity:1;animation:inF .75s cubic-bezier(.2,.8,.2,1)}
+.slide.on.back{animation:inB .75s cubic-bezier(.2,.8,.2,1)}
+@keyframes inF{from{transform:translateX(9%) rotateY(-10deg) scale(.96);opacity:0}to{transform:none;opacity:1}}
+@keyframes inB{from{transform:translateX(-9%) rotateY(10deg) scale(.96);opacity:0}to{transform:none;opacity:1}}
+/* transición: un sobre vuela por la pantalla */
+#fly{position:fixed;z-index:25;width:84px;height:60px;left:-120px;top:40%;pointer-events:none;opacity:0}
+#fly.go{animation:fl 1s cubic-bezier(.4,0,.3,1)}#fly.goB{animation:flB 1s cubic-bezier(.4,0,.3,1)}
+@keyframes fl{0%{left:-110px;top:70%;opacity:1;transform:rotate(-20deg)}50%{left:50%;top:22%;transform:rotate(8deg) scale(1.2)}100%{left:110%;top:8%;opacity:1;transform:rotate(20deg)}}
+@keyframes flB{0%{left:110%;top:70%;opacity:1;transform:rotate(20deg)}50%{left:45%;top:22%;transform:rotate(-8deg) scale(1.2)}100%{left:-120px;top:8%;opacity:1;transform:rotate(-20deg)}}
+.hd{padding:18px max(4vw,16px) 12px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#4285F41f,#4FB3F612 45%,transparent 75%)}
+.hd small{color:var(--mute);font-size:15px;font-weight:600}
+.body{padding:clamp(16px,2.4vw,32px) max(4vw,16px);max-width:1280px;margin:0 auto}
+.lead{font-size:clamp(18px,1.6vw,22px);color:var(--mute);margin:0 0 16px}
+.lead b{color:var(--ink)}
+.two{display:grid;gap:26px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.two.w{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.two.n{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.two.d{grid-template-columns:minmax(0,1.4fr) minmax(0,.75fr)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.panel{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 4px 16px #12246b0d}
+.btn{font:800 16px Nunito,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--b);background:var(--b);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:#fff;color:var(--b)}
+.btn.g{background:var(--g);border-color:var(--g)}.btn.y{background:var(--y);border-color:var(--y);color:#3b2a00}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+input[type=text],input:not([type]){font:700 18px Nunito;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.rv{opacity:0;transform:translateY(18px)}
+.slide.on .rv{animation:up .6s cubic-bezier(.2,.9,.3,1.2) forwards;animation-delay:calc(var(--i,0)*100ms + 280ms)}
+@keyframes up{to{opacity:1;transform:none}}
+.ph{position:relative;margin:0;border-radius:18px;overflow:hidden;border:3px solid #fff;background:#cfdcf3;aspect-ratio:16/9;box-shadow:0 10px 30px #12246b26}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.slide.on .ph img{animation:kb 16s ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;font-size:11px;color:#fff;background:linear-gradient(transparent,#000a);text-align:right}
+.ph .lbl{position:absolute;left:12px;top:12px;font:700 14px Nunito;background:#12246bdd;color:#fff;padding:4px 12px;border-radius:20px;z-index:2}
+.ph.noimg{display:grid;place-items:center;background:linear-gradient(135deg,#dfe9fb,#c4d6f6)}
+.ph.noimg img{display:none}.ph.noimg::before{content:"🖼️";font-size:60px;opacity:.5}
+.toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-150%);background:var(--ink);color:#fff;font:700 18px Nunito;padding:12px 22px;border-radius:14px;z-index:40;transition:transform .35s cubic-bezier(.3,1.4,.5,1);box-shadow:0 10px 30px #0004;visibility:hidden}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.warn{border-left:6px solid var(--y);background:#fff6dc;border-radius:12px;padding:12px 16px;color:#5a4300;font-weight:600}
+.good{border-left:6px solid var(--g);background:#eafaee;border-radius:12px;padding:12px 16px;color:#14532d;font-weight:600}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #f5b70066;transform:scale(1.03)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+/* tarjetas volteables */
+.flip{perspective:900px;min-height:150px;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
+.flip .in{position:relative;min-height:150px;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .fr,.flip .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.flip .fr{background:#fff;border:2px solid var(--line);box-shadow:0 4px 14px #12246b10}
+.flip .fr .ico{font-size:36px;line-height:1}
+.flip .fr small{color:var(--mute);font-size:13px;font-weight:700}
+.flip .bk{background:linear-gradient(135deg,#4285F4,#12246B);color:#fff;transform:rotateY(180deg);font-size:17px}
+/* pasos */
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:9px 14px;font-weight:700;transition:all .3s}
+.steps li::before{counter-increment:s;content:counter(s);width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--p2);font:700 18px Fredoka}
+.steps li.on{border-color:var(--b);background:#e8f0fe;transform:translateX(6px)}.steps li.on::before{background:var(--b);color:#fff}
+.steps li.done{border-color:#1fa46388;background:#f0fbf2}.steps li.done::before{content:"✓";background:var(--g);color:#fff}
+/* juego de preguntas */
+.sit{font:600 clamp(20px,2vw,30px) Fredoka,Arial,sans-serif;min-height:3.2em;display:grid;place-items:center;text-align:center;background:#fff;border:3px solid var(--line);border-radius:18px;padding:16px;transition:border-color .3s,background .3s}
+.sit.ok{border-color:var(--g);background:#ecfaef}.sit.no{border-color:var(--r);background:#fdeeee;animation:shake .4s}
+.ans{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.ans button{min-height:58px;font:600 19px Fredoka,Arial,sans-serif;border-radius:14px;border:3px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;padding:8px 12px;display:flex;gap:8px;align-items:center;justify-content:center;text-align:center}
+.ans button.ok{border-color:var(--g);background:#dff6e4}.ans button.no{border-color:var(--r);background:#fde3e3}
+.fbk{min-height:2.4em;margin-top:10px;color:var(--mute);font-weight:700}
+.score{font:800 16px Nunito;color:#fff;background:var(--g);padding:4px 12px;border-radius:20px}
+.prog-q{display:flex;gap:4px;margin-bottom:10px}.prog-q i{flex:1;height:8px;border-radius:4px;background:var(--line)}.prog-q i.ok{background:var(--g)}.prog-q i.no{background:var(--r)}
+/* leyenda numerada */
+.legend{display:grid;gap:6px}
+.legend button{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:7px 12px;cursor:pointer;font:700 15px Nunito;color:var(--ink);transition:all .2s}
+.legend button b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--p2);flex:none;font:700 15px Fredoka}
+.legend button.on{border-color:var(--b);background:#e8f0fe;transform:translateX(5px)}.legend button.on b{background:var(--b);color:#fff}
+.legend button.seen:not(.on) b{background:#4285f455}
+.legend.cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+.expl{min-height:5em;margin-top:12px}
+.hot{outline:4px solid var(--y)!important;outline-offset:2px;border-radius:8px;animation:pulse 1.1s infinite;position:relative;z-index:2}
+/* línea de tiempo */
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:relative;margin:6px 0 14px}
+.tl::before{content:"";position:absolute;left:10%;right:10%;top:26px;height:4px;background:var(--line);border-radius:2px}
+.tl button{position:relative;background:none;border:0;cursor:pointer;font:800 15px Nunito;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;text-align:center}
+.tl button span{width:52px;height:52px;border-radius:50%;background:#fff;border:3px solid var(--line);display:grid;place-items:center;font-size:24px;transition:all .3s}
+.tl button small{font-weight:700;font-size:13px}
+.tl button.on{color:var(--b)}.tl button.on span{border-color:var(--b);background:var(--b);transform:scale(1.15);box-shadow:0 0 0 6px #1a73e822}
+/* opciones del mercado */
+.apps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.app{border:3px solid var(--line);background:#fff;border-radius:18px;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;font:700 16px Fredoka;color:var(--ink);transition:all .25s;text-align:center}
+.app img,.app .bd{width:64px;height:64px;object-fit:contain}
+.app .bd{border-radius:14px;display:grid;place-items:center;color:#fff;font:700 34px Fredoka}
+.app:hover{transform:translateY(-4px)}
+.app.on{border-color:var(--b);background:#e8f0fe;box-shadow:0 10px 24px #1a73e833;transform:translateY(-6px)}
+.app.us{position:relative}.app.us::after{content:"La usaremos";position:absolute;top:-12px;right:-6px;background:var(--y);color:#3b2a00;font:800 12px Nunito;padding:2px 8px;border-radius:10px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.facts div{background:var(--p2);border-radius:12px;padding:10px 12px;font-weight:700}
+.facts small{display:block;color:var(--mute);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+/* ===== Documentos de Google simulado ===== */
+.gd{background:#f9fbfd;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 14px 40px #12246b22;font:14px/1.4 Arial,"Segoe UI",sans-serif;color:#1f1f1f;position:relative;user-select:none}
+.gd .bar{display:flex;align-items:center;gap:8px;background:#e9eef8;padding:7px 12px}
+.gd .bar i{width:11px;height:11px;border-radius:50%;background:#ff6159;flex:none}.gd .bar i+i{background:#ffbd2e}.gd .bar i+i+i{background:#28c941}
+.gd .bar .url{flex:1;background:#fff;border-radius:16px;padding:3px 12px;font:500 13px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd .t1{display:flex;align-items:center;gap:8px;padding:8px 12px 2px}
+.gd .lg{width:28px;height:38px;object-fit:contain;flex:none}
+.gd .tt{flex:1;display:flex;flex-direction:column;min-width:0}
+.gd .nm{display:flex;align-items:center;gap:8px;font-size:18px;white-space:nowrap}
+.gd .nm .n{padding:0 4px;border-radius:4px;border:1px solid transparent;overflow:hidden;text-overflow:ellipsis}
+.gd .nm{flex-wrap:wrap}.gd .nm input{font:18px Arial;border:2px solid var(--b);border-radius:4px;padding:0 4px;width:170px;color:#1f1f1f}
+.gd .nm .ic{color:#444;font-size:15px}
+.gd .mn{display:flex;flex-wrap:wrap;gap:0;font-size:14px;margin-left:-4px}
+.gd .mn span{padding:2px 7px;border-radius:4px;cursor:pointer}
+.gd .mn span:hover,.gd .mn span.open{background:#e3e7ee}
+.gd .rt{display:flex;align-items:center;gap:8px;flex:none}
+.gd .rt .ri{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:17px;color:#444}
+.gd .shb{background:#c2e7ff;color:#001d35;border-radius:20px;padding:9px 18px;font-weight:700;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.gd .av{width:32px;height:32px;border-radius:50%;background:#7B5CE0;color:#fff;display:grid;place-items:center;font-weight:700}
+.gd .tb{margin:6px 10px 4px;background:#edf2fa;border-radius:24px;padding:4px 10px;display:flex;align-items:center;gap:1px;flex-wrap:wrap;min-height:40px}
+.gd .tb button{border:0;background:none;min-width:30px;height:30px;border-radius:4px;font:700 15px Arial;color:#444;cursor:pointer;display:inline-grid;place-items:center;padding:0 4px}
+.gd .tb button:hover{background:#dde3ea}.gd .tb button.on{background:#d3e3fd;color:#0b57d0}
+.gd .tb .sep{width:1px;height:20px;background:#c7c7c7;margin:0 5px}
+.gd .tb .dd{padding:3px 6px;border-radius:4px;font-size:14px;white-space:nowrap;color:#333}
+.gd .tb select{font:14px Arial;border:0;background:transparent;color:#333;padding:3px 2px;border-radius:4px;cursor:pointer;max-width:150px}
+.gd .tb .sz{border:1px solid #747775;border-radius:4px;min-width:34px;text-align:center;font-size:14px;padding:2px 4px;background:#fff}
+.gd .tb .colbar{display:block;height:4px;width:16px;margin-top:-4px}
+.gd .ruler{height:20px;margin:2px auto 0;width:min(86%,620px);background:#fff;border:1px solid #dadce0;position:relative;overflow:hidden}
+.gd .ruler::before{content:"";position:absolute;left:12%;right:12%;bottom:0;height:7px;background:repeating-linear-gradient(90deg,#9aa0a6 0 1px,transparent 1px 10px)}
+.gd .ruler{background:linear-gradient(90deg,#e8eaed 12%,#fff 12% 88%,#e8eaed 88%)}
+.gd .cv{display:grid;grid-template-columns:120px minmax(0,1fr) 40px;gap:8px;padding:10px 10px 0;background:#f9fbfd}
+.gd .ol{font-size:12px;color:#444;padding-top:6px}
+.gd .ol b{display:block;font-size:12px;margin-bottom:6px}
+.gd .ol div{padding:3px 6px;border-radius:12px;color:#0b57d0}
+.gd .sd{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:8px;font-size:17px;color:#444}
+.gd .pg{background:#fff;min-height:260px;box-shadow:0 1px 3px #0002,0 4px 8px #0001;padding:30px 44px;font:11pt/1.5 Arial,sans-serif;color:#000;position:relative}
+.gd .pg p{margin:0 0 10px;padding:2px 4px;border-radius:3px;cursor:text;transition:background .2s}
+.gd .pg p.sel{background:#c8dafc}
+.gd .pg p.ok{box-shadow:inset 3px 0 0 var(--g)}
+.caret{display:inline-block;width:2px;height:1.1em;background:#000;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.gd .menu{position:absolute;z-index:5;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:6px;box-shadow:0 2px 6px #0003,0 8px 24px #0002;padding:6px 0;min-width:300px;animation:pop .2s;transform-origin:top left;font-size:14px}
+.gd .menu div{display:flex;gap:10px;align-items:center;padding:6px 16px 6px 14px;cursor:pointer;white-space:nowrap}
+.gd .menu div i{font-style:normal;width:20px;text-align:center;color:#444;flex:none}
+.gd .menu div span{flex:1}
+.gd .menu div em{font-style:normal;color:#5f6368;font-size:13px}
+.gd .menu div:hover,.gd .menu div.pk{background:#eef1f6}
+.gd .menu hr{border:0;border-top:1px solid #e3e3e3;margin:5px 0}
+.gd .pal{position:absolute;z-index:6;background:#fff;border-radius:8px;box-shadow:0 4px 16px #0003;padding:8px;display:grid;grid-template-columns:repeat(4,26px);gap:6px;animation:pop .2s}
+.gd .pal button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;cursor:pointer}
+.mcount{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mcount span{font:800 13px Nunito;padding:4px 10px;border-radius:12px;background:var(--p2);color:var(--mute)}
+.mcount span.v{background:#d3e3fd;color:#0b57d0}
+/* crear documento */
+.nw{background:#fff;border-radius:16px;box-shadow:0 14px 40px #12246b22;border:1px solid var(--line);overflow:hidden;position:relative;min-height:330px}
+.nw .dm{position:absolute;left:18px;top:62px;background:#fff;border-radius:10px;box-shadow:0 6px 24px #0003;padding:6px 0;min-width:270px;z-index:3;animation:pop .25s;transform-origin:top left}
+.nw .dm div{display:flex;gap:12px;align-items:center;padding:8px 16px;font:600 15px Nunito;cursor:pointer;color:#1f1f1f}
+.nw .dm div:hover{background:#f0f4f9}.nw .dm hr{border:0;border-top:1px solid #e6e9ef;margin:4px 0}
+.nw .dm img{width:20px;height:20px}
+.nw .sub{left:250px;top:180px}
+/* carta */
+.sheet{background:#fff;border-radius:6px;box-shadow:0 2px 4px #0002,0 14px 34px #12246b22;padding:clamp(18px,2.4vw,38px) clamp(20px,3vw,50px);font:clamp(14px,1.05vw,18px)/1.5 Georgia,"Times New Roman",serif;color:#1d1d1d;position:relative}
+.sheet .pt{padding:4px 8px;border-radius:8px;transition:all .3s;margin:0 0 8px;border:2px solid transparent;position:relative}
+.sheet .pt.r{text-align:right}
+.sheet .pt.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,#fff)}
+.sheet .pt.on::after{content:attr(data-n);position:absolute;left:-14px;top:-12px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font:700 14px Fredoka;display:grid;place-items:center}
+.sheet .tag{display:inline-block;font:800 12px Nunito;color:#fff;background:var(--c);padding:1px 8px;border-radius:8px;margin-left:6px;vertical-align:2px}
+.sheet .fm{border-top:1px solid #555;display:inline-block;padding-top:2px;margin-top:22px}
+.lg2 button b{color:#fff}
+/* armar la carta */
+.pcs{display:grid;gap:8px}
+.pcs button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font:600 clamp(14px,1vw,17px) Georgia,serif;color:var(--ink);cursor:pointer;transition:all .25s}
+.pcs button:hover{border-color:var(--b);transform:translateX(4px)}
+.pcs button.no{border-color:var(--r);background:#fde3e3;animation:shake .4s}
+.pcs button.gone{display:none}
+.slot{border:2px dashed #c9d4ea;border-radius:8px;padding:4px 8px;margin:0 0 7px;color:#9aa6c4;font:700 13px Nunito;min-height:30px;display:flex;align-items:center}
+.slot.f{border:2px solid transparent;color:#1d1d1d;font:inherit;animation:pop .35s cubic-bezier(.3,1.5,.5,1);background:#f0fbf2}
+.slot.r.f{justify-content:flex-end}
+/* comunicación */
+.com{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;position:relative}
+.com .who{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 8px;font-weight:800}
+.com .who span{display:block;font-size:44px;line-height:1.1}
+.com .who small{display:block;color:var(--mute);font-weight:700;font-size:13px}
+.com .road{width:clamp(90px,12vw,200px);height:60px;position:relative}
+.com .road::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:4px dashed var(--line)}
+.com .env{position:absolute;left:0;top:8px;font-size:38px;transition:left 1.3s cubic-bezier(.5,0,.3,1)}
+.com .env.go{left:calc(100% - 44px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{border:2px solid var(--line);background:#fff;border-radius:22px;padding:6px 14px;font:700 16px Nunito;color:var(--ink);cursor:pointer;transition:all .2s}
+.chips button.on{background:var(--b);border-color:var(--b);color:#fff}
+/* formal / informal */
+.fi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fi .panel h3{display:flex;gap:8px;align-items:center}
+.fi ul{margin:0;padding-left:20px;font-weight:600}
+.fi .ex{font:italic 15px Georgia,serif;background:var(--p2);border-radius:10px;padding:8px 10px;margin-top:8px}
+/* misión */
+.mis{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.mis li{display:flex;gap:12px;align-items:center;background:#ffffff14;border:2px solid #ffffff33;border-radius:14px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:clamp(15px,1.1vw,19px);transition:all .3s}
+.mis li b{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid #ffffff66;display:grid;place-items:center}
+.mis li small{display:block;color:#c9d7ff;font-weight:700;font-size:.82em}
+.mis li.on{background:#1fa46344;border-color:#8BE0B2}.mis li.on b{background:var(--g);border-color:var(--g)}
+.mbar{height:12px;border-radius:6px;background:#ffffff22;overflow:hidden;margin-top:10px}.mbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--y));transition:width .5s}
+/* portada */
+.cover{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:36px;align-items:center;padding:max(4vw,20px);overflow:hidden}
+.cover .bg{position:absolute;inset:0;background:#12246B center/cover;transform:scale(1.05)}
+.cover .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#12246Bf5 0%,#12246Bd8 45%,#4285F466 100%)}
+.slide.on .cover .bg{animation:kb 20s ease-out forwards}
+.cover>*{position:relative}
+.k1{display:inline-block;font:800 clamp(15px,1.2vw,20px) Nunito;color:#12246B;background:var(--y);padding:4px 14px;border-radius:20px;margin-bottom:14px}
+.cover h1{font-size:clamp(44px,5.6vw,96px);color:#fff}
+.cover h1 em{font-style:normal;color:#9CC3FF}
+.cover p{font-size:clamp(18px,1.6vw,26px);color:#dbe6ff;max-width:36ch;margin:16px 0 22px}
+.cover .by{margin-top:22px;font-weight:700;color:#dbe6ff}
+.cover .credit{position:absolute;right:10px;bottom:6px;font-size:11px;color:#ffffffaa}
+.mini{background:#fff;border-radius:14px;box-shadow:0 30px 70px #0008;width:min(100%,480px);margin:auto;overflow:hidden;transform:rotate(2deg)}
+.mini .h{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#f8fafd;border-bottom:1px solid #e3e3e3;font:600 16px Arial;color:#333}
+.mini .h img{width:26px;height:34px}
+.mini .h small{display:block;font:12px Arial;color:#666}
+.mini .b{padding:22px 30px;min-height:min(46vh,330px);font:clamp(14px,1.1vw,18px)/1.55 Georgia,serif;color:#1d1d1d;white-space:pre-wrap}
+/* cierre */
+.fin{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;padding:max(3vw,22px);background:radial-gradient(circle at 78% 30%,#4285F4 0%,#12246B 55%,#0b1648 100%);color:#fff}
+.fin h1{font-size:clamp(38px,4.2vw,76px);line-height:1.02}
+.fin h1 em{font-style:normal;color:#9CC3FF}
+.fin .pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.fin .pills span{font:800 clamp(15px,1.1vw,19px) Nunito;background:#ffffff1f;border:1px solid #ffffff40;border-radius:30px;padding:6px 16px;opacity:0;transform:translateY(14px)}
+.slide.on .fin .pills span{animation:upIn .5s ease-out forwards;animation-delay:calc(.6s + var(--i)*.12s)}
+@keyframes upIn{to{opacity:1;transform:none}}
+.fin .prof{margin-top:18px;display:inline-flex;align-items:center;gap:12px;font:600 clamp(20px,1.7vw,30px) Fredoka;background:#ffffff14;border:2px solid #ffffff33;border-radius:60px;padding:6px 22px 6px 8px}
+.fin .prof b{display:grid;place-items:center;width:clamp(40px,3vw,54px);height:clamp(40px,3vw,54px);border-radius:50%;background:var(--dk);font:700 clamp(16px,1.3vw,22px) Fredoka}
+.fin .box{background:#ffffff12;border:2px solid #ffffff33;border-radius:24px;padding:20px}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 max(2vw,10px);background:#12246B;z-index:10}
+nav .mid{display:flex;align-items:center;gap:14px;min-width:0}
+nav .sec{font:700 15px Nunito;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav .num2{font:800 15px Nunito;color:#b8c8ee;min-width:60px;text-align:center}
+nav .btn{min-width:46px;padding:0 12px;justify-content:center}
+nav .btn.ghost{background:transparent;color:#fff;border-color:#ffffff55}
+nav .right{display:flex;gap:8px;align-items:center}
+#sndHint{background:var(--y);border-color:var(--y);color:#3b2a00}
+.prog{position:fixed;left:0;bottom:68px;height:5px;background:linear-gradient(90deg,#4285F4,#4FB3F6,#F5B700);transition:width .4s;z-index:11}
+/* proyección */
+@media(min-width:1000px){
+ body{font-size:clamp(20px,1.4vw,26px)}
+ h2{font-size:clamp(40px,3.8vw,62px)}h3{font-size:clamp(23px,1.7vw,30px)}
+ .body{max-width:min(94vw,1800px)}
+ .hd small{font-size:clamp(17px,1.2vw,21px)}
+ .lead{font-size:clamp(22px,1.7vw,29px)}
+ .btn{font-size:clamp(18px,1.25vw,21px);min-height:54px}
+ .note{font-size:clamp(15px,1vw,18px)}
+ .flip .bk{font-size:clamp(17px,1.2vw,21px)}.flip .fr .ico{font-size:42px}
+ .ans button{font-size:clamp(19px,1.35vw,23px);min-height:66px}
+ .steps li{font-size:clamp(16px,1.15vw,20px)}
+ .legend button{font-size:clamp(15px,1.05vw,19px)}
+ .gd{font-size:clamp(14px,.95vw,17px)}
+ .app{font-size:clamp(16px,1.15vw,21px)}
+}
+@media(max-width:900px){.two,.two.w,.two.n,.two.d,.cover,.fin{grid-template-columns:minmax(0,1fr)}.cover,.fin{position:relative;min-height:100%}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.apps{grid-template-columns:repeat(3,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.gd .cv{grid-template-columns:minmax(0,1fr)}.gd .ol,.gd .sd{display:none}.mini{transform:none}}
+@media(max-width:600px){body{font-size:16px}nav .sec{display:none}#fs{display:none}#sndHint .t{display:none}.ans{grid-template-columns:minmax(0,1fr)}.g2,.fi,.legend.cols{grid-template-columns:minmax(0,1fr)}.apps{grid-template-columns:repeat(2,minmax(0,1fr))}.gd .rt .ri,.gd .av{display:none}.gd .pg{padding:18px 16px}.tl button{font-size:12px}.gd .menu{min-width:240px}.com .road{width:70px}}
+@media(prefers-reduced-motion:reduce){.slide.on,.slide.on.back,#fly,.slide.on .ph img,.conf{animation:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 PORTADA -->
+<section class="slide" data-t="Portada">
+ <div class="cover">
+  <div class="bg" id="cvBg"></div>
+  <div>
+   <span class="k1 rv">Procesadores de texto · La carta</span>
+   <h1 class="rv" style="--i:1">Documentos de Google <em>y la carta</em>.</h1>
+   <p class="rv" style="--i:2">Descubre qué es un procesador de texto, conoce Google Docs con sus menús reales y aprende a escribir una carta.</p>
+   <button class="btn y rv" style="--i:3" id="start">Comenzar ›</button>
+   <div class="by rv" style="--i:4">Curso de Gestión de Herramientas Digitales · Academia de Tecnología Educativa</div>
+  </div>
+  <div class="mini rv" style="--i:2">
+   <div class="h"><img data-ic="docs" alt="Logotipo de Documentos de Google"><div>Mi carta<small>☁ Guardado en Drive</small></div></div>
+   <div class="b" id="cvT"></div>
+  </div>
+  <div class="credit" data-cr="portada"></div>
+ </div>
+</section>
+
+<!-- 2 QUÉ ES UN PROCESADOR DE TEXTO -->
+<section class="slide" data-t="¿Qué es un procesador de texto?">
+ <div class="hd"><h2>¿Qué es un procesador de texto?</h2><small>La idea principal</small></div>
+ <div class="body two">
+  <div>
+   <p class="lead rv">Un <b>procesador de texto</b> es un programa para <b>escribir, corregir, dar formato, guardar e imprimir</b> documentos: cartas, tareas, informes, currículos…</p>
+   <div class="grid g2 rv" style="--i:1">
+    <button class="flip"><div class="in"><div class="fr"><span class="ico">✍️</span><h3>Escribir</h3><small>Toca para ver</small></div><div class="bk">Escribes con el teclado o con tu voz. El texto pasa solo a la siguiente línea.</div></div></button>
+    <button class="flip"><div class="in"><div class="fr"><span class="ico">🩹</span><h3>Corregir</h3><small>Toca para ver</small></div><div class="bk">Borras y cambias sin manchar la hoja. Subraya en rojo las faltas de ortografía.</div></div></button>
+    <button class="flip"><div class="in"><div class="fr"><span class="ico">🎨</span><h3>Dar formato</h3><small>Toca para ver</small></div><div class="bk">Negrita, colores, tamaños, tipos de letra, alineación, viñetas, imágenes y tablas.</div></div></button>
+    <button class="flip"><div class="in"><div class="fr"><span class="ico">💾</span><h3>Guardar e imprimir</h3><small>Toca para ver</small></div><div class="bk">Lo guardas para cambiarlo después, lo imprimes o lo compartes por internet.</div></div></button>
+   </div>
+  </div>
+  <div class="rv" style="--i:1">
+   <div class="panel">
+    <h3>Pruébalo: escribe y corrige ✏️</h3>
+    <textarea id="wrI" rows="4" style="width:100%;font:18px/1.5 Georgia,serif;border:2px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;color:#1d1d1d" spellcheck="true">Hola, me yamo Ana y me gusta la tecnologia.</textarea>
+    <div class="row" style="margin-top:8px;justify-content:space-between">
+     <span class="score" id="wrW" style="background:var(--b)">0 palabras</span><span class="score" id="wrC" style="background:var(--g)">0 caracteres</span>
+    </div>
+    <p class="note">Corrige «yamo» y «tecnologia» sin tachar nada. El procesador también <b>cuenta las palabras</b> por ti.</p>
+   </div>
+   <figure class="ph" style="margin-top:14px;aspect-ratio:16/8"><span class="lbl">A mano, cada error se queda en la hoja</span><img data-k="cuaderno" alt="Persona escribiendo con bolígrafo en un cuaderno"></figure>
+  </div>
+ </div>
+</section>
+
+<!-- 3 HISTORIA -->
+<section class="slide" data-t="De la máquina de escribir a la nube">
+ <div class="hd"><h2>De la máquina de escribir a la nube</h2><small>Toca cada época</small></div>
+ <div class="body two n">
+  <div>
+   <div class="tl" id="tl"></div>
+   <figure class="ph" id="tlPh"><span class="lbl" id="tlL"></span><img id="tlImg" alt=""></figure>
+  </div>
+  <div>
+   <div class="panel"><h3 id="tlT"></h3><p id="tlD" style="margin:0"></p></div>
+   <div class="warn" style="margin-top:14px">💡 La idea no cambió: <b>escribir documentos</b>. Lo que cambió es lo fácil que es corregir, guardar y compartir.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 OPCIONES EN EL MERCADO -->
+<section class="slide" data-t="Opciones en el mercado">
+ <div class="hd"><h2>Procesadores de texto que existen</h2><small>Toca cada programa</small></div>
+ <div class="body">
+  <p class="lead rv">Hay varios procesadores de texto. <b>Todos sirven para lo mismo</b>; cambian el precio, la empresa y dónde funcionan.</p>
+  <div class="apps rv" style="--i:1" id="apps"></div>
+  <div class="panel rv" style="--i:2;margin-top:16px" id="apD"></div>
+ </div>
+</section>
+
+<!-- 5 POR QUÉ GOOGLE DOCS -->
+<section class="slide" data-t="¿Por qué Google Docs?">
+ <div class="hd"><h2>¿Por qué usaremos Google Docs?</h2><small>Toca cada tarjeta</small></div>
+ <div class="body two w">
+  <div class="rv">
+   <figure class="ph" style="aspect-ratio:4/3"><span class="lbl">Funciona en cualquier computadora con internet</span><img data-k="estudiante" alt="Estudiante trabajando con una computadora portátil"></figure>
+   <div class="good" style="margin-top:14px">Con tu <b>cuenta de Google</b> (la de Gmail) ya tienes Docs, y cada documento se guarda en tu <b>Google Drive</b>.</div>
+  </div>
+  <div class="grid g3 rv" style="--i:1" id="why"></div>
+ </div>
+</section>
+
+<!-- 6 CREAR UN DOCUMENTO -->
+<section class="slide" data-t="Crear un documento">
+ <div class="hd"><h2>¿Cómo creo un documento?</h2><small>Tres caminos · simulación</small></div>
+ <div class="body two">
+  <div>
+   <ul class="steps rv">
+    <li><span>Escribe <code style="font-family:var(--mono);color:var(--b)">docs.google.com</code> y toca <b>+ En blanco</b>.</span></li>
+    <li><span>En <b>Google Drive</b>: <b>+ Nuevo › Documentos de Google › Documento en blanco</b>.</span></li>
+    <li><span>Atajo rápido: escribe <code style="font-family:var(--mono);color:var(--b)">docs.new</code> en el navegador.</span></li>
+   </ul>
+   <div class="panel rv" style="--i:1;margin-top:14px">
+    <h3>Pruébalo: escribe la dirección</h3>
+    <div class="row" style="margin:0"><input id="urlI" placeholder="Escribe aquí…" style="flex:1;font-family:var(--mono)" autocomplete="off"><button class="btn g" id="urlB">Ir ›</button></div>
+    <p class="fbk" id="urlF"></p>
+   </div>
+  </div>
+  <div class="rv" style="--i:1">
+   <div class="nw" id="nw"></div>
+   <p class="note" id="nwN">Toca <b>+ Nuevo</b> en el simulador de Drive.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 7 PANTALLA DE DOCS -->
+<section class="slide" data-t="La pantalla de Google Docs">
+ <div class="hd"><h2>Conoce la pantalla de Google Docs</h2><small>Toca cada parte · simulación</small></div>
+ <div class="body two d">
+  <div class="gd" id="ps"></div>
+  <div>
+   <div class="legend" id="psL"></div>
+   <div class="panel expl" id="psE"><p style="margin:0;color:var(--mute)">Toca un número para ver qué hace cada parte.</p></div>
+   <div class="row"><button class="btn ghost" id="psT">▶ Recorrido automático</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 BARRA DE MENÚS -->
+<section class="slide" data-t="La barra de menús">
+ <div class="hd"><h2>La barra de menús</h2><small>Abre cada menú · son los menús reales de Docs</small></div>
+ <div class="body two d">
+  <div class="gd" id="mb"></div>
+  <div>
+   <div class="panel expl" id="mbE" style="margin-top:0"><h3>Ocho menús 📋</h3><p style="margin:0">Toca un menú en el simulador (<b>Archivo, Editar, Ver…</b>) y luego cualquier opción para saber para qué sirve.</p></div>
+   <div class="mcount" id="mbC"></div>
+   <p class="note" id="mbN">Menús explorados: 0 de 8</p>
+  </div>
+ </div>
+</section>
+
+<!-- 9 BARRA DE HERRAMIENTAS -->
+<section class="slide" data-t="La barra de herramientas">
+ <div class="hd"><h2>La barra de herramientas</h2><small>Toca un párrafo y luego un botón</small></div>
+ <div class="body two d">
+  <div class="gd" id="tb"></div>
+  <div>
+   <ul class="steps" id="tbS">
+    <li><span>Alinea la <b>fecha</b> a la derecha.</span></li>
+    <li><span>Pon en <b>negrita</b> al destinatario.</span></li>
+    <li><span><b>Justifica</b> el párrafo del cuerpo.</span></li>
+    <li><span>Cambia el cuerpo a tamaño <b>12</b>.</span></li>
+    <li><span>Pon en <b>cursiva</b> la despedida.</span></li>
+    <li><span>Pinta la <b>firma</b> de color azul.</span></li>
+   </ul>
+   <p class="fbk" id="tbF">Primero toca el párrafo en la hoja; queda marcado en azul.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 10 EN QUÉ MENÚ ESTÁ -->
+<section class="slide" data-t="¿En qué menú está?">
+ <div class="hd"><h2>¿En qué menú está?</h2><small>Juego · <span class="score" id="qmS">0</span></small></div>
+ <div class="body">
+  <div class="prog-q" id="qmP"></div>
+  <p class="note" id="qmN" style="margin:0 0 8px;font-weight:800"></p>
+  <div class="sit" id="qmQ"></div>
+  <div class="ans" id="qmA"></div>
+  <p class="fbk" id="qmF"></p>
+  <div class="row"><button class="btn ghost" id="qmR" hidden>↻ Jugar otra vez</button></div>
+ </div>
+</section>
+
+<!-- 11 QUÉ ES UNA CARTA -->
+<section class="slide" data-t="¿Qué es una carta?">
+ <div class="hd"><h2>¿Qué es una carta?</h2><small>Ahora sí, la carta</small></div>
+ <div class="body two">
+  <div>
+   <p class="lead rv">Una <b>carta</b> es un <b>texto escrito</b> que una persona, el <b>remitente</b>, envía a otra, el <b>destinatario</b>, para comunicarle algo.</p>
+   <div class="panel rv" style="--i:1">
+    <div class="com">
+     <div class="who"><span>🧑‍🎓</span>Remitente<small>Quien escribe</small></div>
+     <div class="road"><span class="env" id="env">✉️</span></div>
+     <div class="who"><span>👩‍💼</span>Destinatario<small>Quien recibe</small></div>
+    </div>
+    <div class="row" style="justify-content:center"><button class="btn" id="envB">✉️ Enviar la carta</button></div>
+    <p class="fbk" id="envF" style="text-align:center"></p>
+   </div>
+   <div class="rv" style="--i:2">
+    <p style="margin:14px 0 0;font-weight:800">¿Para qué escribimos cartas? <span style="color:var(--mute);font-weight:700">Toca cada una</span></p>
+    <div class="chips" id="chips"></div>
+    <p class="fbk" id="chF"></p>
+   </div>
+  </div>
+  <div class="rv" style="--i:1">
+   <figure class="ph" style="aspect-ratio:4/3"><span class="lbl">Antes, casi todo se comunicaba por carta</span><img data-k="escribiendo" alt="Persona escribiendo una carta a mano"></figure>
+   <div class="good" style="margin-top:14px">Hoy muchas cartas se escriben en un <b>procesador de texto</b> y se envían impresas, en PDF o por correo electrónico.</div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 FORMAL O INFORMAL -->
+<section class="slide" data-t="Carta formal e informal">
+ <div class="hd"><h2>Carta formal y carta informal</h2><small>Lee y luego juega · <span class="score" id="fiS">0</span></small></div>
+ <div class="body two">
+  <div class="fi rv">
+   <div class="panel"><h3>🎩 Formal</h3><ul><li>Para una autoridad, empresa o alguien que no conoces bien.</li><li>Lenguaje respetuoso: <i>usted</i>.</li><li>Sigue todas las partes.</li></ul><div class="ex">«Estimada directora: Le escribo para solicitarle…»</div></div>
+   <div class="panel"><h3>😊 Informal</h3><ul><li>Para familiares y amigos.</li><li>Lenguaje cercano: <i>tú</i>.</li><li>Más libre y personal.</li></ul><div class="ex">«¡Hola, prima! ¿Cómo estás? Te cuento que…»</div></div>
+  </div>
+  <div class="rv" style="--i:1">
+   <div class="prog-q" id="fiP"></div>
+   <div class="sit" id="fiQ"></div>
+   <div class="ans" id="fiA"><button data-v="1">🎩 Formal</button><button data-v="0">😊 Informal</button></div>
+   <p class="fbk" id="fiF"></p>
+   <div class="row" style="margin:0"><button class="btn ghost" id="fiR" hidden>↻ Jugar otra vez</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 PARTES DE LA CARTA -->
+<section class="slide" data-t="Partes de la carta">
+ <div class="hd"><h2>Las partes de una carta formal</h2><small>Toca cada parte</small></div>
+ <div class="body two n">
+  <div class="sheet" id="pc"></div>
+  <div>
+   <div class="legend lg2" id="pcL"></div>
+   <div class="panel expl" id="pcE"><p style="margin:0;color:var(--mute)">Toca un número para ver la parte en la carta.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 ARMA LA CARTA -->
+<section class="slide" data-t="Arma la carta">
+ <div class="hd"><h2>Arma la carta en orden</h2><small>Toca las partes de la primera a la última</small></div>
+ <div class="body two">
+  <div>
+   <p class="lead" style="margin-bottom:10px">El club de lectura le escribe a una librería. ¿Qué va <b>primero</b>?</p>
+   <div class="pcs" id="ac"></div>
+   <p class="fbk" id="acF"></p>
+   <div class="row" style="margin:0"><button class="btn ghost" id="acR">↻ Empezar otra vez</button></div>
+  </div>
+  <div class="sheet" id="acS"></div>
+ </div>
+</section>
+
+<!-- 15 CIERRE -->
+<section class="slide" data-t="Tu misión">
+ <div class="fin">
+  <div>
+   <span class="k1">¡Ahora te toca!</span>
+   <h1>Escribe tu carta en <em>Google Docs</em>.</h1>
+   <div class="pills">
+    <span style="--i:0">✍️ Procesador de texto</span><span style="--i:1">🏪 Word, Docs, Writer, Pages</span><span style="--i:2">📋 Menús</span><span style="--i:3">🛠️ Herramientas</span><span style="--i:4">✉️ La carta</span><span style="--i:5">🧩 Sus partes</span>
+   </div>
+   <div class="prof"><b>JF</b>Facilitador: Jarlin Figueroa</div>
+   <div class="row"><button class="btn y" id="party">🎉 Celebrar</button><button class="btn ghost" id="crB" style="background:transparent;color:#fff;border-color:#ffffff55">Créditos de imágenes</button></div>
+   <div id="crL" hidden style="margin-top:12px;font-size:14px;color:#dbe6ff;background:#0b1648aa;border-radius:12px;padding:12px 14px"></div>
+  </div>
+  <div class="box">
+   <h3 style="margin-bottom:10px">Misión: tu carta formal <span id="msN" style="float:right;font-size:.8em;color:#9CC3FF">0/7</span></h3>
+   <ul class="mis" id="ms"></ul>
+   <div class="mbar"><i id="msB"></i></div>
+  </div>
+ </div>
+</section>
+
+</div>
+<svg id="fly" viewBox="0 0 84 60" aria-hidden="true"><rect x="3" y="3" width="78" height="54" rx="6" fill="#fff" stroke="#12246B" stroke-width="3"/><path d="M5 6l37 28 37-28" fill="none" stroke="#4285F4" stroke-width="3.5"/><rect x="62" y="9" width="13" height="15" rx="2" fill="#F5B700"/></svg>
+<div class="toast" id="toast"></div>
+<div class="prog" id="prog"></div>
+<nav aria-label="Navegación de láminas">
+ <button class="btn ghost" id="prev" aria-label="Anterior">‹</button>
+ <div class="mid"><span class="sec" id="sec"></span><span class="num2" id="num"></span></div>
+ <div class="right">
+  <button class="btn" id="sndHint" aria-label="Activar sonido">🔊<span class="t"> Activar sonido</span></button>
+  <button class="btn ghost" id="snd" aria-label="Silenciar">♪</button>
+  <button class="btn ghost" id="fs" aria-label="Pantalla completa">⛶</button>
+  <button class="btn" id="next" aria-label="Siguiente">›</button>
+ </div>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- imágenes reales enlazadas desde Wikimedia Commons ---------- */
+const W='https://upload.wikimedia.org/wikipedia/commons/',T='https://thumb.wikimedia.org/wikipedia/commons/thumb/';
+const IC={docs:W+'6/66/Google_Docs_2020_Logo.svg',drive:W+'1/12/Google_Drive_icon_%282020%29.svg',sheets:W+'a/ae/Google_Sheets_2020_Logo.svg',slides:W+'1/16/Google_Slides_2020_Logo.svg',forms:W+'5/5b/Google_Forms_2020_Logo.svg',
+ word:W+'1/19/Microsoft_Office_Word_%282019%E2%80%932025%29.svg',writer:W+'0/02/LibreOffice_6.1_Writer_Icon.svg',pages:W+'4/49/Pages_icon.png'};
+const FOTO={
+ portada:[T+'3/39/Byrd_Chromebooks_%2833378719486%29.jpg/1280px-Byrd_Chromebooks_%2833378719486%29.jpg','Virginia Department of Education','CC BY 2.0','Byrd_Chromebooks_(33378719486).jpg'],
+ cuaderno:[T+'0/0a/Woman_writing_on_a_notebook_with_a_pen.jpg/1280px-Woman_writing_on_a_notebook_with_a_pen.jpg','Kristin Hardwick','CC0','Woman_writing_on_a_notebook_with_a_pen.jpg'],
+ maquina:[T+'c/cd/Olivetti_Lettera_82_portable_mechanical_typewriter.jpg/1280px-Olivetti_Lettera_82_portable_mechanical_typewriter.jpg','Suyash Dwivedi','CC BY-SA 4.0','Olivetti_Lettera_82_portable_mechanical_typewriter.jpg'],
+ wordstar:[W+'5/5a/Wordstar4.png','Posi66','CC BY-SA 4.0','Wordstar4.png'],
+ ibmpc:[T+'0/0e/Ibm_computer_pc_5150_%286049156797%29.jpg/1280px-Ibm_computer_pc_5150_%286049156797%29.jpg','Fried Dough','Dominio público','Ibm_computer_pc_5150_(6049156797).jpg'],
+ estudiante:[T+'f/f1/Student_with_computer.JPG/1280px-Student_with_computer.JPG','Courtcourtwest','CC BY-SA 4.0','Student_with_computer.JPG'],
+ escribiendo:[T+'2/2c/Writing_a_letter.jpg/1280px-Writing_a_letter.jpg','Petar Milošević','CC BY-SA 3.0','Writing_a_letter.jpg']};
+const crTxt=k=>`Foto: ${FOTO[k][1]} · ${FOTO[k][2]} · Wikimedia Commons`;
+const setPh=(img,k)=>{const fig=img.closest('figure');fig&&fig.classList.remove('noimg');img.src=FOTO[k][0];let c=fig&&fig.querySelector('figcaption');if(fig&&!c){c=document.createElement('figcaption');fig.appendChild(c)}if(c)c.textContent=crTxt(k)};
+$$('img[data-k]').forEach(i=>{i.onerror=()=>i.closest('figure').classList.add('noimg');setPh(i,i.dataset.k)});
+const icons=()=>$$('img[data-ic]:not([src])').forEach(i=>{i.onerror=()=>{i.style.visibility='hidden'};i.src=IC[i.dataset.ic]});icons();
+$('#cvBg').style.backgroundImage=`url("${FOTO.portada[0]}")`;
+$$('[data-cr]').forEach(d=>d.textContent=crTxt(d.dataset.cr));
+$('#crL').innerHTML='<b>Fotografías de Wikimedia Commons</b> (enlazadas desde su sitio)<ul style="margin:6px 0 0;padding-left:18px">'+Object.values(FOTO).map(c=>`<li>${esc(c[3].replace(/_/g,' '))}: ${esc(c[1])}, ${c[2]} — <a style="color:#9CC3FF" target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[3])}">ver</a></li>`).join('')+'</ul><p style="margin:6px 0 0">Logotipos de Documentos, Drive, Hojas de cálculo, Presentaciones y Formularios (Google LLC), Microsoft Word (Microsoft), LibreOffice Writer (Andreas Kainz, CC BY-SA 4.0) y Pages (Apple, imagen de Theunreal13, CC BY-SA 4.0): Wikimedia Commons. Las pantallas de Docs y Drive son simulaciones para la clase; las cartas y sus nombres son ficticios.</p>';
+
+/* ---------- sonido (Web Audio, sin archivos) ---------- */
+let AC=null,muted=false;try{muted=localStorage.getItem('ghd-docs-mute')==='1'}catch(e){}
+const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC};
+let OUTN=null;const OUT=a=>{if(!OUTN){const m=a.createGain(),c=a.createDynamicsCompressor();m.gain.value=2.6;c.threshold.value=-10;c.ratio.value=4;m.connect(c).connect(a.destination);OUTN=m}return OUTN};
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+const unlockAudio=()=>{const a=ac();if(!a)return;if(!a.__u){try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);a.__u=1}catch(e){}}if(a.state!=='running')a.resume().catch(()=>{});setTimeout(updAudio,150)};
+['pointerdown','touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlockAudio,true));
+function updAudio(){$('#sndHint').hidden=!!(AC&&AC.state==='running')&&!muted}
+setInterval(updAudio,1000);
+const tone=(f,d=.15,type='sine',v=.18,t0=0,f2)=>{const a=ac();if(!a||muted)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(OUT(a));o.start(t);o.stop(t+d+.05)};
+const noise=(dur,f0,f1,v=.2,q=1.2,t0=0)=>{const a=ac();if(!a||muted)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++){d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)}
+ const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+t0;s.buffer=b;fl.type='bandpass';fl.Q.value=q;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.value=v;s.connect(fl).connect(g).connect(OUT(a));s.start(t)};
+let lastH=0,lastK=0;
+const S={
+ nav:dir=>{noise(.5,dir>0?500:2600,dir>0?2600:500,.2,1.6);tone(dir>0?660:520,.1,'triangle',.07,.22);tone(dir>0?990:390,.16,'triangle',.08,.34)},
+ click:()=>{tone(1200,.04,'triangle',.06);tone(1800,.05,'sine',.04,.02)},
+ tap:()=>{tone(880,.05,'triangle',.07);tone(1320,.05,'sine',.04,.03)},
+ hover:()=>{const n=performance.now();if(n-lastH<90)return;lastH=n;tone(2000,.025,'sine',.022)},
+ key:()=>{const n=performance.now();if(n-lastK<30)return;lastK=n;noise(.025,2500+Math.random()*1500,2000,.12,3)},
+ ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.13,i*.07)),
+ no:()=>{tone(260,.18,'sawtooth',.06,0,180);tone(170,.28,'square',.05,.12)},
+ pop:i=>tone(480+(i%8)*85,.12,'sine',.13),
+ menu:()=>{tone(700,.06,'triangle',.08);tone(1050,.08,'triangle',.06,.05)},
+ send:()=>{noise(.6,300,5000,.2,1.2);[523,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.12,.3+i*.1))},
+ ding:()=>{tone(1568,.5,'sine',.12);tone(2093,.6,'sine',.07,.08)},
+ party:()=>{[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.13,i*.11));[262,330,392].forEach(f=>tone(f,1.2,'sine',.05,.8))},
+ edge:()=>{tone(180,.12,'triangle',.08);tone(150,.14,'triangle',.06,.06)},
+ screen:on=>[392,587,784].forEach((f,i,a)=>tone(on?f:a[a.length-1-i],.14,'triangle',.08,i*.06))};
+const updSnd=()=>{$('#snd').textContent=muted?'✕':'♪';$('#snd').setAttribute('aria-label',muted?'Activar sonido':'Silenciar')};
+$('#snd').onclick=()=>{muted=!muted;try{localStorage.setItem('ghd-docs-mute',muted?'1':'0')}catch(e){}updSnd();updAudio();if(!muted)S.click()};updSnd();
+$('#sndHint').onclick=()=>{if(muted){muted=false;try{localStorage.setItem('ghd-docs-mute','0')}catch(e){}updSnd()}unlockAudio();setTimeout(()=>S.ok(),150)};
+const OWN='[data-own],#sndHint,#prev,#next,#snd,#fs,#start,.flip,.ans button,#party,.legend button,.tl button,.mis li,.chips button,.app,.gd,.nw,.pcs button,#envB';
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.closest(OWN))return;S.tap()},true);
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('button,a,.flip,.app');if(b&&!b.contains(e.relatedTarget))S.hover()});
+document.addEventListener('input',e=>{if(e.target.matches('input,textarea'))S.key()});
+document.addEventListener('fullscreenchange',()=>S.screen(!!document.fullscreenElement));
+let toastT;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200)};
+const confetti=()=>{const cols=['#4285F4','#1FA463','#F5B700','#E5484D','#4FB3F6','#12246B'];for(let i=0;i<100;i++){const c=document.createElement('div');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.animationDuration=(1.8+Math.random()*2)+'s';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4500)}};
+const flipSnd=i=>{tone(520+(i%8)*50,.08,'triangle',.09);tone(780+(i%8)*50,.1,'triangle',.07,.05)};
+$$('.flip').forEach((f,i)=>f.addEventListener('click',()=>{f.classList.toggle('on');flipSnd(i)}));
+const flips=(sel,list)=>{$(sel).innerHTML=list.map(v=>`<button class="flip"><div class="in"><div class="fr"><span class="ico">${v[0]}</span><h3>${v[1]}</h3><small>Toca para ver</small></div><div class="bk">${v[2]}</div></div></button>`).join('');
+ $$(sel+' .flip').forEach((f,i)=>f.onclick=()=>{f.classList.toggle('on');flipSnd(i)})};
+$$('.steps li').forEach(l=>{if(l.children.length===1&&l.firstElementChild.tagName==='SPAN')return;const sp=document.createElement('span');while(l.firstChild)sp.appendChild(l.firstChild);l.appendChild(sp)});
+
+/* ---------- ajuste a pantalla ---------- */
+const fit=()=>{const s=document.querySelector('.slide.on');if(!s)return;const b=s.querySelector('.body');if(!b)return;
+ if(innerWidth<1000||!('zoom' in b.style)){b.style.zoom='';b.style.maxWidth='';return}
+ const hd=s.querySelector('.hd'),avail=s.clientHeight-(hd?hd.offsetHeight:0)-12;
+ const set=z=>{b.style.zoom=z.toFixed(3);b.style.maxWidth=(innerWidth*.94/z)+'px';return b.getBoundingClientRect().height<=avail};
+ let lo=1,hi=1.6;if(!set(lo)){lo=.78;hi=1;if(!set(lo))return;for(let k=0;k<7;k++){const m=(lo+hi)/2;if(set(m))lo=m;else hi=m}set(lo);return}if(set(hi))return;for(let k=0;k<9;k++){const m=(lo+hi)/2;if(set(m))lo=m;else hi=m}set(lo)};
+addEventListener('resize',()=>requestAnimationFrame(fit));
+$$('img').forEach(i=>i.addEventListener('load',()=>requestAnimationFrame(fit)));
+let fitT;document.addEventListener('click',()=>{clearTimeout(fitT);fitT=setTimeout(fit,500)});
+
+/* ---------- navegación ---------- */
+const slides=$$('.slide');let cur=0;const enter={},leave={};
+const go=(i,silent)=>{const n=Math.max(0,Math.min(slides.length-1,i));
+ if(!silent){if(n===cur&&i!==cur){S.edge();return}if(n!==cur){const d=n>cur?1:-1;S.nav(d);const p=$('#fly');p.classList.remove('go','goB');void p.getBoundingClientRect();p.classList.add(d>0?'go':'goB');slides[n].classList.toggle('back',d<0)}}
+ const lv=leave[slides[cur].dataset.t];if(lv&&n!==cur)lv();
+ cur=n;slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+ $('#num').textContent=`${cur+1} / ${slides.length}`;$('#sec').textContent=slides[cur].dataset.t;
+ $('#prog').style.width=((cur+1)/slides.length*100)+'%';slides[cur].scrollTop=0;
+ try{history.replaceState(null,'','#l'+(cur+1))}catch(e){}
+ const f=enter[slides[cur].dataset.t];if(f)f();requestAnimationFrame(fit)};
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);$('#start').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+ if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1)});
+let tx=null;document.addEventListener('touchstart',e=>{tx=e.target.closest('.gd,.nw,input,textarea,select,.sheet,.pcs')?null:e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>80)go(cur+(dx<0?1:-1));tx=null});
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+
+/* ---------- 1 portada: se escribe una carta sola ---------- */
+const CV='Santo Domingo, 11 de diciembre de 2026\n\nEstimada directora:\n\nLe escribimos para solicitarle permiso para realizar una feria de tecnología en el liceo…\n\nAtentamente,\nLuis Martínez';
+let cvI=null;
+enter['Portada']=()=>{clearInterval(cvI);let k=0;const el=$('#cvT');el.innerHTML='<span class="caret"></span>';
+ setTimeout(()=>{clearInterval(cvI);cvI=setInterval(()=>{k++;el.innerHTML=esc(CV.slice(0,k))+'<span class="caret"></span>';if(k>=CV.length)clearInterval(cvI)},45)},900)};
+leave['Portada']=()=>clearInterval(cvI);
+
+/* ---------- 2 contador de palabras ---------- */
+const wr=()=>{const t=$('#wrI').value,w=(t.trim().match(/\S+/g)||[]).length;$('#wrW').textContent=`${w} palabra${w===1?'':'s'}`;$('#wrC').textContent=`${t.length} caracteres`;
+ if(/llamo/i.test(t)&&/tecnología/i.test(t)&&!wr.done){wr.done=1;S.ok();toast('✔ ¡Corregido sin tachar nada!')}};
+$('#wrI').addEventListener('input',wr);wr();
+
+/* ---------- 3 línea de tiempo ---------- */
+const TL=[['⌨️','Máquina de escribir','Desde 1874','maquina','Máquina de escribir (desde 1874)','Cada tecla golpeaba el papel con tinta. Si te equivocabas, había que usar corrector… o escribir la hoja otra vez.'],
+ ['💾','WordStar','1978','wordstar','WordStar (1978)','Uno de los primeros procesadores de texto para computadoras: pantalla oscura, solo letras y muchas teclas que memorizar.'],
+ ['🖥️','Microsoft Word','1983','ibmpc','Microsoft Word (1983)','Llegó a las computadoras personales como esta. Con los años se convirtió en el procesador de texto más usado del mundo.'],
+ ['☁️','Google Docs','2006','estudiante','Google Docs (2006)','Funciona en el navegador y se guarda en la nube. Varias personas pueden escribir en el mismo documento a la vez.']];
+$('#tl').innerHTML=TL.map((t,i)=>`<button data-i="${i}"><span>${t[0]}</span>${t[1]}<small>${t[2]}</small></button>`).join('');
+const tlSet=i=>{const t=TL[i];$$('#tl button').forEach((b,k)=>b.classList.toggle('on',k===i));const im=$('#tlImg');im.alt=t[4];im.style.objectFit=t[3]==='wordstar'?'contain':'cover';$('#tlPh').style.background=t[3]==='wordstar'?'#000':'';
+ setPh(im,t[3]);$('#tlL').textContent=t[4];$('#tlT').textContent=t[4];$('#tlD').textContent=t[5];im.style.animation='none';void im.offsetWidth;im.style.animation=''};
+$('#tlImg').onerror=()=>$('#tlPh').classList.add('noimg');
+$$('#tl button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.pop(i*2);tlSet(i);requestAnimationFrame(fit)});tlSet(0);
+
+/* ---------- 4 opciones del mercado ---------- */
+const AP=[['word','Microsoft Word','Microsoft','Pago (Microsoft 365). Tiene una versión web gratis más sencilla.','Windows, Mac, web y celular','.docx','Es el más usado en oficinas y empresas.'],
+ ['docs','Google Docs','Google','Gratis con una cuenta de Google.','Navegador web y app de celular','Se guarda en Drive (descarga .docx o PDF)','Se guarda solo en la nube y permite escribir en equipo al mismo tiempo.'],
+ ['writer','LibreOffice Writer','The Document Foundation','Gratis y de código abierto.','Windows, Mac y Linux (se instala)','.odt (también abre .docx)','Buena opción gratis para trabajar sin internet.'],
+ ['pages','Pages','Apple','Gratis en equipos Apple.','Mac, iPhone y iPad','.pages (exporta a Word y PDF)','Viene con plantillas muy bonitas.'],
+ ['wps','WPS Writer','Kingsoft','Gratis con anuncios; versión de pago sin anuncios.','Windows, Android, iPhone y Mac','.docx','Se parece mucho a Word.']];
+$('#apps').innerHTML=AP.map((a,i)=>`<button class="app ${a[0]==='docs'?'us':''}" data-i="${i}">${IC[a[0]]?`<img data-ic="${a[0]}" alt="Logotipo de ${a[1]}">`:'<span class="bd" style="background:#E5484D">W</span>'}${a[1]}</button>`).join('');icons();
+const apSet=i=>{const a=AP[i];$$('#apps .app').forEach((b,k)=>b.classList.toggle('on',k===i));
+ $('#apD').innerHTML=`<h3>${a[1]}</h3><p style="margin:0">${a[6]}</p><div class="facts"><div><small>Empresa</small>${a[2]}</div><div><small>Precio</small>${a[3]}</div><div><small>Dónde funciona</small>${a[4]}</div><div><small>Formato</small>${a[5]}</div></div>`+(a[0]==='docs'?'<div class="good" style="margin-top:10px">⭐ Este es el que usaremos en clase.</div>':'')};
+$$('#apps .app').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.pop(i*2);apSet(i);requestAnimationFrame(fit)});apSet(1);
+
+/* ---------- 5 por qué Docs ---------- */
+flips('#why',[['💸','Es gratis','Solo necesitas una cuenta de Google. No hay que comprar ni instalar nada.'],['☁️','Se guarda solo','Cada letra que escribes se guarda en Drive. ¡No existe el «se me olvidó guardar»!'],
+ ['🤝','En equipo','Tú y tus compañeros pueden escribir en el mismo documento al mismo tiempo.'],['📱','En todas partes','Ábrelo en la computadora, la tablet o el celular, donde estés.'],
+ ['🕒','Historial','Puedes ver versiones anteriores y recuperar lo que borraste.'],['🎙️','Escribe con tu voz','Herramientas › Escritura por voz: hablas y Docs escribe.']]);
+
+/* ---------- 6 crear documento (simulador) ---------- */
+let nwStage=0;
+const nwHome=()=>{$('#nw').innerHTML=`<div class="gd" style="border:0;border-radius:0;box-shadow:none"><div class="bar"><i></i><i></i><i></i><div class="url">drive.google.com/drive/my-drive</div></div></div>
+ <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;font:500 20px Arial;color:#444"><img data-ic="drive" alt="" style="width:30px;height:30px">Drive</div>
+ <div style="padding:0 14px"><button class="btn ghost" id="nwN1" style="color:#1f1f1f;border:0;box-shadow:0 1px 3px #0003,0 4px 8px #0001;background:#fff;border-radius:16px"><b style="font-size:24px;color:var(--b)">+</b> Nuevo</button>
+ <div style="margin-top:16px;display:grid;gap:6px;font:600 15px Nunito;color:#444">${['🏠 Página principal','🖴 Mi unidad','👥 Compartidos conmigo','🕒 Recientes'].map(x=>`<div>${x}</div>`).join('')}</div></div>`;icons();
+ $('#nwN1').classList.add('hot');
+ $('#nwN1').onclick=()=>{S.menu();$('#nwN1').classList.remove('hot');const m=document.createElement('div');m.className='dm';
+  m.innerHTML=`<div>📁 Nueva carpeta</div><hr><div>⬆️ Subir archivo</div><div>⬆️ Subir carpeta</div><hr><div id="nwDoc" class="hot"><img data-ic="docs" alt=""> Documentos de Google <span style="margin-left:auto">›</span></div><div><img data-ic="sheets" alt=""> Hojas de cálculo de Google</div><div><img data-ic="slides" alt=""> Presentaciones de Google</div><div><img data-ic="forms" alt=""> Formularios de Google</div>`;
+  $('#nw').appendChild(m);icons();$('#nwN').innerHTML='Ahora toca <b>Documentos de Google</b>.';
+  $('#nwDoc').onclick=()=>{S.menu();$('#nwDoc').classList.remove('hot');const s=document.createElement('div');s.className='dm sub';s.innerHTML='<div id="nwBl" class="hot">📄 Documento en blanco</div><div>🖼️ A partir de una plantilla</div>';$('#nw').appendChild(s);
+   $('#nwN').innerHTML='Elige <b>Documento en blanco</b>.';$('#nwBl').onclick=nwDoc}}};
+const nwDoc=()=>{S.send();$('#nw').innerHTML=`<div class="gd" style="border:0;border-radius:0;box-shadow:none"><div class="bar"><i></i><i></i><i></i><div class="url">docs.google.com/document/d/1xYz…/edit</div></div>
+ <div class="t1"><img class="lg" data-ic="docs" alt=""><div class="tt"><div class="nm"><input id="nwT" value="Documento sin título" aria-label="Nombre del documento"><span class="ic" id="nwSv">☁</span></div>
+ <div class="mn"><span>Archivo</span><span>Editar</span><span>Ver</span><span>Insertar</span><span>Formato</span><span>Herramientas</span></div></div><div class="rt"><span class="shb">🔒 Compartir</span></div></div>
+ <div class="cv" style="grid-template-columns:minmax(0,1fr)"><div class="pg" style="min-height:150px"><span class="caret"></span></div></div></div>`;icons();
+ $('#nwT').classList.add('hot');$('#nwN').innerHTML='📄 ¡Documento creado! Ahora <b>cámbiale el nombre</b>: escribe «Mi carta» en el recuadro del título.';
+ $('#nwT').onfocus=()=>{$('#nwT').select();$('#nwT').classList.remove('hot')};
+ $('#nwT').addEventListener('input',()=>{$('#nwSv').textContent='⟳ Guardando…';clearTimeout(nwDoc.t);nwDoc.t=setTimeout(()=>{$('#nwSv').textContent='☁ Guardado en Drive';
+  const v=$('#nwT').value.trim();if(v&&!/sin t[ií]tulo/i.test(v)&&!nwStage){nwStage=1;S.ok();$('#nwN').innerHTML=`🎉 Listo: «${esc(v)}» quedó guardado solo en tu Drive.`}},700)});
+ requestAnimationFrame(fit)};
+nwHome();
+$('#urlB').onclick=()=>{const v=$('#urlI').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/$/,'');
+ if(v==='docs.google.com'||v==='docs.new'){S.ok();$('#urlF').innerHTML=v==='docs.new'?'✔ ¡Atajo correcto! Se abre un documento en blanco de una vez.':'✔ ¡Correcto! Verás tus documentos y el botón <b>+ En blanco</b>.';$('#urlF').style.color='#127a43'}
+ else{S.no();$('#urlF').textContent=v.includes('docs')?'Casi… revisa los puntos: docs.google.com':'✘ Prueba con docs.google.com o con docs.new';$('#urlF').style.color='var(--r)'}};
+$('#urlI').addEventListener('keydown',e=>{if(e.key==='Enter')$('#urlB').click()});
+
+/* ---------- Docs simulado: piezas comunes ---------- */
+const MENUS=['Archivo','Editar','Ver','Insertar','Formato','Herramientas','Extensiones','Ayuda'];
+const alIco=t=>{const L={left:[[2,14],[2,9],[2,14],[2,7]],center:[[2,14],[4.5,9],[2,14],[5.5,7]],right:[[2,14],[7,9],[2,14],[9,7]],justify:[[2,14],[2,14],[2,14],[2,14]]}[t];
+ return `<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true">${L.map((l,k)=>`<rect x="${l[0]}" y="${1.5+k*3.8}" width="${l[1]}" height="1.8" fill="currentColor"/>`).join('')}</svg>`};
+const TOOLBAR=`<div class="tb" data-p="tools"><button data-a="undo" title="Deshacer (Ctrl+Z)">↶</button><button data-a="redo" title="Rehacer (Ctrl+Y)">↷</button><button title="Imprimir (Ctrl+P)">🖨</button><button title="Ortografía y gramática" style="font-size:12px">A✓</button><span class="sep"></span>
+ <span class="dd">100% ▾</span><span class="sep"></span><span class="dd">Texto normal ▾</span><span class="sep"></span>
+ <select data-a="font" title="Fuente" aria-label="Fuente"><option>Arial</option><option>Times New Roman</option><option>Georgia</option><option>Verdana</option><option>Comic Sans MS</option></select><span class="sep"></span>
+ <button data-a="minus" title="Reducir tamaño de fuente">−</button><span class="sz" data-sz>11</span><button data-a="plus" title="Aumentar tamaño de fuente">+</button><span class="sep"></span>
+ <button data-a="b" title="Negrita (Ctrl+B)"><b>B</b></button><button data-a="i" title="Cursiva (Ctrl+I)"><i style="font-family:Georgia">I</i></button><button data-a="u" title="Subrayado (Ctrl+U)"><u>U</u></button>
+ <button data-a="col" title="Color del texto"><span>A<span class="colbar" data-cb style="background:#000"></span></span></button><button title="Color de resaltado">🖍</button><span class="sep"></span>
+ <button title="Insertar vínculo (Ctrl+K)">🔗</button><button title="Agregar comentario">💬</button><button title="Insertar imagen">🖼</button><span class="sep"></span>
+ <button data-a="left" title="Alinear a la izquierda">${alIco('left')}</button><button data-a="center" title="Centrar">${alIco('center')}</button><button data-a="right" title="Alinear a la derecha">${alIco('right')}</button><button data-a="justify" title="Justificar">${alIco('justify')}</button>
+ <span class="sep"></span><button title="Interlineado">↕</button><button title="Lista con viñetas">•≡</button><button title="Lista numerada">1≡</button></div>`;
+function gdShell(el,{name='Documento sin título',page=''}={}){
+ el.innerHTML=`<div class="bar"><i></i><i></i><i></i><div class="url">docs.google.com/document/d/1xYz…/edit</div></div>
+ <div class="t1"><img class="lg" data-ic="docs" alt="" data-p="logo"><div class="tt"><div class="nm"><span class="n" data-p="name">${esc(name)}</span><span class="ic">☆</span><span class="ic">📁</span><span class="ic" data-p="save" title="Guardado en Drive">☁</span></div>
+ <div class="mn" data-p="menu">${MENUS.map(m=>`<span data-m="${m}">${m}</span>`).join('')}</div></div>
+ <div class="rt"><span class="ri" data-p="side" title="Historial de versiones">🕒</span><span class="ri" title="Comentarios">💬</span><span class="shb" data-p="share">🔒 Compartir</span><span class="av">T</span></div></div>
+ ${TOOLBAR}<div class="ruler" data-p="ruler"></div>
+ <div class="cv"><div class="ol" data-p="outline"><b>☰ Pestañas</b><div>📄 Pestaña 1</div></div><div class="pg" data-p="page">${page}</div><div class="sd"><span>📅</span><span>✅</span><span>👤</span><span>＋</span></div></div>`;
+ icons();return el}
+
+/* ---------- 7 pantalla de Docs ---------- */
+const PS=[['logo','Logotipo de Documentos','Te lleva a la página de inicio de Documentos, donde aparecen todos tus documentos.'],
+ ['name','Nombre del documento','Haz clic para cambiarlo. Un documento nuevo se llama «Documento sin título».'],
+ ['save','Estado de guardado ☁','Docs guarda cada cambio solo en tu Drive. Al pasar el mouse dice «Guardado en Drive».'],
+ ['menu','Barra de menús','Archivo, Editar, Ver, Insertar, Formato, Herramientas, Extensiones y Ayuda: aquí están TODAS las opciones.'],
+ ['tools','Barra de herramientas','Botones rápidos para lo que más se usa: deshacer, fuente, tamaño, negrita, color, alineación y listas.'],
+ ['ruler','Regla','Muestra los márgenes de la hoja y la sangría de los párrafos.'],
+ ['outline','Pestañas y esquema','Muestra las pestañas del documento y sus títulos para saltar rápido de una parte a otra.'],
+ ['page','La hoja','Aquí escribes. La rayita que parpadea (el cursor) indica dónde aparecerá la siguiente letra.'],
+ ['share','Compartir','Invita a otras personas por correo y elige si pueden ver, comentar o editar.'],
+ ['side','Historial de versiones','El reloj muestra cómo estaba el documento antes y quién hizo cada cambio.']];
+gdShell($('#ps'),{name:'Mi carta',page:'Santo Domingo, 11 de diciembre de 2026<br><br>Estimada directora:<span class="caret"></span>'});
+$('#psL').innerHTML=PS.map((p,i)=>`<button data-i="${i}"><b>${i+1}</b>${p[1]}</button>`).join('');
+$('#psL').classList.add('cols');
+const psSet=i=>{const p=PS[i];$$('#psL button').forEach((b,k)=>{b.classList.toggle('on',k===i);if(k===i)b.classList.add('seen')});$$('#ps .hot').forEach(x=>x.classList.remove('hot'));$(`#ps [data-p="${p[0]}"]`).classList.add('hot');
+ $('#psE').innerHTML=`<h3>${i+1}. ${p[1]}</h3><p style="margin:0">${p[2]}</p>`;S.pop(i)};
+$$('#psL button').forEach(b=>b.onclick=()=>{psStop();psSet(+b.dataset.i)});
+let psI=null;const psStop=()=>{clearInterval(psI);psI=null;$('#psT').textContent='▶ Recorrido automático'};
+$('#psT').onclick=()=>{if(psI){psStop();return}let k=0;psSet(k);$('#psT').textContent='⏸ Detener';psI=setInterval(()=>{k++;if(k>=PS.length){psStop();return}psSet(k)},2600)};
+leave['La pantalla de Google Docs']=psStop;
+
+/* ---------- 8 barra de menús (menús reales) ---------- */
+const MI={
+ Archivo:['Todo lo del documento completo: crear, abrir, cambiar el nombre, descargar, ver versiones anteriores e imprimir.',
+  [['📄','Nuevo','','›'],['📂','Abrir','Ctrl+O'],['⧉','Hacer una copia'],'-',['👤','Compartir','','›'],['✉️','Correo electrónico','','›'],['⬇️','Descargar','','›'],'-',['✏️','Cambiar nombre'],['📁','Mover'],['➕','Añadir acceso directo a Drive'],['🗑️','Mover a la papelera'],'-',['🕒','Historial de versiones','','›'],['☁️','Hacer disponible sin conexión'],'-',['ℹ️','Detalles'],['🌐','Idioma','','›'],['📐','Configuración de página'],['🖨️','Imprimir','Ctrl+P']]],
+ Editar:['Para corregir y mover texto: deshacer, rehacer, cortar, copiar, pegar, seleccionar todo y buscar y reemplazar.',
+  [['↶','Deshacer','Ctrl+Z'],['↷','Rehacer','Ctrl+Y'],'-',['✂️','Cortar','Ctrl+X'],['⧉','Copiar','Ctrl+C'],['📋','Pegar','Ctrl+V'],['📋','Pegar sin formato','Ctrl+Mayús+V'],'-',['▦','Seleccionar todo','Ctrl+A'],['🗑️','Eliminar'],'-',['🔎','Buscar y reemplazar','Ctrl+H']]],
+ Ver:['Cambia cómo VES el documento, no cómo queda: modo de trabajo, regla, esquema y pantalla completa.',
+  [['✏️','Modo','','›'],'-',['▭','Mostrar diseño de impresión'],['📏','Mostrar regla'],['☰','Mostrar pestañas y esquemas','Ctrl+Alt+A Ctrl+Alt+H'],['∑','Mostrar barra de ecuaciones'],['¶','Mostrar caracteres no imprimibles','Ctrl+Mayús+P'],'-',['⛶','Pantalla completa']]],
+ Insertar:['Para AGREGAR cosas al documento: imágenes, tablas, enlaces, dibujos, gráficos, símbolos, saltos, encabezados y comentarios.',
+  [['🖼️','Imagen','','›'],['▦','Tabla','','›'],['🧱','Bloques de compilación','','›'],['@','Chips inteligentes','','›'],['🔗','Enlace','Ctrl+K'],['✏️','Dibujo','','›'],['📊','Gráfico','','›'],['Ω','Símbolos','','›'],'-',['—','Línea horizontal'],['⤓','Salto','','›'],['🔖','Marcador'],['▭','Encabezados y pies de página','','›'],['#','Números de página','','›'],'-',['💬','Comentario','Ctrl+Alt+M']]],
+ Formato:['Cambia la APARIENCIA del texto y de la página: negrita, estilos, alineación, interlineado, columnas, viñetas y orientación.',
+  [['B','Texto','','›'],['¶','Estilos de párrafo','','›'],['≡','Alinear y aplicar sangría','','›'],['↕','Interlineado y espacio entre párrafos','','›'],['▥','Columnas','','›'],['•','Viñetas y numeración','','›'],'-',['▭','Encabezados y pies de página'],['#','Números de página'],['⟲','Orientación de página'],'-',['▦','Tabla','','›'],['🖼️','Imagen','','›'],'-',['⌫','Borrar formato','Ctrl+\\']]],
+ Herramientas:['Ayudas para escribir mejor: ortografía y gramática, contar palabras, diccionario, traducir y escritura por voz.',
+  [['✓','Ortografía y gramática','','›'],['🔢','Contar palabras','Ctrl+Mayús+C'],['📝','Revisar ediciones sugeridas'],['⇄','Comparar documentos'],'-',['❝','Citas'],['📖','Diccionario','Ctrl+Mayús+Y'],['🌐','Traducir documento'],['🎙️','Escritura por voz','Ctrl+Mayús+S'],'-',['🔔','Configuración de notificaciones'],['⚙️','Preferencias'],['♿','Accesibilidad']]],
+ Extensiones:['Agrega complementos de otras empresas y Apps Script para automatizar. Casi no lo usarás en clase.',
+  [['🧩','Complementos','','›'],['</>','Apps Script']]],
+ Ayuda:['Para aprender: busca cómo hacer algo, mira las novedades y las combinaciones de teclas (Ctrl + /).',
+  [['🔎','Buscar en los menús','Alt+/'],'-',['❔','Ayuda de Documentos'],['🎓','Formación'],['✨','Novedades'],'-',['⌨️','Combinaciones de teclas','Ctrl+/']]]};
+const MX={'Nuevo':'Crea un documento nuevo en blanco o a partir de una plantilla.','Abrir':'Abre otro documento de tu Drive o de tu computadora.','Hacer una copia':'Duplica el documento para trabajar sobre la copia sin dañar el original.',
+ 'Compartir':'Invita a otras personas y elige si pueden ver, comentar o editar.','Correo electrónico':'Envía el documento por correo o escribe a las personas que lo están editando.','Descargar':'Guarda una copia en tu computadora como Microsoft Word (.docx), PDF, texto (.txt) y más.',
+ 'Cambiar nombre':'Le pone un nombre al documento. ¡Nunca lo dejes como «Documento sin título»!','Mover':'Lo pasa a otra carpeta de tu Drive.','Mover a la papelera':'Lo borra; se puede recuperar desde la papelera de Drive durante 30 días.',
+ 'Historial de versiones':'Muestra cómo estaba antes y quién hizo cada cambio. Puedes restaurar una versión vieja.','Hacer disponible sin conexión':'Te deja abrir y escribir el documento sin internet.','Detalles':'Muestra quién es el dueño, cuándo se creó y cuándo se modificó.',
+ 'Idioma':'Cambia el idioma del documento para revisar la ortografía correctamente.','Configuración de página':'Tamaño del papel (Carta), márgenes, orientación vertical u horizontal y color de página.','Imprimir':'Manda el documento a la impresora o lo guarda como PDF.',
+ 'Deshacer':'Quita el último cambio que hiciste. Es el botón salvavidas.','Rehacer':'Vuelve a poner lo que deshiciste.','Cortar':'Quita el texto seleccionado para pegarlo en otro lugar.','Copiar':'Copia el texto seleccionado sin quitarlo.','Pegar':'Pone el texto copiado o cortado donde está el cursor.',
+ 'Pegar sin formato':'Pega solo las letras, sin los colores ni tamaños de donde las copiaste.','Seleccionar todo':'Marca todo el texto del documento de una vez.','Eliminar':'Borra lo seleccionado.','Buscar y reemplazar':'Encuentra una palabra y la cambia por otra en todo el documento.',
+ 'Modo':'Edición (escribes), Sugerencias (tus cambios quedan como propuestas) o Visualización (solo lees).','Mostrar regla':'Muestra u oculta la regla de arriba.','Mostrar pestañas y esquemas':'Muestra la lista de títulos a la izquierda.','Pantalla completa':'Esconde los menús para ver solo la hoja.',
+ 'Mostrar diseño de impresión':'Muestra la hoja como quedará impresa, con sus márgenes.','Mostrar caracteres no imprimibles':'Muestra marcas ocultas como ¶ al final de cada párrafo.','Mostrar barra de ecuaciones':'Muestra botones para escribir fórmulas de matemáticas.',
+ 'Imagen':'Agrega una foto desde tu computadora, Drive, la cámara o la web.','Tabla':'Agrega una tabla con las filas y columnas que elijas.','Enlace':'Convierte un texto en un vínculo a una página web.','Dibujo':'Crea un dibujo con formas, flechas y texto.','Gráfico':'Inserta un gráfico de barras, líneas o circular.',
+ 'Símbolos':'Inserta caracteres especiales como ©, ½ o emojis.','Línea horizontal':'Dibuja una línea que separa partes del documento.','Salto':'Empieza una página nueva (salto de página).','Encabezados y pies de página':'Texto que se repite arriba o abajo de cada página.','Números de página':'Numera las páginas automáticamente.',
+ 'Comentario':'Deja una nota al lado del texto sin cambiarlo.','Bloques de compilación':'Plantillas listas para insertar, como notas de reunión o borradores de correo.','Chips inteligentes':'Inserta personas, fechas o archivos que se pueden tocar.','Marcador':'Marca un lugar del documento para enlazarlo.',
+ 'Texto':'Negrita, cursiva, subrayado, tachado, superíndice y mayúsculas.','Estilos de párrafo':'Texto normal, Título, Encabezado 1, 2, 3…','Alinear y aplicar sangría':'Izquierda, centro, derecha, justificado y sangrías.','Interlineado y espacio entre párrafos':'Espacio entre líneas: sencillo, 1,15, 1,5 o doble.',
+ 'Columnas':'Divide el texto en 2 o 3 columnas, como un periódico.','Viñetas y numeración':'Listas con puntos o con números.','Orientación de página':'Cambia la hoja a vertical u horizontal.','Borrar formato':'Quita negritas, colores y tamaños y deja el texto normal.',
+ 'Ortografía y gramática':'Revisa las faltas de ortografía y gramática y te sugiere cómo corregirlas.','Contar palabras':'Cuenta páginas, palabras y caracteres del documento.','Diccionario':'Busca el significado de una palabra.','Traducir documento':'Crea una copia del documento traducida a otro idioma.',
+ 'Escritura por voz':'Hablas al micrófono y Docs escribe lo que dices.','Preferencias':'Ajusta correcciones automáticas, como poner mayúscula al empezar.','Accesibilidad':'Opciones para lectores de pantalla y braille.','Revisar ediciones sugeridas':'Acepta o rechaza las sugerencias de otras personas.','Comparar documentos':'Muestra las diferencias entre dos documentos.','Citas':'Agrega citas y bibliografía para trabajos de investigación.',
+ 'Complementos':'Instala herramientas extra creadas por otras empresas.','Apps Script':'Programa pequeños automatismos (para usuarios avanzados).',
+ 'Ayuda de Documentos':'Abre la ayuda oficial de Google para resolver dudas.','Combinaciones de teclas':'Lista de atajos de teclado como Ctrl+B para negrita.','Buscar en los menús':'Escribe lo que buscas y Docs te dice dónde está.','Formación':'Guías para aprender a usar Docs.','Novedades':'Muestra las funciones nuevas de Docs.'};
+gdShell($('#mb'),{name:'Mi carta',page:'Santo Domingo, 11 de diciembre de 2026<br><br>Estimada directora:<br><br>Le escribimos para solicitarle…<span class="caret"></span>'});$('#mb .pg').style.minHeight='380px';
+$('#mbC').innerHTML=MENUS.map(m=>`<span data-m="${m}">${m}</span>`).join('');
+const mbSeen=new Set();
+const mbClose=()=>{$$('#mb .menu').forEach(m=>m.remove());$$('#mb .mn span').forEach(s=>s.classList.remove('open'))};
+$$('#mb .mn span').forEach(sp=>sp.onclick=e=>{e.stopPropagation();const m=sp.dataset.m,was=sp.classList.contains('open');mbClose();if(was){S.click();return}
+ sp.classList.add('open');S.menu();mbSeen.add(m);$$('#mbC span').forEach(x=>x.classList.toggle('v',mbSeen.has(x.dataset.m)));$('#mbN').textContent=`Menús explorados: ${mbSeen.size} de 8`;
+ if(mbSeen.size===8&&!mbClose.done){mbClose.done=1;setTimeout(()=>{S.party();confetti();toast('🏆 ¡Exploraste los 8 menús!')},300)}
+ const d=MI[m],box=document.createElement('div');box.className='menu';
+ box.innerHTML=d[1].map(it=>it==='-'?'<hr>':`<div data-x="${esc(it[1])}"><i>${it[0]}</i><span>${esc(it[1])}</span>${it[2]?`<em>${it[2]}</em>`:''}${it[3]?'<em>▸</em>':''}</div>`).join('');
+ $('#mb').appendChild(box);const r=sp.getBoundingClientRect(),g=$('#mb').getBoundingClientRect(),z=parseFloat(getComputedStyle($('#mb').closest('.body')).zoom)||1;
+ let left=(r.left-g.left)/z,top=(r.bottom-g.top)/z+2;const maxL=$('#mb').clientWidth-box.offsetWidth-6;box.style.left=Math.max(4,Math.min(left,maxL))+'px';box.style.top=top+'px';box.style.maxHeight=Math.max(200,$('#mb').clientHeight-top-8)+'px';
+ $('#mbE').innerHTML=`<h3>Menú ${m}</h3><p style="margin:0">${d[0]}</p>`;
+ $$('#mb .menu [data-x]').forEach((it,k)=>it.onclick=ev=>{ev.stopPropagation();$$('#mb .menu .pk').forEach(x=>x.classList.remove('pk'));it.classList.add('pk');S.pop(k);const x=it.dataset.x;
+  $('#mbE').innerHTML=`<h3>${m} › ${esc(x)}</h3><p style="margin:0">${MX[x]||d[0]}</p>`;requestAnimationFrame(fit)});
+ requestAnimationFrame(fit)});
+$('#mb').addEventListener('click',e=>{if(!e.target.closest('.menu,.mn'))mbClose()});
+leave['La barra de menús']=mbClose;
+
+/* ---------- 9 barra de herramientas (simulador) ---------- */
+const TP=[['fecha','Santo Domingo, 11 de diciembre de 2026'],['dest','Lic. Carmen Rosario, directora del liceo'],['sal','Estimada directora:'],
+ ['cuerpo','Le escribimos para solicitarle permiso para realizar una feria de tecnología el viernes 19 de diciembre en el patio del liceo. En ella mostraremos los trabajos del curso de Herramientas Digitales.'],
+ ['desp','Atentamente,'],['firma','Luis Martínez']];
+const COLS=['#000000','#1a73e8','#d93025','#188038','#f29900','#9334e6','#e52592','#5f6368'];
+const tbInit=()=>TP.map(()=>({b:0,i:0,u:0,al:'left',sz:11,font:'Arial',col:'#000000'}));
+let tbSt=tbInit(),tbHist=[],tbFut=[],tbSel=-1,tbDone=new Set();
+gdShell($('#tb'),{name:'Mi carta',page:TP.map((p,i)=>`<p data-i="${i}">${esc(p[1])}</p>`).join('')});
+const tbRender=()=>{$$('#tb .pg p').forEach((p,i)=>{const s=tbSt[i];p.style.fontWeight=s.b?'700':'';p.style.fontStyle=s.i?'italic':'';p.style.textDecoration=s.u?'underline':'';p.style.textAlign=s.al;p.style.fontSize=s.sz+'pt';p.style.fontFamily=s.font;p.style.color=s.col;p.classList.toggle('sel',i===tbSel)});
+ const s=tbSel>=0?tbSt[tbSel]:null;$$('#tb .tb [data-a]').forEach(b=>{const a=b.dataset.a;b.classList.toggle('on',!!s&&((['b','i','u'].includes(a)&&s[a])||(['left','center','right','justify'].includes(a)&&s.al===a)))});
+ $('#tb [data-sz]').textContent=s?s.sz:11;$('#tb [data-a="font"]').value=s?s.font:'Arial';$('#tb [data-cb]').style.background=s?s.col:'#000';tbCheck()};
+const TCHK=[s=>s[0].al==='right',s=>s[1].b,s=>s[3].al==='justify',s=>s[3].sz===12,s=>s[4].i,s=>s[5].col==='#1a73e8'];
+const tbCheck=()=>{const d=TCHK.map(f=>f(tbSt));let first=d.indexOf(false);$$('#tbS li').forEach((l,k)=>{l.classList.toggle('done',d[k]);l.classList.toggle('on',k===first)});
+ d.forEach((v,k)=>{if(v&&!tbDone.has(k)){tbDone.add(k);S.ok();toast('✔ '+$$('#tbS li')[k].textContent)}if(!v)tbDone.delete(k)});
+ if(d.every(Boolean)&&!tbCheck.party){tbCheck.party=1;setTimeout(()=>{S.party();confetti()},400);$('#tbF').innerHTML='🎉 ¡Excelente! Así se le da formato a una carta en Docs.';$('#tbF').style.color='#127a43'}};
+const tbApply=f=>{if(tbSel<0){S.no();$('#tbF').textContent='⚠️ Primero toca un párrafo de la hoja.';$('#tbF').style.color='var(--r)';const pg=$('#tb .pg');pg.style.animation='shake .4s';setTimeout(()=>pg.style.animation='',400);return}
+ tbHist.push(JSON.stringify(tbSt));tbFut=[];f(tbSt[tbSel]);S.click();$('#tbF').textContent='';tbRender()};
+$$('#tb .pg p').forEach(p=>p.onclick=e=>{e.stopPropagation();tbSel=+p.dataset.i;S.pop(tbSel);tbRender()});
+$$('#tb .tb [data-a]').forEach(b=>{const a=b.dataset.a;if(a==='font'){b.onchange=()=>tbApply(s=>s.font=b.value);return}
+ b.onclick=e=>{e.stopPropagation();$$('#tb .pal').forEach(x=>x.remove());
+  if(a==='undo'){if(!tbHist.length){S.edge();return}tbFut.push(JSON.stringify(tbSt));tbSt=JSON.parse(tbHist.pop());S.click();tbRender();return}
+  if(a==='redo'){if(!tbFut.length){S.edge();return}tbHist.push(JSON.stringify(tbSt));tbSt=JSON.parse(tbFut.pop());S.click();tbRender();return}
+  if(['b','i','u'].includes(a))return tbApply(s=>s[a]=s[a]?0:1);
+  if(['left','center','right','justify'].includes(a))return tbApply(s=>s.al=a);
+  if(a==='plus')return tbApply(s=>s.sz=Math.min(36,s.sz+1));
+  if(a==='minus')return tbApply(s=>s.sz=Math.max(6,s.sz-1));
+  if(a==='col'){if(tbSel<0)return tbApply(()=>{});const pal=document.createElement('div');pal.className='pal';pal.innerHTML=COLS.map(c=>`<button style="background:${c}" data-c="${c}" title="${{'#000000':'negro','#1a73e8':'azul','#d93025':'rojo','#188038':'verde','#f29900':'naranja','#9334e6':'morado','#e52592':'rosado','#5f6368':'gris'}[c]}"></button>`).join('');
+   $('#tb').appendChild(pal);const r=b.getBoundingClientRect(),g=$('#tb').getBoundingClientRect(),z=parseFloat(getComputedStyle($('#tb').closest('.body')).zoom)||1;pal.style.left=Math.min((r.left-g.left)/z,$('#tb').clientWidth-150)+'px';pal.style.top=((r.bottom-g.top)/z+4)+'px';S.menu();
+   $$('#tb .pal button').forEach(c=>c.onclick=ev=>{ev.stopPropagation();pal.remove();tbApply(s=>s.col=c.dataset.c)})}}});
+$('#tb').addEventListener('click',e=>{if(!e.target.closest('.pal,[data-a="col"]'))$$('#tb .pal').forEach(x=>x.remove())});
+tbRender();
+
+/* ---------- 10 ¿en qué menú está? ---------- */
+const QM_ALL=[['Insertar una imagen en la carta','Insertar'],['Revisar la ortografía','Herramientas'],['Descargar la carta como PDF','Archivo'],['Deshacer un error','Editar'],
+ ['Cambiar el interlineado','Formato'],['Mostrar u ocultar la regla','Ver'],['Contar las palabras','Herramientas'],['Insertar una tabla','Insertar'],['Imprimir la carta','Archivo'],
+ ['Buscar y reemplazar una palabra','Editar'],['Escribir con la voz','Herramientas'],['Cambiar el nombre del documento','Archivo']];
+const QMO=['Archivo','Editar','Ver','Insertar','Formato','Herramientas'];
+let QM=[],qmI=0,qmS=0,qmL=false;
+const qmNew=()=>{QM=shuffle(QM_ALL).slice(0,8).map(q=>[q[0],shuffle([q[1],...shuffle(QMO.filter(o=>o!==q[1])).slice(0,3)]),q[1]]);qmI=0;qmS=0;$('#qmS').textContent=0;$('#qmR').hidden=true;qmDraw()};
+const qmBar=()=>$('#qmP').innerHTML=QM.map((q,i)=>`<i class="${i<qmI?(q.r?'ok':'no'):''}"></i>`).join('');
+function qmDraw(){qmL=false;const q=QM[qmI];$('#qmN').textContent=`Pregunta ${qmI+1} de ${QM.length}`;$('#qmQ').className='sit';$('#qmQ').textContent=`¿En qué menú está…? ${q[0]}`;$('#qmF').textContent='';qmBar();
+ $('#qmA').style.display='';$('#qmA').innerHTML=q[1].map((o,i)=>`<button data-o="${o}">${['🟥','🟦','🟨','🟩'][i]} ${o}</button>`).join('');
+ $$('#qmA button').forEach(b=>b.onclick=()=>{if(qmL)return;qmL=true;const ok=b.dataset.o===q[2];q.r=ok;b.classList.add(ok?'ok':'no');$(`#qmA [data-o="${q[2]}"]`).classList.add('ok');$('#qmQ').classList.add(ok?'ok':'no');
+  if(ok){qmS++;S.ok()}else S.no();$('#qmS').textContent=qmS;$('#qmF').textContent=ok?'✔ ¡Correcto!':`✘ Está en el menú ${q[2]}.`;
+  setTimeout(()=>{qmI++;if(qmI<QM.length)qmDraw();else{qmBar();$('#qmN').textContent='¡Terminaste!';$('#qmQ').className='sit ok';$('#qmQ').textContent=`Resultado: ${qmS} de ${QM.length}`;$('#qmA').style.display='none';
+   $('#qmF').textContent=qmS>=6?'¡Excelente! Conoces muy bien los menús de Docs.':'¡Bien! Repasa la barra de menús y vuelve a intentarlo.';$('#qmR').hidden=false;if(qmS>=6){S.party();confetti()}}requestAnimationFrame(fit)},1700)})}
+$('#qmR').onclick=qmNew;qmNew();
+
+/* ---------- 11 qué es una carta ---------- */
+$('#envB').onclick=()=>{const e=$('#env');if(e.classList.contains('go')){e.style.transition='none';e.classList.remove('go');void e.offsetWidth;e.style.transition=''}
+ setTimeout(()=>{e.classList.add('go');S.send();$('#envF').textContent='';setTimeout(()=>{$('#envF').textContent='📬 ¡Llegó! El destinatario recibe el mensaje del remitente.';S.ding()},1350)},30)};
+const CH=[['🙏','Pedir','Solicitar un permiso, una beca, un empleo o una donación.'],['💛','Agradecer','Dar las gracias por un regalo, una ayuda o una visita.'],['📢','Informar','Avisar de una actividad, un cambio o una noticia.'],
+ ['🎉','Invitar','Convidar a una fiesta, un acto o una reunión.'],['⚠️','Reclamar','Quejarse con respeto por un producto o un servicio.'],['🥳','Felicitar','Celebrar un cumpleaños, una graduación o un logro.']];
+$('#chips').innerHTML=CH.map((c,i)=>`<button data-i="${i}">${c[0]} ${c[1]}</button>`).join('');
+$$('#chips button').forEach(b=>b.onclick=()=>{const c=CH[+b.dataset.i];$$('#chips button').forEach(x=>x.classList.toggle('on',x===b));S.pop(+b.dataset.i);$('#chF').textContent=`${c[0]} ${c[1]}: ${c[2]}`});
+
+/* ---------- 12 formal o informal ---------- */
+const FI_ALL=[['Pedirle permiso a la directora para una actividad',1],['Contarle a tu prima cómo te fue en vacaciones',0],['Solicitar empleo en una empresa',1],['Felicitar a tu mejor amigo por su cumpleaños',0],
+ ['Reclamar a una tienda por un producto dañado',1],['Agradecerle a tu abuela por un regalo',0],['Solicitar una beca a una universidad',1],['Invitar a tus compañeros a tu fiesta',0]];
+let FI=[],fiI=0,fiS=0,fiL=false;
+const fiNew=()=>{FI=shuffle(FI_ALL).map(q=>q.slice());fiI=0;fiS=0;$('#fiS').textContent=0;$('#fiR').hidden=true;$('#fiA').style.display='';fiDraw()};
+const fiBar=()=>$('#fiP').innerHTML=FI.map((q,i)=>`<i class="${i<fiI?(q[2]?'ok':'no'):''}"></i>`).join('');
+function fiDraw(){fiL=false;$('#fiQ').className='sit';$('#fiQ').textContent=FI[fiI][0];$('#fiF').textContent='';$$('#fiA button').forEach(b=>b.className='');fiBar()}
+$$('#fiA button').forEach(b=>b.onclick=()=>{if(fiL||fiI>=FI.length)return;fiL=true;const q=FI[fiI],ok=+b.dataset.v===q[1];q[2]=ok;b.classList.add(ok?'ok':'no');$$('#fiA button')[q[1]?0:1].classList.add('ok');$('#fiQ').classList.add(ok?'ok':'no');
+ if(ok){fiS++;S.ok()}else S.no();$('#fiS').textContent=fiS;$('#fiF').textContent=ok?'✔ ¡Correcto!':`✘ Esa carta es ${q[1]?'formal':'informal'}.`;
+ setTimeout(()=>{fiI++;if(fiI<FI.length)fiDraw();else{fiBar();$('#fiQ').className='sit ok';$('#fiQ').textContent=`Resultado: ${fiS} de ${FI.length}`;$('#fiA').style.display='none';$('#fiR').hidden=false;if(fiS>=7){S.party();confetti()}}requestAnimationFrame(fit)},1500)});
+$('#fiR').onclick=fiNew;fiNew();
+
+/* ---------- 13 partes de la carta ---------- */
+const PC=[['Lugar y fecha','#4285F4','Santo Domingo, 11 de diciembre de 2026','Dónde y cuándo se escribe. Va arriba, a la derecha.','r'],
+ ['Destinatario','#9334e6','Lic. Carmen Rosario<br>Directora del Liceo Las Américas<br>Su despacho.','A quién va dirigida: nombre, cargo y lugar.'],
+ ['Saludo','#e52592','Estimada directora:','Saludo respetuoso. En la carta formal termina con dos puntos (:).'],
+ ['Introducción','#f29900','Le saludo cordialmente y le escribo en nombre de los estudiantes de 4.º de secundaria.','Primer párrafo del cuerpo: quién escribe y por qué.'],
+ ['Desarrollo','#d93025','Queremos solicitarle permiso para organizar una feria de tecnología el viernes 19 de diciembre, de 9:00 a. m. a 12:00 m., en el patio del liceo. En ella mostraremos los trabajos del curso de Herramientas Digitales.','El mensaje principal: qué se pide o se informa, con todos los detalles.'],
+ ['Conclusión','#188038','Agradecemos de antemano su atención y quedamos atentos a su respuesta.','Último párrafo del cuerpo: cierra la idea y agradece.'],
+ ['Despedida','#0b8a9a','Atentamente,','Frase corta y cortés: «Atentamente», «Cordialmente», «Respetuosamente».'],
+ ['Firma','#12246B','Luis Martínez<br>Presidente del curso','Nombre de quien escribe y, si tiene, su cargo. Va debajo de la firma a mano.']];
+$('#pc').innerHTML=PC.map((p,i)=>`<div class="pt ${p[4]||''}" data-i="${i}" data-n="${i+1}" style="--c:${p[1]}">${i===7?`<span class="fm">${p[2]}</span>`:p[2]}</div>`).join('');
+$('#pcL').innerHTML=PC.map((p,i)=>`<button data-i="${i}"><b style="background:${p[1]}">${i+1}</b>${p[0]}</button>`).join('');$('#pcL').classList.add('cols');
+const pcSet=i=>{const p=PC[i];$$('#pcL button').forEach((b,k)=>{b.classList.toggle('on',k===i)});$$('#pc .pt').forEach((x,k)=>x.classList.toggle('on',k===i));
+ $('#pcE').innerHTML=`<h3 style="color:${p[1]}">${i+1}. ${p[0]}</h3><p style="margin:0">${p[3]}</p>`+(i>=3&&i<=5?'<p class="note" style="margin:6px 0 0">Introducción + desarrollo + conclusión forman el <b>cuerpo</b> de la carta.</p>':'');S.pop(i)};
+$$('#pcL button').forEach(b=>b.onclick=()=>pcSet(+b.dataset.i));
+$$('#pc .pt').forEach(x=>x.onclick=()=>pcSet(+x.dataset.i));
+
+/* ---------- 14 arma la carta ---------- */
+const ARM=[['Lugar y fecha','Santiago, 11 de diciembre de 2026','r'],['Destinatario','Sr. Pedro Gómez, gerente de la Librería El Saber'],['Saludo','Distinguido señor Gómez:'],
+ ['Introducción','Reciba un cordial saludo de parte del club de lectura de nuestro liceo.'],['Desarrollo','Estamos formando una pequeña biblioteca en el aula y le solicitamos la donación de algunos libros de cuentos y novelas juveniles.'],
+ ['Conclusión','Agradecemos de antemano su apoyo a la lectura en nuestra comunidad.'],['Despedida','Atentamente,'],['Firma','Ana Reyes, presidenta del club de lectura']];
+let acN=0,acErr=0;
+const acNew=()=>{acN=0;acErr=0;$('#acF').textContent='';
+ $('#acS').innerHTML=ARM.map((a,i)=>`<div class="slot ${a[2]||''}" data-i="${i}">${i+1}. ¿…?</div>`).join('');
+ $('#ac').innerHTML=shuffle(ARM.map((a,i)=>[a,i])).map(([a,i])=>`<button data-i="${i}">${esc(a[1])}</button>`).join('');
+ $$('#ac button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(i===acN){const s=$(`#acS .slot[data-i="${i}"]`);s.classList.add('f');s.innerHTML=i===7?`<span class="fm" style="margin-top:6px">${esc(ARM[i][1])}</span>`:esc(ARM[i][1]);b.classList.add('gone');acN++;S.pop(acN);
+   $('#acF').innerHTML=`✔ ${i+1}. <b>${ARM[i][0]}</b>`;$('#acF').style.color='#127a43';
+   if(acN===ARM.length){setTimeout(()=>{S.party();confetti();toast(acErr?`✉️ ¡Carta completa! (${acErr} intento${acErr===1?'':'s'} fallido${acErr===1?'':'s'})`:'✉️ ¡Carta perfecta, sin errores!')},300);$('#acF').innerHTML='🎉 ¡Carta armada! Ese es el orden de una carta formal.'}}
+  else{acErr++;S.no();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),600);$('#acF').innerHTML=`✘ Esa parte va después. Ahora toca: <b>${ARM[acN][0]}</b>.`;$('#acF').style.color='var(--r)'}
+  requestAnimationFrame(fit)})};
+$('#acR').onclick=()=>{S.click();acNew();requestAnimationFrame(fit)};acNew();
+
+/* ---------- 15 misión ---------- */
+const MS=[['Abre un documento nuevo en Google Docs.','docs.new o Drive › + Nuevo › Documentos de Google'],['Ponle de nombre: «Carta formal – Tu nombre y apellido».',''],['Elige Arial, tamaño 12.','Barra de herramientas'],
+ ['Escribe el lugar y la fecha alineados a la derecha.',''],['Escribe las demás partes: destinatario, saludo, cuerpo, despedida y firma.','Cuerpo justificado'],['Revisa la ortografía.','Herramientas › Ortografía y gramática'],['Compártela con tu profesor como Comentarista.','Botón Compartir']];
+$('#ms').innerHTML=MS.map((m,i)=>`<li data-i="${i}"><b>${i+1}</b><span>${m[0]}${m[1]?`<small>${m[1]}</small>`:''}</span></li>`).join('');
+$$('#ms li').forEach(l=>l.onclick=()=>{l.classList.toggle('on');const n=$$('#ms li.on').length;l.classList.contains('on')?S.pop(n):S.click();$('#msN').textContent=`${n}/${MS.length}`;$('#msB').style.width=(n/MS.length*100)+'%';if(n===MS.length){S.party();confetti();toast('🏆 ¡Misión cumplida!')}});
+enter['Tu misión']=()=>setTimeout(()=>{if(slides[cur].dataset.t==='Tu misión'){S.party();setTimeout(confetti,400)}},700);
+$('#party').onclick=()=>{S.party();confetti();toast('✉️ ¡Gracias por participar!')};
+$('#crB').onclick=()=>{$('#crL').hidden=!$('#crL').hidden;requestAnimationFrame(fit)};
+
+/* ---------- inicio ---------- */
+const h0=parseInt((location.hash.match(/^#l(\d+)$/)||[])[1]);go(h0?h0-1:0,true);
+</script>
+</body>
+</html>
