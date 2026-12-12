@@ -511,7 +511,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
    <div class="joinbox rv estOnly" style="--i:3">
     <div style="font-size:54px">👋</div>
     <div style="font:800 26px Sora" id="cvHola">¡Ya estás dentro!</div>
-    <p style="color:var(--mute);margin-top:8px">Tu pantalla seguirá al profesor. Toca, prueba y juega en cada lámina.</p>
+    <p style="color:var(--mute);margin-top:8px" data-est="Estudia a tu ritmo: avanza con ▶ o con las flechas del teclado. Toca, prueba y juega en cada lámina.">Tu pantalla seguirá al profesor. Toca, prueba y juega en cada lámina.</p>
    </div>
   </div>
  </div>
@@ -522,16 +522,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
  <div class="hd"><span class="tag">00 · CÓMO FUNCIONA</span><h2>Hoy la clase se juega.</h2></div>
  <div class="body"><div class="two c">
   <div>
-   <p class="lead rv">Yo marco el ritmo y <b>tu pantalla me sigue sola</b>. En cada lámina hay algo para tocar, y en 5 de ellas hay un <b>juego 3D</b> donde compites con todo el grupo.</p>
+   <p class="lead rv" data-est="Aquí <b>tú marcas el ritmo</b>: avanza con ▶ cuando quieras. En cada lámina hay algo para tocar, y en 5 de ellas hay un <b>juego 3D</b> donde compites contra el reloj.">Yo marco el ritmo y <b>tu pantalla me sigue sola</b>. En cada lámina hay algo para tocar, y en 5 de ellas hay un <b>juego 3D</b> donde compites con todo el grupo.</p>
    <div class="g2">
     <div class="panel rv" style="--i:1"><h3>👆 Toca todo</h3><p class="note" style="margin:0">Botones, tarjetas, interruptores y retos. Nada se rompe.</p></div>
-    <div class="panel rv" style="--i:2"><h3>🎮 5 juegos 3D</h3><p class="note" style="margin:0">Todos empiezan a la vez. Gana quien acierte más y más rápido.</p></div>
-    <div class="panel rv" style="--i:3"><h3>🥇 Medallas</h3><p class="note" style="margin:0">Los 3 primeros de cada juego ganan oro, plata o bronce.</p></div>
-    <div class="panel rv" style="--i:4"><h3>🏆 Medallero</h3><p class="note" style="margin:0">Al final contamos cuántas medallas ganó cada quien.</p></div>
+    <div class="panel rv" style="--i:2"><h3>🎮 5 juegos 3D</h3><p class="note" style="margin:0" data-est="Acierta rápido para sumar más puntos. Puedes repetirlos.">Todos empiezan a la vez. Gana quien acierte más y más rápido.</p></div>
+    <div class="panel rv" style="--i:3"><h3>🥇 Medallas</h3><p class="note" style="margin:0" data-est="🥇 9–10 aciertos, 🥈 7–8, 🥉 5–6.">Los 3 primeros de cada juego ganan oro, plata o bronce.</p></div>
+    <div class="panel rv" style="--i:4"><h3>🏆 Medallero</h3><p class="note" style="margin:0" data-est="Al final verás tus medallas y tu mejor marca en cada juego.">Al final contamos cuántas medallas ganó cada quien.</p></div>
    </div>
   </div>
   <div class="vote rv" style="--i:2" data-v="horas" data-ok="-1">
-   <div class="vk">🗳 Encuesta en vivo · calentamiento</div>
+   <div class="vk" data-est="🗳 Calentamiento">🗳 Encuesta en vivo · calentamiento</div>
    <h3>¿Cuántas horas al día usas el celular o la computadora?</h3>
    <div class="ops"><button class="op">Menos de 2 horas</button><button class="op">De 2 a 4 horas</button><button class="op">De 4 a 6 horas</button><button class="op">Más de 6 horas 😅</button></div>
    <div class="vs"></div>
@@ -580,7 +580,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <!-- 6 ENCUESTA + PREGUNTA RELÁMPAGO -->
 <section class="slide" data-t="so-encuesta" data-v="oscel">
- <div class="hd"><span class="tag">04 · EN VIVO</span><h2>¿Y tú qué usas?</h2><small>Tu respuesta aparece en la pantalla del profesor</small></div>
+ <div class="hd"><span class="tag" data-est="04 · TU TURNO">04 · EN VIVO</span><h2>¿Y tú qué usas?</h2><small data-est="Responde y comprueba">Tu respuesta aparece en la pantalla del profesor</small></div>
  <div class="body">
   <figure class="ph rv strip"><img src="img/celular-laptop.jpg" alt="Persona usando un celular frente a una laptop"><figcaption>Foto: Alejandro Escamilla · CC0 · Wikimedia Commons</figcaption><div class="cap">📱 + 💻 Una misma persona usa dos sistemas a la vez: uno en el celular y otro en la laptop.</div></figure>
   <div class="two">
@@ -836,7 +836,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <!-- 25 MEDALLERO -->
 <section class="slide" data-t="medallero">
- <div class="hd"><span class="tag">🏆 RESULTADOS</span><h2>El medallero de la clase.</h2><small id="mdSub"></small></div>
+ <div class="hd"><span class="tag">🏆 RESULTADOS</span><h2 data-est="Tu medallero.">El medallero de la clase.</h2><small id="mdSub"></small></div>
  <div class="body">
   <div class="podium" id="mdPod"></div>
   <div class="mwrap"><table class="mt"><thead><tr><th>#</th><th>Nombre</th><th class="c">🥇</th><th class="c">🥈</th><th class="c">🥉</th><th class="c">Medallas</th><th class="c">Puntos</th></tr></thead><tbody id="mdT"></tbody></table></div>
@@ -918,7 +918,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 /* =================== utilidades =================== */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const QS=new URLSearchParams(location.search);
-const PRUEBA=QS.has('prueba');
+const ESTUDIO=QS.has('estudio');const PRUEBA=QS.has('prueba')||ESTUDIO;
 const ROLE=PRUEBA?'pru':(/^prof/i.test(QS.get('modo')||'')?'prof':'est');
 const ROOT=(QS.get('raiz')||'vibeSW').replace(/[^\w-]/g,'');
 document.body.className=ROLE;
@@ -1057,7 +1057,8 @@ function startEst(){setDot(false,'Conectando…');go(0,true);
   const old=JSON.parse(localStorage.getItem('sw-me')||'null');
   R('estado').once('value').then(s=>{const v=s.val();listen();const ses=v&&v.sesion;
    if(old&&ses&&old.ses===ses){ME=old;$('#bMe').textContent='👤 '+ME.n;$('#cvHola').textContent='¡Ya estás dentro, '+ME.n.split(' ')[0]+'!';presence();termReset()}else{const t=setInterval(()=>{if(E.sesion){clearInterval(t);if(!ME)askName()}},200)}})})}
-function startPrueba(){ME={id:'yo',n:'Estudiante de prueba',ses:'p'};PL={yo:{n:ME.n,on:true,t:1}};E={slide:0,sesion:'p',j:{},rev:{}};setDot(true,'Modo prueba');$('#bMe').textContent='';
+function startPrueba(){ME={id:'yo',n:ESTUDIO?'Tú':'Estudiante de prueba',ses:'p'};PL={yo:{n:ME.n,on:true,t:1}};E={slide:0,sesion:'p',j:{},rev:{}};setDot(true,ESTUDIO?'Modo estudio · a tu ritmo':'Modo prueba');
+ if(ESTUDIO){document.title='Módulo 1 · El software por dentro · estudio individual';$$('[data-est]').forEach(e=>e.innerHTML=e.dataset.est);$('#cvHola').textContent='¡Bienvenido!';$('.cover .mod').textContent='MÓDULO 1 · PARTE 2 · ESTUDIO'}$('#bMe').textContent='';
  const h=parseInt((location.hash.match(/l(\d+)/)||[])[1]||'1',10);go(h-1,true);onPlayers();termReset()}
 </script>
 <script>
@@ -1068,7 +1069,7 @@ $$('.vote').forEach(el=>{const v=el.dataset.v;$$('.op',el).forEach((b,i)=>{b.inn
  b.onclick=()=>{if(ROLE==='prof'||!ME)return;const ok=+el.dataset.ok;if(ok>=0&&(E.rev||{})[v])return;put('votos/'+v+'/'+ME.id,i);SFX.pop();if(ROLE==='pru'&&ok>=0)setTimeout(()=>locSet('estado/rev/'+v,true),500)}})});
 function renderVotes(){$$('.vote').forEach(el=>{const v=el.dataset.v,ok=+el.dataset.ok,d=VO[v]||{},vals=Object.values(d),tot=vals.length,ops=$$('.op',el);
  const cnt=ops.map((_,i)=>vals.filter(x=>x===i).length),mine=ME?d[ME.id]:undefined,rev=ok<0||!!(E.rev||{})[v];
- const bars=ROLE==='prof'||(mine!==undefined&&rev);
+ const bars=ROLE==='prof'||(mine!==undefined&&rev&&!(ESTUDIO&&ok<0));
  ops.forEach((b,i)=>{const p=tot?Math.round(cnt[i]/tot*100):0;b.querySelector('.fill').style.width=bars?p+'%':'0';b.querySelector('b').textContent=bars?(ROLE==='prof'?`${cnt[i]} · ${p}%`:p+'%'):'';
   b.classList.toggle('mine',mine===i);b.classList.toggle('ok',ok>=0&&rev&&i===ok);b.classList.toggle('no',ok>=0&&rev&&i!==ok)});
  const vs=el.querySelector('.vs'),label=i=>ops[i].children[1].textContent;
@@ -1076,7 +1077,7 @@ function renderVotes(){$$('.vote').forEach(el=>{const v=el.dataset.v,ok=+el.data
  else if(mine===undefined)vs.innerHTML='<span>Toca una opción para responder.</span>';
  else if(ok>=0&&!rev)vs.innerHTML='<span>✔ Respuesta enviada. Espera a que el profesor revele…</span>';
  else if(ok>=0)vs.innerHTML=mine===ok?'<span style="color:var(--g);font-weight:700">🎉 ¡Correcto!</span>':`<span style="color:var(--r);font-weight:700">La correcta era: ${esc(label(ok))}</span>`;
- else vs.innerHTML=`<span>✔ Votaste. Así va el grupo (${tot}).</span>`;
+ else vs.innerHTML=ESTUDIO?'<span>✔ Respuesta guardada. ¡Gracias!</span>':`<span>✔ Votaste. Así va el grupo (${tot}).</span>`;
  const rb=vs.querySelector('.rev');if(rb)rb.onclick=()=>{put('estado/rev/'+v,true);SFX.win()};
  if(ok>=0&&rev&&mine!==undefined&&!VSEEN[v]&&ROLE!=='prof'){VSEEN[v]=1;if(mine===ok){SFX.ok();toast('🎉 ¡Acertaste la pregunta relámpago!')}else SFX.no()}})}
 
@@ -1487,12 +1488,14 @@ function gameRender(){const gid=curGid();if(!gid)return;const ar=arena(gid),G=GA
   return}
  /* estudiante o prueba */
  if(!ME){ovSet(ar,'<h2>Escribe tu nombre para jugar</h2>');return}
- if(j.fase==='espera'||!j.fase){hudShow(ar,false);if(GA&&GA.gid===gid)GA=null;ovSet(ar,`<span class="gi">${G.icon}</span><h2>${G.name}</h2>${rulesHtml(G)}`+(ROLE==='pru'?`<button class="btn" id="gStart" style="font-size:20px;min-height:58px;padding:0 30px">▶ Jugar (prueba)</button>`:`<p style="font:700 20px Sora;color:var(--a)">⏳ Espera la señal del profesor…</p>`));const b=$('#gStart',ar);if(b)b.onclick=()=>startGame(gid);return}
+ if(j.fase==='espera'||!j.fase){hudShow(ar,false);if(GA&&GA.gid===gid)GA=null;ovSet(ar,`<span class="gi">${G.icon}</span><h2>${G.name}</h2>${rulesHtml(G)}`+(ROLE==='pru'?`${ESTUDIO?bestHtml(gid):''}<button class="btn" id="gStart" style="font-size:20px;min-height:58px;padding:0 30px">▶ Jugar</button>`:`<p style="font:700 20px Sora;color:var(--a)">⏳ Espera la señal del profesor…</p>`));const b=$('#gStart',ar);if(b)b.onclick=()=>startGame(gid);return}
  if(j.fase==='jugando'){const left=j.t0-now();if(left>0){hudShow(ar,false);ovSet(ar,`<div class="cd">${Math.ceil(left/1000)}</div><p style="font:700 20px Sora">${G.icon} ${G.name}</p>`);return}
   if(!GA||GA.gid!==gid||GA.run!==j.run)gStart(gid,j);else if(GA.paused){GA.paused=false;if(!GA.done)gQ()}
   if(GA.done){hudShow(ar,false);const rk=ranking(gid),pos=rk.findIndex(r=>r.id===ME.id)+1;ovSet(ar,`<span class="gi">🏁</span><h2>¡Terminaste!</h2><div class="mine-res">${fmt(GA.pts)} pts</div><p>${GA.ok} de ${G.qs.length} aciertos${pos?` · vas en el lugar <b>#${pos}</b> de ${rk.length}`:''}</p><p class="note">Esperando a que terminen los demás…</p>`)}else{ovSet(ar,null);hudShow(ar,true)}return}
  /* fin */
  hudShow(ar,false);if(GA&&GA.gid===gid&&!GA.done)gFinish(true);const rk=ranking(gid),pos=rk.findIndex(r=>r.id===ME.id)+1,md=pos===1?'🥇':pos===2?'🥈':pos===3?'🥉':'🎮',mine=rk[pos-1];
+ if(ESTUDIO&&mine){const m=medOf(mine.ok);saveBest(gid,mine);ovSet(ar,`<h2>🏆 ${G.name}</h2><div style="font-size:90px;line-height:1.1;display:inline-block;animation:spinY 3s linear infinite">${m[0]}</div><div class="mine-res">${m[1]}</div><p style="font-size:20px">${mine.ok} de ${G.qs.length} aciertos · ${fmt(mine.pts)} pts</p>${bestHtml(gid)}<div class="row" style="justify-content:center"><button class="btn ghost" id="gAgain">↺ Jugar otra vez</button><button class="btn" id="gNext">Siguiente lámina ▶</button></div>`);
+  const a=$('#gAgain',ar),nx=$('#gNext',ar);if(a)a.onclick=()=>startGame(gid);if(nx)nx.onclick=()=>nav(CUR+1);if(mine.ok>=5&&!FIN_SEEN['me'+gid+j.run]){FIN_SEEN['me'+gid+j.run]=1;conf(260);SFX.win()}return}
  ovSet(ar,`<h2>🏆 ${G.name}</h2>${podHtml(rk)}<div class="mine-res">${md} ${pos?'Lugar #'+pos+' de '+rk.length:'No jugaste esta ronda'}</div>${mine?`<p>${fmt(mine.pts)} pts · ${mine.ok} de ${G.qs.length} aciertos</p>`:''}`+(ROLE==='pru'?`<button class="btn ghost" id="gAgain">↺ Jugar otra vez</button> <button class="btn" id="gNext">Siguiente ▶</button>`:'<p class="note">Mira la pantalla del profesor.</p>'));
  const a=$('#gAgain',ar),nx=$('#gNext',ar);if(a)a.onclick=()=>startGame(gid);if(nx)nx.onclick=()=>nav(CUR+1);
  if(pos>=1&&pos<=3&&!FIN_SEEN['me'+gid+j.run]){FIN_SEEN['me'+gid+j.run]=1;conf(260);SFX.win()}}
@@ -1538,7 +1541,17 @@ function medals(){const P={};const add=(id,n)=>P[id]||(P[id]={id,n,g:0,s:0,b:0,p
  GIDS.forEach(gid=>{const j=J(gid);if(!j.run)return;const rk=ranking(gid);rk.forEach(r=>{add(r.id,r.n);P[r.id].pts+=r.pts||0;P[r.id].per[gid]=r.pts||0});if(j.fase!=='fin')return;fin++;
   rk.filter(r=>r.pts>0).slice(0,3).forEach((r,k)=>{P[r.id][['g','s','b'][k]]++})});
  return{fin,list:Object.values(P).sort((a,b)=>(b.g-a.g)||(b.s-a.s)||(b.b-a.b)||(b.pts-a.pts))}}
-function renderMedals(){const {fin,list}=medals();$('#mdSub').textContent=`Juegos terminados: ${fin} de 5 · ${list.length} participantes`;
+function medOf(ok){return ok>=9?['🥇','¡Medalla de oro!','g']:ok>=7?['🥈','¡Medalla de plata!','s']:ok>=5?['🥉','¡Medalla de bronce!','b']:['💪','¡Sigue practicando!','']}
+function getBest(){try{return JSON.parse(localStorage.getItem('sw-best')||'{}')}catch(e){return{}}}
+function saveBest(gid,r){const B=getBest(),o=B[gid];if(!o||r.pts>o.pts){B[gid]={pts:r.pts,ok:r.ok};localStorage.setItem('sw-best',JSON.stringify(B))}}
+function bestHtml(gid){const o=getBest()[gid];return o?`<p class="note" style="font-size:16px">⭐ Tu mejor marca: ${medOf(o.ok)[0]} ${o.ok}/10 aciertos · ${fmt(o.pts)} pts</p>`:''}
+function renderStudy(){const B=getBest();let g=0,s2=0,b=0,tot=0;const rows=GIDS.map((gid,k)=>{const o=B[gid],m=o?medOf(o.ok):null;if(m&&m[2]==='g')g++;if(m&&m[2]==='s')s2++;if(m&&m[2]==='b')b++;if(o)tot+=o.pts;
+  return `<tr style="animation-delay:${k*60}ms"><td>${GAMES[gid].icon}</td><td><b>${GAMES[gid].name}</b></td><td class="c">${o?o.ok+'/10':'—'}</td><td class="c">${o?fmt(o.pts):'—'}</td><td class="c" style="font-size:26px">${m?m[0]:'⬜'}</td></tr>`}).join('');
+ const played=Object.keys(B).length;$('#mdSub').textContent=`Juegos jugados: ${played} de 5`;
+ $('#mdPod').innerHTML=`<div class="stbox" style="width:min(760px,100%);grid-template-columns:repeat(4,minmax(0,1fr))"><div><small>Oro</small><b style="font-size:34px">🥇 ${g}</b></div><div><small>Plata</small><b style="font-size:34px">🥈 ${s2}</b></div><div><small>Bronce</small><b style="font-size:34px">🥉 ${b}</b></div><div><small>Puntos (mejores)</small><b style="font-size:30px">${fmt(tot)}</b></div></div>`;
+ $('.mt thead').innerHTML='<tr><th></th><th>Juego</th><th class="c">Aciertos</th><th class="c">Puntos</th><th class="c">Medalla</th></tr>';$('#mdT').innerHTML=rows;
+ if(played<5)$('#mdT').insertAdjacentHTML('beforeend','<tr><td colspan="5" class="note">Te faltan juegos: regresa con ◀ y juega los que no tienen medalla.</td></tr>')}
+function renderMedals(){if(ESTUDIO)return renderStudy();const {fin,list}=medals();$('#mdSub').textContent=`Juegos terminados: ${fin} de 5 · ${list.length} participantes`;
  const t=list.slice(0,3),ord=[t[1],t[0],t[2]],cls=['p2','p1','p3'],md=['🥈','🥇','🥉'];
  $('#mdPod').innerHTML=list.length?ord.map((r,k)=>r?`<div class="pod ${cls[k]}"><span class="md">${md[k]}</span><div class="who">${esc(r.n)}</div><div class="blk">${cls[k][1]}<small>${r.g}🥇 ${r.s}🥈 ${r.b}🥉</small></div></div>`:'<div class="pod" style="visibility:hidden"></div>').join(''):'<p class="note">Todavía no hay resultados.</p>';
  $('#mdT').innerHTML=list.map((r,k)=>`<tr class="${ME&&r.id===ME.id?'me':''}" style="animation-delay:${k*40}ms"><td>${k+1}</td><td><b>${esc(r.n)}</b></td><td class="c">${r.g}</td><td class="c">${r.s}</td><td class="c">${r.b}</td><td class="c"><b>${r.g+r.s+r.b}</b></td><td class="c">${fmt(r.pts)}</td></tr>`).join('')||'<tr><td colspan="7" class="note">Sin datos todavía.</td></tr>'}
