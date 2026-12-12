@@ -216,11 +216,12 @@ GAMES2.ninja={
  init(){this.cards=[];this.halves=[];this.trail=[];this.drag=false;this.queue=[];this.qT=0;this.q=null;this.res=null;
   this.petals=Array.from({length:28},()=>({x:rnd(0,1),y:rnd(0,1),s:rnd(.6,1.3),v:rnd(.04,.09),p:rnd(0,TAU)}));
   this.stalks=Array.from({length:7},(_,i)=>({side:i%2,off:rnd(0,.09),wd:rnd(10,18),ph:rnd(0,TAU)}))},
- dims(){const cw=clamp(E2.w*.17,124,230);return{cw,ch:cw*.6}},
- round(q){this.q=q;this.cards=[];this.halves=[];this.queue=[];this.qT=.1;this.res=null;this.started=0},
- launch(k,center){const{cw,ch}=this.dims(),w=E2.w,h=E2.h,g=h*1.15,pMin=E2.top+ch*.75,pMax=Math.max(pMin+10,h*.52),peak=center?lerp(pMin,pMax,.4):rnd(pMin,pMax),y0=h+ch,vy=-Math.sqrt(2*g*(y0-peak)),
-  x=center?w/2:rnd(w*.12+cw*.35,w*.88-cw*.35),tf=2*-vy/g,xe=clamp(x+rnd(-.28,.28)*w,cw*.6,w-cw*.6);
-  let c=this.cards.find(c=>c.k===k);if(!c){c={k};this.cards.push(c)}Object.assign(c,{x,y:y0,vx:center?0:(xe-x)/tf,vy,g,rot:rnd(-.14,.14),vr:center?0:rnd(-.45,.45),live:true,cut:false,glow:0,freeze:0});snd('launch');return c},
+ dims(){const w=E2.w,cw=w<640?clamp(w*.25,92,140):clamp(w*.14,124,210);return{cw,ch:cw*.6}},
+ cols(){const{cw}=this.dims(),n=this.q?this.q.opts.length:4;return clamp(Math.floor(E2.w*.86/(cw*(E2.w<640?1.05:1.22))),1,n)},
+ round(q){this.q=q;this.halves=[];this.res=null;const ord=[...q.opts.keys()].sort(()=>Math.random()-.5),nc=this.cols();this.cards=q.opts.map((_,k)=>({k,live:false,cut:false,col:ord.indexOf(k)%nc,re:E2.t+.1+ord.indexOf(k)*.6}))},
+ launch(k,center){const{cw,ch}=this.dims(),w=E2.w,h=E2.h,g=h*.72,nc=this.cols(),cc=this.cards.find(c=>c.k===k),col=cc?cc.col%nc:0,cwid=w*.86/nc,cx=w*.07+cwid*(col+.5),pMin=E2.top+ch*.75,pMax=Math.max(pMin+10,h*.52),peak=center?lerp(pMin,pMax,.4):rnd(pMin,pMax),y0=h+ch,vy=-Math.sqrt(2*g*(y0-peak)),
+  x=center?w/2:cx+rnd(-.05,.05)*cwid,tf=2*-vy/g,xe=clamp(x+rnd(-.08,.08)*cwid,cw*.55,w-cw*.55);
+  let c=this.cards.find(c=>c.k===k);if(!c){c={k};this.cards.push(c)}Object.assign(c,{x,y:y0,vx:center?0:(xe-x)/tf,vy,g,rot:rnd(-.14,.14),vr:center?0:rnd(-.3,.3),live:true,cut:false,glow:0,freeze:0});snd('launch');return c},
  local(c,x,y){const{cw,ch}=this.dims(),dx=x-c.x,dy=y-c.y,co=Math.cos(-c.rot),si=Math.sin(-c.rot),lx=dx*co-dy*si,ly=dx*si+dy*co;return Math.abs(lx)<cw/2+10&&Math.abs(ly)<ch/2+10},
  seg(x1,y1,x2,y2){if(!E2.q||E2.q.done)return;const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,y2-y1)/7));
   for(const c of this.cards){if(!c.live||c.cut||c.glow)continue;for(let i=0;i<=n;i++){const t=i/n;if(this.local(c,lerp(x1,x2,t),lerp(y1,y2,t))){this.slice(c,x1===x2&&y1===y2?rnd(-.7,.7):Math.atan2(y2-y1,x2-x1));E2.pick(c.k);return}}}},
@@ -238,11 +239,9 @@ GAMES2.ninja={
  progress(n){this.cuts=n},
  update(dt){const w=E2.w,h=E2.h;this.petals.forEach(p=>{p.y+=p.v*dt;p.x+=Math.sin(E2.t+p.p)*.02*dt+.01*dt;if(p.y>1.05){p.y=-.05;p.x=rnd(0,1)}if(p.x>1.05)p.x=-.05});
   const live=this.q&&E2.q&&!E2.q.done;
-  if(live){if(!this.started){this.started=1;this.queue=[...this.q.opts.keys()].sort(()=>Math.random()-.5)}
-   this.cards.forEach(c=>{if(!c.live&&!c.cut&&c.re&&E2.t>c.re){c.re=0;this.launch(c.k)}});
-   if(this.queue.length){this.qT-=dt;if(this.qT<=0){this.launch(this.queue.shift());this.qT=rnd(.25,.42)}}}
+  if(live){this.cards.forEach(c=>{if(!c.live&&!c.cut&&c.re&&E2.t>c.re&&!this.cards.some(o=>o!==c&&o.live&&o.col===c.col)){c.re=0;this.launch(c.k)}})}
   this.cards.forEach(c=>{if(!c.live)return;if(c.freeze&&c.glow){if(c.vy<0||E2.t<c.freeze){c.vy+=c.g*dt;c.y+=c.vy*dt;c.x+=c.vx*dt;if(c.vy>=0){c.vy=0;c.vx=0;c.freeze=E2.t;c.g=0}}c.rot*=.95;return}
-   c.vy+=c.g*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.rot+=c.vr*dt;if(c.vy>0&&c.y>h+this.dims().ch){c.live=false;c.re=E2.t+rnd(.1,.45)}});
+   c.vy+=c.g*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.rot+=c.vr*dt;if(c.vy>0&&c.y>h+this.dims().ch){c.live=false;c.re=E2.t+rnd(.25,.7)}});
   this.halves=this.halves.filter(p=>{p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;return p.y<h+200});
   this.trail=this.trail.filter(p=>E2.t-p.t<.22)},
  card(c,x,y,rot,k,glow){const{cw,ch}=this.dims(),col=this.q.cols[k];c.save();c.translate(x,y);c.rotate(rot);
