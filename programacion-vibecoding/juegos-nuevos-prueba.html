@@ -89,8 +89,8 @@ const G=[
    ['📲 Activar la verificación en dos pasos',['✅ SEGURO','⚠️ PELIGRO']],['🔁 La misma clave en todas tus cuentas',['⚠️ PELIGRO','✅ SEGURO']],['🔄 Instalar las actualizaciones',['✅ SEGURO','⚠️ PELIGRO']],
    ['🐧 Linux: puedes ver y cambiar su código',['🔓 LIBRE','🔒 PROPIETARIO']],['🪟 Windows: su código es secreto',['🔒 PROPIETARIO','🔓 LIBRE']],
    ['☁️ ¿Dónde están tus archivos de Google Drive?',['Servidores de Google','Solo en tu celular','La memoria RAM']],['📵 Perdiste el celular. ¿Qué salva tus fotos?',['Copia en la nube','El fondo de pantalla','El cargador']]]},
- {kind:'penal',name:'Penal del Programador',icon:'⚽',tema:'HERRAMIENTAS DEL PROGRAMADOR',qt:10,sub:'Patea a la diana con la respuesta correcta',
-  rules:[['🎯 Objetivo','Cada respuesta es una diana en el arco. Patea a la correcta.'],['👆 Cómo','Toca la diana. Si fallas, ¡el portero ataja!'],['⚡ Puntos','Gol rápido = más puntos.']],
+ {kind:'cable',name:'Conecta el Cable',icon:'🔌',tema:'HERRAMIENTAS DEL PROGRAMADOR',qt:12,sub:'Conecta el cable a la computadora correcta',
+  rules:[['🎯 Objetivo','Cada computadora muestra una respuesta. Conecta el cable a la correcta para encenderla.'],['👆 Cómo','Arrastra el enchufe con el dedo o el ratón y suéltalo en el conector de la computadora.'],['⚡ Cuidado','Si lo conectas en la incorrecta… ¡cortocircuito! Rápido = más puntos.']],
   qs:[['¿Dónde escribes el código de tu página?',['VS Code','Paint','Calculadora','Reproductor']],['¿Dónde ves funcionando tu página?',['Navegador','Terminal','Bloc de notas','Explorador']],['Das órdenes escritas, sin ratón',['Terminal','Navegador','VS Code','Fotos']],
    ['Comando para CREAR una carpeta',['mkdir','cd','dir','cls']],['Comando para ENTRAR a una carpeta',['cd','mkdir','echo','dir']],['Comando para VER lo que hay (Windows)',['dir','cd','mkdir','exit']],
    ['¿Qué empresa creó VS Code?',['Microsoft','Apple','Google','Mozilla']],['Chrome, Edge y Firefox son…',['Navegadores','Terminales','Antivirus','Sistemas operativos']],
@@ -113,8 +113,8 @@ function start(){clearInterval(ATT);const g=G[GI];S={qs:build(g),i:0,pts:0,ok:0,
 function pips(){[...$('#pips').children].forEach((p,k)=>p.className=k<S.r.length?(S.r[k]==='1'?'ok':'no'):k===S.i?'cur':'')}
 function next(){const g=G[GI];if(S.i>=S.qs.length)return finish();const q=S.qs[S.i];S.t0=performance.now();S.lock=false;
  $('#qs').textContent=g.sub;$('#q').textContent=q.it;$('#num').textContent=(S.i+1)+'/10';$('#pts').textContent=S.pts+' pts';pips();
- $('#fbk').innerHTML=q.opts.map((o,k)=>`<button data-k="${k}" style="border-color:${hex(q.cols[k])}">${o}</button>`).join('');document.querySelectorAll('#fbk button').forEach(b=>b.onclick=()=>{if(g.kind==='carrera')E2.g.setLane(+b.dataset.k);else if(g.kind==='patos')E2.g.shootK(+b.dataset.k);else if(g.kind==='ninja')E2.g.sliceK(+b.dataset.k);else if(g.kind==='penal')E2.g.shoot(+b.dataset.k);else ans(+b.dataset.k)});
- $('#fbk').hidden=g.kind==='patos';E2.frac=0;E2.round(q.opts,q.cols,q.it,q.ans);E2.onPick=k=>ans(k);clearInterval(TK);TK=setInterval(tick,50)}
+ $('#fbk').innerHTML=q.opts.map((o,k)=>`<button data-k="${k}" style="border-color:${hex(q.cols[k])}">${o}</button>`).join('');document.querySelectorAll('#fbk button').forEach(b=>b.onclick=()=>{if(g.kind==='carrera')E2.g.setLane(+b.dataset.k);else if(g.kind==='patos')E2.g.shootK(+b.dataset.k);else if(g.kind==='ninja')E2.g.sliceK(+b.dataset.k);else if(g.kind==='cable')E2.g.plugK(+b.dataset.k);else ans(+b.dataset.k)});
+ $('#fbk').hidden=g.kind==='patos'||g.kind==='cable';E2.frac=0;E2.round(q.opts,q.cols,q.it,q.ans);E2.onPick=k=>ans(k);clearInterval(TK);TK=setInterval(tick,50)}
 function tick(){if(!S||S.lock)return;const g=G[GI],f=(performance.now()-S.t0)/(g.qt*1000);E2.frac=f;$('#tm').style.transform=`scaleX(${Math.max(0,1-f)})`;if(f>=1)ans(-1)}
 function ans(k){if(!S||S.lock)return;S.lock=true;E2.onPick=null;const g=G[GI],q=S.qs[S.i],el=Math.min(g.qt*1000,performance.now()-S.t0),ok=k===q.ans;
  if(ok){S.pts+=100+Math.round(50*(1-el/(g.qt*1000)));S.ok++;SFX.ok()}else SFX.no();const fl=$('#fl');fl.className='flash';void fl.offsetWidth;fl.className='flash '+(ok?'ok':'no');
@@ -124,7 +124,7 @@ function finish(){clearInterval(TK);const g=G[GI],m=S.ok>=9?['🥇','¡Medalla d
  $('#hud').hidden=true;$('#fbk').innerHTML='';$('#ov').hidden=false;$('#box').innerHTML=`<span class="gi">${g.icon}</span><h2>${g.name}</h2><div class="big">${m[0]}</div><div class="res">${m[1]}</div><p>${S.ok} de 10 aciertos · ${S.pts} pts</p>
  <button class="btn ghost" id="again">↺ Repetir</button>${GI<G.length-1?`<button class="btn" id="nx">Siguiente juego ▶</button>`:'<p class="note">Esos son los 5 juegos nuevos. Si te gustan, los integro en la presentación.</p>'}`;
  $('#again').onclick=()=>open(GI);const n=$('#nx');if(n)n.onclick=()=>open(GI+1);attract()}
-addEventListener('keydown',e=>{if(!S||S.lock)return;const k=parseInt(e.key,10);const g=G[GI];if(k>=1&&k<=S.qs[S.i].opts.length){if(g.kind==='carrera')E2.g.setLane(k-1);else if(g.kind==='patos')E2.g.shootK(k-1);else if(g.kind==='ninja')E2.g.sliceK(k-1);else if(g.kind==='penal')E2.g.shoot(k-1);else ans(k-1)}});
+addEventListener('keydown',e=>{if(!S||S.lock)return;const k=parseInt(e.key,10);const g=G[GI];if(k>=1&&k<=S.qs[S.i].opts.length){if(g.kind==='carrera')E2.g.setLane(k-1);else if(g.kind==='patos')E2.g.shootK(k-1);else if(g.kind==='ninja')E2.g.sliceK(k-1);else if(g.kind==='cable')E2.g.plugK(k-1);else ans(k-1)}});
 open(0);
 </script>
 </body>
