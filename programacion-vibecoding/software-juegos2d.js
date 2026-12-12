@@ -48,11 +48,11 @@ E2.mount=function(host,kind){if(!E2.cv){E2.cv=document.createElement('canvas');E
  E2.resize();if(!E2.raf){E2.last=0;E2.raf=requestAnimationFrame(loop)}return true};
 E2.stop=()=>{cancelAnimationFrame(E2.raf);E2.raf=0;E2.onPick=null};
 E2.resize=()=>{if(!E2.host)return;const w=E2.host.clientWidth||1,h=E2.host.clientHeight||1;E2.dpr=Math.min(2,devicePixelRatio||1);E2.cv.width=w*E2.dpr;E2.cv.height=h*E2.dpr;E2.w=w;E2.h=h;
- E2.top=w<640?Math.min(h*.33,250):Math.min(h*.3,250);E2.bot=w<640?126:82;E2.g&&E2.g.resize&&E2.g.resize()};
+ E2.top=(w<640?Math.min(h*.33,250):Math.min(h*.3,250))+(E2.pad||0);E2.bot=w<640?126:82;E2.g&&E2.g.resize&&E2.g.resize()};
 E2.round=(opts,cols,it,ans)=>{E2.q={opts,cols,it,ansIdx:ans,t0:E2.t,done:false};E2.g.round(E2.q)};
 E2.result=(pick,ans,ok)=>{if(E2.q)E2.q.done=true;E2.g.result(pick,ans,ok)};
 E2.progress=n=>{E2.prog=n;E2.g.progress&&E2.g.progress(n)};
-function loop(ts){E2.raf=requestAnimationFrame(loop);const t=ts/1000,dt=E2.last?Math.min(.05,t-E2.last):.016;E2.last=t;E2.t+=dt;const c=E2.c,w=E2.w,h=E2.h;
+function loop(ts){E2.raf=requestAnimationFrame(loop);const t=ts/1000,dt=E2.last?Math.min(.1,t-E2.last):.016;E2.last=t;E2.t+=dt;const c=E2.c,w=E2.w,h=E2.h;
  c.setTransform(E2.dpr,0,0,E2.dpr,0,0);c.save();if(E2.shake>0){c.translate(rnd(-1,1)*E2.shake*14,rnd(-1,1)*E2.shake*14);E2.shake=Math.max(0,E2.shake-dt*2.2)}
  E2.g.update(dt);E2.g.draw(c,w,h);
  E2.parts=E2.parts.filter(p=>{p.life+=dt;if(p.life>p.max)return false;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;const a=1-p.life/p.max;c.globalAlpha=a;c.fillStyle=p.col;
