@@ -103,7 +103,7 @@ GAMES2.carrera={
  result(pick,ans,ok){const g=this.geo();this.res={ok,t:E2.t,ans};if(ok){E2.burst(this.cx,g.carY,['#ffd166','#3ee39f','#fff','#4cc9f0'],70,{max:560,up:200,sh:'s'});E2.float(this.cx,g.carY-70,'¡Correcto! 🏁','#3ee39f',40)}
   else{this.spin=1;snd('crash');E2.shake=.6;for(let i=0;i<26;i++)E2.parts.push({x:this.cx+rnd(-20,20),y:g.carY+rnd(-10,30),vx:rnd(-60,60),vy:rnd(-160,-40),life:0,max:rnd(.8,1.5),col:`rgba(${120+rnd(0,40)|0},${120+rnd(0,40)|0},${130+rnd(0,40)|0},.6)`,sz:rnd(14,30),g:-40,rot:0,vr:0,sh:'c'});E2.float(this.cx,g.carY-70,'💥 ¡Choque!','#ff6b6b',40)}},
  update(dt){const g=this.geo();const sp=this.turbo&&!this.crossed?2.6:1;this.scroll+=dt*sp*(g.h*.9);
-  if(this.q&&!E2.q.done){if(this.turbo){this.gp=Math.min(1,this.gp+dt/.7)}else this.gp=Math.max(this.gp,Math.min(1,(E2.frac||0)/.94));
+  if(this.q&&!E2.q.done){if(this.turbo){this.gp=Math.min(1,this.gp+dt/.7)}else this.gp=Math.max(this.gp,clamp(((E2.frac||0)-.3)/.64,0,1));
    if(this.gp>=1&&!this.crossed){this.crossed=true;if(this.lane>=0)E2.pick(this.lane)}}
   else if(this.q&&E2.q.done)this.gp=Math.min(1.6,this.gp+dt*1.2);
   const tx=this.lane<0?g.w/2:g.x0+g.lw*(this.lane+.5);if(this.cx==null)this.cx=tx;this.cx+=(tx-this.cx)*Math.min(1,dt*9);this.wob=(tx-this.cx)/g.lw;this.spin=Math.max(0,this.spin-dt*1.2)},
@@ -116,7 +116,7 @@ GAMES2.carrera={
   const ck=28,co=this.scroll%(ck*2);for(let y=-ck*2+co;y<h;y+=ck){const red=Math.round((y-co)/ck)%2===0;c.fillStyle=red?'#e63946':'#f1f1f1';c.fillRect(g.x0-12,y,12,ck);c.fillRect(g.x0+g.rw,y,12,ck)}
   c.fillStyle='rgba(255,255,255,.75)';const dl=46,doff=this.scroll%(dl*2);for(let i=1;i<g.n;i++){const x=g.x0+g.lw*i-3;for(let y=-dl*2+doff;y<h;y+=dl*2)c.fillRect(x,y,6,dl)}
   if(this.q){const gy=lerp(g.gy0,g.carY-g.carH*.2,this.gp);if(gy<h+80)this.gate(c,g,gy)}
-  if(this.q&&E2.q&&!E2.q.done&&!this.crossed&&!this.turbo){const msg=this.lane<0?'👈 👉 Elige tu carril':'🚀 Toca otra vez tu carril (o ↑) para acelerar',fs=w<640?13:16;c.font=`700 ${fs}px Inter, sans-serif`;const tw=c.measureText(msg).width+24,yy=g.carY+g.carH*.62+8;c.fillStyle='rgba(0,0,0,.6)';rr(c,w/2-tw/2,yy,tw,fs+14,(fs+14)/2);c.fill();c.fillStyle='#ffd166';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,w/2,yy+(fs+14)/2)}
+  if(this.q&&E2.q&&!E2.q.done&&!this.crossed&&!this.turbo){const far=Math.round((1-this.gp)*300),msg=(this.lane<0?'👈 👉 Elige tu carril':'🚀 Toca otra vez tu carril (o ↑) para acelerar')+' · 🚧 '+far+' m',fs=w<640?13:16;c.font=`700 ${fs}px Inter, sans-serif`;const tw=c.measureText(msg).width+24,yy=g.carY+g.carH*.62+8;c.fillStyle='rgba(0,0,0,.6)';rr(c,w/2-tw/2,yy,tw,fs+14,(fs+14)/2);c.fill();c.fillStyle='#ffd166';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,w/2,yy+(fs+14)/2)}
   if(this.turbo&&!this.crossed){c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;for(let i=0;i<14;i++){const x=g.x0+rnd(0,g.rw),y=rnd(0,h);c.beginPath();c.moveTo(x,y);c.lineTo(x,y+rnd(40,90));c.stroke()}}
   car(c,this.cx,g.carY,g.carW,g.carH,this.wob*.25+this.spin*Math.sin(E2.t*30)*.5,this.turbo&&!this.crossed);
   const pr=(E2.prog||0)/10,bx=w-26,by0=E2.top,by1=h-E2.bot-20;if(w>520){c.fillStyle='rgba(0,0,0,.35)';rr(c,bx-7,by0,14,by1-by0,7);c.fill();c.fillStyle='#ffd166';rr(c,bx-7,by1-(by1-by0)*pr,14,(by1-by0)*pr,7);c.fill();c.font='22px sans-serif';c.textAlign='center';c.fillText('🏁',bx,by0-14);c.fillText('🏎️',bx,by1-(by1-by0)*pr)}},
