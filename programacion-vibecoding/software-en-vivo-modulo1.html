@@ -857,6 +857,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   </div>
   <p class="why rv" style="--i:5">🚀 Con estas tres herramientas vas a construir tu propia página web y publicarla en internet al final del curso.</p>
   <div class="firma rv" style="--i:6">Realizado por: Jarlin Figueroa, M.A.</div>
+  <div class="row profOnly rv" style="--i:7"><button class="btn r" id="resetB" style="font-size:19px;min-height:56px;padding:0 26px">🔄 Reiniciar todo</button><span class="note" style="margin:0">Borra resultados, votos y medallas y saca a todos los participantes de la sala.</span></div>
   <div class="credits rv" style="--i:7" id="credits"></div>
  </div>
 </section>
@@ -1027,7 +1028,7 @@ function onPlayers(){const on=online();$('#cvCnt').textContent=on.length;
  $('#cvNames').innerHTML=on.sort((a,b)=>(a.t||0)-(b.t||0)).map(p=>`<span>${esc(p.n)}</span>`).join('');
  if(ROLE==='prof')setDot(CONN,`<b>${on.length}</b> conectados`);updStat();gameRender()}
 function onEstado(){E=E||{};E.j=E.j||{};E.rev=E.rev||{};
- if(ROLE==='est'){if(ME&&E.sesion&&ME.ses!==E.sesion){ME=null;askName()}if(typeof E.slide==='number'&&E.slide!==CUR)go(E.slide)}
+ if(ROLE==='est'){if(ME&&E.sesion&&ME.ses!==E.sesion){sessionStorage.setItem('sw-kick','1');location.reload();return}if(typeof E.slide==='number'&&E.slide!==CUR)go(E.slide)}
  if(ROLE==='prof'&&typeof E.slide==='number'&&CUR<0)go(E.slide);
  renderVotes();gameRender();updStat()}
 function listen(){
@@ -1039,13 +1040,14 @@ function listen(){
  DB.ref('.info/serverTimeOffset').on('value',s=>{OFF=s.val()||0});
  DB.ref('.info/connected').on('value',s=>{const ok=!!s.val();if(ROLE==='prof')setDot(ok,ok?`<b>${online().length}</b> conectados`:'Sin conexión');else setDot(ok,ok?'En vivo':'Sin conexión');if(ok&&ME&&ROLE==='est')presence()})}
 function presence(){if(!DB||!ME)return;const r=R('jugadores/'+ME.id);r.update({n:ME.n,on:true,t:firebase.database.ServerValue.TIMESTAMP});r.child('on').onDisconnect().set(false)}
-function askName(){$('#gJoin').hidden=false;const old=JSON.parse(localStorage.getItem('sw-me')||'null');if(old&&old.n)$('#jName').value=old.n;setTimeout(()=>$('#jName').focus(),100)}
+function askName(){$('#gJoin').hidden=false;if(sessionStorage.getItem('sw-kick')){sessionStorage.removeItem('sw-kick');$('#jErr').textContent='🔄 El profesor reinició la sala. Escribe tu nombre para entrar de nuevo.'}const old=JSON.parse(localStorage.getItem('sw-me')||'null');if(old&&old.n)$('#jName').value=old.n;setTimeout(()=>$('#jName').focus(),100)}
 $('#fJoin').onsubmit=e=>{e.preventDefault();const n=$('#jName').value.trim().replace(/\s+/g,' ');if(n.length<3){$('#jErr').textContent='Escribe tu nombre y apellido.';return}
  const old=JSON.parse(localStorage.getItem('sw-me')||'null');ME={id:(old&&old.ses===E.sesion&&old.n===n)?old.id:rid(),n,ses:E.sesion};localStorage.setItem('sw-me',JSON.stringify(ME));
  $('#gJoin').hidden=true;$('#bMe').textContent='👤 '+n;$('#cvHola').textContent='¡Ya estás dentro, '+n.split(' ')[0]+'!';presence();SFX.go();renderVotes();gameRender();termReset()};
 $('#fKey').onsubmit=e=>{e.preventDefault();if($('#kIn').value.trim()==='1022'){sessionStorage.setItem('swK','1');$('#gKey').hidden=true;startProf()}else{$('#kErr').textContent='Clave incorrecta.';SFX.no()}};
-$('#bNew').onclick=()=>{if(!confirm('¿Empezar una clase nueva?\n\nSe borran todos los participantes, votos, retos y resultados de los juegos.'))return;
- const ses=rid();if(DB){R('jugadores').remove();R('votos').remove();R('tareas').remove();R('juegos').remove();R('estado').set({slide:0,sesion:ses,j:{},rev:{}})}go(0,true);toast('🧹 Clase nueva lista. Los estudiantes deben volver a entrar.')};
+function resetAll(){if(!confirm('¿Reiniciar todo?\n\nSe borran los participantes, votos, retos, resultados y medallas, y todos los estudiantes salen de la sala.'))return;
+ const ses=rid();if(DB){R('jugadores').remove();R('votos').remove();R('tareas').remove();R('juegos').remove();R('estado').set({slide:0,sesion:ses,j:{},rev:{}})}go(0,true);toast('🔄 Sala reiniciada. Los estudiantes salieron y deben volver a entrar.')}
+$('#bNew').onclick=resetAll;$('#resetB').onclick=resetAll;
 function waitFb(cb){if(window.__fbok)return cb(true);if(window.__fbko)return cb(false);addEventListener('fb-ready',()=>cb(true),{once:true});addEventListener('fb-error',()=>cb(false),{once:true})}
 function startProf(){go(0,true);waitFb(ok=>{if(!ok){setDot(false,'Sin conexión a Firebase');return}DB=window.DBR;listen()});
  const url=location.origin+location.pathname;$('#joinUrl').textContent=url.replace(/^https?:\/\//,'');
