@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Prueba · Juegos nuevos de «El software por dentro»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0f1c;--p1:#111a2e;--p2:#17223b;--line:#283657;--ink:#eef3ff;--mute:#b3c0dc;--g:#3ee39f;--c:#4cc9f0;--v:#b197fc;--a:#ffb547;--r:#ff6b6b;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:18px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Sora,Arial,sans-serif;line-height:1.1;margin:0}
+.top{position:fixed;left:0;right:0;top:0;height:58px;z-index:20;display:flex;align-items:center;gap:10px;padding:0 12px;background:#070b15;border-bottom:1px solid var(--line);overflow-x:auto}
+.top>*{flex:0 0 auto}
+.top b{font:800 16px Sora;white-space:nowrap;margin-right:6px}
+.top button,.top a{white-space:nowrap;font:700 14px Inter;color:var(--ink);background:var(--p1);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;text-decoration:none}
+.top .on{background:var(--g);color:#06231a;border-color:var(--g)}
+.top .snd{margin-left:auto}
+.arena{position:fixed;left:0;right:0;top:58px;bottom:0;overflow:hidden;background:#000}
+.arena canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:manipulation;cursor:pointer}
+.hud{position:absolute;left:0;right:0;top:10px;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px;pointer-events:none}
+.hud .q{font:800 clamp(20px,2.6vw,38px) Sora;text-align:center;max-width:26ch;text-shadow:0 4px 20px #000;background:#0a0f1ccc;padding:8px 18px;border-radius:16px;border:1px solid #ffffff33}
+.hud .qs{font:700 15px Inter;color:#fff;text-shadow:0 2px 8px #000}
+.hud .tm{width:min(560px,86%);height:10px;border-radius:9px;background:#00000055;overflow:hidden}
+.hud .tm i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--a),var(--r));transform-origin:left}
+.hud .meta{display:flex;gap:10px;font:700 15px var(--mono)}.hud .meta span{background:#0a0f1ccc;border:1px solid #ffffff33;border-radius:999px;padding:4px 12px}
+.pips{display:flex;gap:5px}.pips i{width:14px;height:14px;border-radius:50%;background:#00000044;border:1px solid #ffffff66}.pips i.ok{background:var(--g)}.pips i.no{background:var(--r)}.pips i.cur{border-color:var(--a);box-shadow:0 0 8px var(--a)}
+.fbk{position:absolute;left:0;right:0;bottom:10px;z-index:6;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 10px}
+.fbk button{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid #ffffff44;background:#0a0f1ccc;color:#fff;font:700 16px Inter;cursor:pointer}
+.fbk button.ok{background:#1a8f5f;border-color:var(--g)}.fbk button.no{background:#8f1a1a;border-color:var(--r)}
+.ov{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;background:#070b16b0;backdrop-filter:blur(3px)}
+.box{width:min(720px,100%);background:#0f1729f2;border:1px solid var(--line);border-radius:22px;padding:24px;text-align:center;box-shadow:0 30px 80px #000a;max-height:100%;overflow:auto}
+.box .gi{font-size:64px;display:inline-block;animation:spin 3.5s linear infinite}@keyframes spin{to{transform:rotateY(360deg)}}
+.box h2{font-size:clamp(26px,3vw,38px);margin:6px 0 4px}.box .tema{color:var(--c);font:700 14px var(--mono);letter-spacing:.06em}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0;text-align:left}.rules div{background:var(--p2);border-radius:12px;padding:10px 12px;font-size:15px}.rules b{display:block;font:700 16px Sora;color:var(--g)}
+.btn{font:700 18px Inter;min-height:54px;padding:0 26px;border-radius:12px;border:2px solid var(--g);background:var(--g);color:#06231a;cursor:pointer;margin:4px}.btn.ghost{background:transparent;color:var(--g)}
+.cd{font:800 min(30vw,200px) Sora;color:var(--g);text-shadow:0 0 60px #3ee39f}
+.big{font-size:90px;line-height:1.1}.res{font:800 clamp(28px,4vw,46px) Sora;color:var(--g)}
+.flash{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0}.flash.ok{animation:fl .5s;background:radial-gradient(circle,#3ee39f00 40%,#3ee39f66)}.flash.no{animation:fl .5s;background:radial-gradient(circle,#ff6b6b00 40%,#ff6b6b77)}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.note{color:var(--mute);font-size:14px}
+@media (max-width:640px){.rules{grid-template-columns:1fr}.hud .q{font-size:19px;padding:6px 12px}.fbk button{flex:1 1 40%;min-height:42px;font-size:14px;padding:0 8px;background:#0a0f1c99}}
+</style>
+</head>
+<body>
+<div class="top" id="top"><b>🎮 Juegos nuevos · prueba</b><a href="software-en-vivo-modulo1.html?estudio#l7" target="_blank" rel="noopener">🌀 Juego 1 (3D, se queda)</a></div>
+<div class="arena" id="ar">
+ <div class="hud" id="hud" hidden><div class="meta"><span id="pts">0 pts</span><span id="num">1/10</span></div><div class="qs" id="qs"></div><div class="q" id="q"></div><div class="tm"><i id="tm"></i></div><div class="pips" id="pips"></div></div>
+ <div class="fbk" id="fbk"></div><div class="flash" id="fl"></div>
+ <div class="ov" id="ov"><div class="box" id="box"></div></div>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+/* sonido (igual que la presentación) */
+let AC=null,OUTN=null,MUTE=false;
+const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC};
+const OUT=a=>{if(!OUTN){const m=a.createGain(),c=a.createDynamicsCompressor();m.gain.value=2.6;c.threshold.value=-10;c.ratio.value=4;m.connect(c).connect(a.destination);OUTN=m}return OUTN};
+['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>ac(),true));
+function tone(f,d,type='sine',v=.25,delay=0,f2){if(MUTE)return;const a=ac();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(OUT(a));o.start(t);o.stop(t+d+.05)}
+function noise(d,v=.2,delay=0,hp=800){if(MUTE)return;const a=ac();if(!a)return;const t=a.currentTime+delay,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(OUT(a));s.start(t)}
+const SFX={ok(){tone(660,.12,'triangle',.32);tone(990,.22,'triangle',.32,.09);tone(1320,.25,'sine',.18,.18)},no(){tone(220,.28,'sawtooth',.22,0,140);tone(150,.32,'square',.12,.1,90)},
+ tick(){tone(1000,.06,'square',.14)},go(){tone(523,.12,'square',.2);tone(784,.3,'square',.22,.12)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.3,i*.11));tone(1568,.6,'sine',.2,.45)}};
+window.tone=tone;window.noise=noise;window.SFX=SFX;
+</script>
+<script src="software-juegos2d.js"></script>
+<script>
+'use strict';
+const PAL=[0x4cc9f0,0xb197fc,0xffb547,0xff7eb6,0x3ee39f,0x5b8cff];
+const FOC={'🖼️ Imágenes':0x4cc9f0,'🎵 Música':0xb197fc,'🎬 Videos':0xff6b6b,'📄 Documentos':0x5b8cff,'⚙️ Programas':0xffb547,'🌐 Página web':0x3ee39f,'🗜️ Comprimidos':0xd4a373};
+const G=[
+ {kind:'globos',name:'Globos de Archivos',icon:'🎈',tema:'ARCHIVOS Y EXTENSIONES',qt:9,sub:'Revienta el globo de la carpeta correcta',set:Object.keys(FOC),col:FOC,
+  rules:[['🎯 Objetivo','Suben globos con carpetas. Revienta el de la carpeta donde va el archivo.'],['👆 Cómo','Toca el globo antes de que se escape por arriba.'],['⚡ Puntos','100 por acierto + hasta 50 por rapidez.']],
+  qs:[['vacaciones.jpg','🖼️ Imágenes'],['cancion.mp3','🎵 Música'],['clase-grabada.mp4','🎬 Videos'],['ensayo.docx','📄 Documentos'],['instalador.exe','⚙️ Programas'],['index.html','🌐 Página web'],['logo.png','🖼️ Imágenes'],['horario.pdf','📄 Documentos'],['fotos-del-viaje.zip','🗜️ Comprimidos'],['estilos.css','🌐 Página web']]},
+ {kind:'carrera',name:'Gran Carrera de Bytes',icon:'🏎️',tema:'BITS Y BYTES',qt:10,sub:'Elige el carril correcto: ← → o toca el carril',
+  rules:[['🎯 Objetivo','Llega la meta con respuestas. Cruza por el carril correcto.'],['👆 Cómo','Toca un carril o usa las flechas ← →. Al elegir, ¡turbo!'],['⚡ Puntos','Elige rápido: el turbo te da más puntos.']],
+  qs:[['¿Cuántos bits tiene 1 byte?',['8','2','10','16']],['¿Cuál es MÁS GRANDE?',['1 GB','1 MB','1 KB','1 byte']],['¿Cuál es MÁS PEQUEÑO?',['1 bit','1 byte','1 KB','1 TB']],['1 GB es igual a…',['1024 MB','1024 KB','100 MB','8 MB']],
+   ['Una letra ocupa más o menos…',['1 byte','1 KB','1 MB','1 GB']],['Una foto del celular pesa cerca de…',['4 MB','4 KB','4 GB','4 TB']],['Una película en HD pesa cerca de…',['2 GB','2 MB','2 KB','2 TB']],
+   ['¿Qué es más grande?',['2000 MB','1 GB','500 MB','900 KB']],['1 TB es igual a…',['1024 GB','1024 MB','100 GB','1000 KB']],['Un bit solo puede valer…',['0 o 1','0 a 9','A o B','1 a 10']]]},
+ {kind:'topos',name:'Topos Hackers',icon:'🔨',tema:'SEGURIDAD, NUBE Y SOFTWARE LIBRE',qt:10,sub:'Golpea al topo que tiene la respuesta correcta',
+  rules:[['🎯 Objetivo','Salen topos con letreros. Golpea al que dice la respuesta correcta.'],['👆 Cómo','Toca al topo con el martillo. ¡Son rápidos!'],['⚡ Puntos','100 por acierto + hasta 50 por rapidez.']],
+  qs:[['🔑 Contraseña: 123456',['⚠️ PELIGRO','✅ SEGURO']],['🔑 Contraseña: MiPerro-ComeMango-2026',['✅ SEGURO','⚠️ PELIGRO']],['🎁 «Ganaste un celular, pon tu clave aquí»',['⚠️ PELIGRO','✅ SEGURO']],
+   ['📲 Activar la verificación en dos pasos',['✅ SEGURO','⚠️ PELIGRO']],['🔁 La misma clave en todas tus cuentas',['⚠️ PELIGRO','✅ SEGURO']],['🔄 Instalar las actualizaciones',['✅ SEGURO','⚠️ PELIGRO']],
+   ['🐧 Linux: puedes ver y cambiar su código',['🔓 LIBRE','🔒 PROPIETARIO']],['🪟 Windows: su código es secreto',['🔒 PROPIETARIO','🔓 LIBRE']],
+   ['☁️ ¿Dónde están tus archivos de Google Drive?',['Servidores de Google','Solo en tu celular','La memoria RAM']],['📵 Perdiste el celular. ¿Qué salva tus fotos?',['Copia en la nube','El fondo de pantalla','El cargador']]]},
+ {kind:'penal',name:'Penal del Programador',icon:'⚽',tema:'HERRAMIENTAS DEL PROGRAMADOR',qt:10,sub:'Patea a la diana con la respuesta correcta',
+  rules:[['🎯 Objetivo','Cada respuesta es una diana en el arco. Patea a la correcta.'],['👆 Cómo','Toca la diana. Si fallas, ¡el portero ataja!'],['⚡ Puntos','Gol rápido = más puntos.']],
+  qs:[['¿Dónde escribes el código de tu página?',['VS Code','Paint','Calculadora','Reproductor']],['¿Dónde ves funcionando tu página?',['Navegador','Terminal','Bloc de notas','Explorador']],['Das órdenes escritas, sin ratón',['Terminal','Navegador','VS Code','Fotos']],
+   ['Comando para CREAR una carpeta',['mkdir','cd','dir','cls']],['Comando para ENTRAR a una carpeta',['cd','mkdir','echo','dir']],['Comando para VER lo que hay (Windows)',['dir','cd','mkdir','exit']],
+   ['¿Qué empresa creó VS Code?',['Microsoft','Apple','Google','Mozilla']],['Chrome, Edge y Firefox son…',['Navegadores','Terminales','Antivirus','Sistemas operativos']],
+   ['Panel de VS Code con tus archivos',['Explorador','Terminal','Minimapa','Barra de estado']],['¿Cuánto cuesta VS Code?',['Es gratis','$50 al mes','$200 una vez','Solo con escuela']]]}];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hex=c=>'#'+c.toString(16).padStart(6,'0');
+let GI=0,S=null,TK=0,ATT=0;
+$('#top').insertAdjacentHTML('beforeend',G.map((g,i)=>`<button data-i="${i}">${g.icon} ${i+2}. ${g.name}</button>`).join('')+'<button class="snd" id="snd">🔊</button>');
+document.querySelectorAll('#top [data-i]').forEach(b=>b.onclick=()=>open(+b.dataset.i));
+$('#snd').onclick=()=>{MUTE=!MUTE;$('#snd').textContent=MUTE?'🔇':'🔊'};
+function build(g){return shuf(g.qs).map(([it,c])=>{let o=g.set?[c,...shuf(g.set.filter(x=>x!==c)).slice(0,3)]:c.slice();const right=o[0];o=shuf(o);
+ const cols=o.map((x,k)=>g.col?g.col[x]:/SEGURO|LIBRE/.test(x)?0x2fbf71:/PELIGRO/.test(x)?0xe5484d:/PROPIETARIO/.test(x)?0x8b5cf6:PAL[k]);return{it,opts:o,cols,ans:o.indexOf(right)}})}
+function attract(){clearInterval(ATT);const g=G[GI];E2.onPick=null;let k=0;const show=()=>{const q=build(g)[0];E2.round(q.opts,q.cols,q.it,q.ans)};show();const t0=performance.now();let cyc=0;
+ ATT=setInterval(()=>{const e=performance.now()-t0,c=Math.floor(e/5000);E2.frac=(e%5000)/5000;if(c!==cyc){cyc=c;show()}},50)}
+function open(i){GI=i;clearInterval(TK);S=null;document.querySelectorAll('#top [data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));const g=G[i];
+ E2.mount($('#ar'),g.kind);E2.progress(0);attract();$('#hud').hidden=true;$('#fbk').innerHTML='';
+ $('#ov').hidden=false;$('#box').innerHTML=`<span class="gi">${g.icon}</span><div class="tema">JUEGO ${i+2} · ${g.tema}</div><h2>${g.name}</h2><div class="rules">${g.rules.map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('')}</div><button class="btn" id="play">▶ Jugar</button>`;$('#play').onclick=start}
+function start(){clearInterval(ATT);const g=G[GI];S={qs:build(g),i:0,pts:0,ok:0,r:'',lock:true};E2.onPick=null;let n=3;$('#box').innerHTML=`<div class="cd">${n}</div>`;SFX.tick();
+ const t=setInterval(()=>{n--;if(n>0){$('#box').innerHTML=`<div class="cd">${n}</div>`;SFX.tick()}else{clearInterval(t);SFX.go();$('#ov').hidden=true;$('#hud').hidden=false;$('#pips').innerHTML=S.qs.map(()=>'<i></i>').join('');next()}},800)}
+function pips(){[...$('#pips').children].forEach((p,k)=>p.className=k<S.r.length?(S.r[k]==='1'?'ok':'no'):k===S.i?'cur':'')}
+function next(){const g=G[GI];if(S.i>=S.qs.length)return finish();const q=S.qs[S.i];S.t0=performance.now();S.lock=false;
+ $('#qs').textContent=g.sub;$('#q').textContent=q.it;$('#num').textContent=(S.i+1)+'/10';$('#pts').textContent=S.pts+' pts';pips();
+ $('#fbk').innerHTML=q.opts.map((o,k)=>`<button data-k="${k}" style="border-color:${hex(q.cols[k])}">${o}</button>`).join('');document.querySelectorAll('#fbk button').forEach(b=>b.onclick=()=>{if(g.kind==='carrera')E2.g.setLane(+b.dataset.k);else if(g.kind==='penal')E2.g.shoot(+b.dataset.k);else ans(+b.dataset.k)});
+ E2.frac=0;E2.round(q.opts,q.cols,q.it,q.ans);E2.onPick=k=>ans(k);clearInterval(TK);TK=setInterval(tick,50)}
+function tick(){if(!S||S.lock)return;const g=G[GI],f=(performance.now()-S.t0)/(g.qt*1000);E2.frac=f;$('#tm').style.transform=`scaleX(${Math.max(0,1-f)})`;if(f>=1)ans(-1)}
+function ans(k){if(!S||S.lock)return;S.lock=true;E2.onPick=null;const g=G[GI],q=S.qs[S.i],el=Math.min(g.qt*1000,performance.now()-S.t0),ok=k===q.ans;
+ if(ok){S.pts+=100+Math.round(50*(1-el/(g.qt*1000)));S.ok++;SFX.ok()}else SFX.no();const fl=$('#fl');fl.className='flash';void fl.offsetWidth;fl.className='flash '+(ok?'ok':'no');
+ document.querySelectorAll('#fbk button').forEach((b,i)=>{if(i===q.ans)b.classList.add('ok');else if(i===k)b.classList.add('no');b.disabled=true});
+ S.r+=ok?'1':'0';S.i++;E2.result(k,q.ans,ok);if(ok)E2.progress(S.ok);$('#pts').textContent=S.pts+' pts';pips();setTimeout(next,ok?1100:1500)}
+function finish(){clearInterval(TK);const g=G[GI],m=S.ok>=9?['🥇','¡Medalla de oro!']:S.ok>=7?['🥈','¡Medalla de plata!']:S.ok>=5?['🥉','¡Medalla de bronce!']:['💪','¡Sigue practicando!'];SFX.win();
+ $('#hud').hidden=true;$('#fbk').innerHTML='';$('#ov').hidden=false;$('#box').innerHTML=`<span class="gi">${g.icon}</span><h2>${g.name}</h2><div class="big">${m[0]}</div><div class="res">${m[1]}</div><p>${S.ok} de 10 aciertos · ${S.pts} pts</p>
+ <button class="btn ghost" id="again">↺ Repetir</button>${GI<G.length-1?`<button class="btn" id="nx">Siguiente juego ▶</button>`:'<p class="note">Esos son los 4 juegos nuevos. Si te gustan, los integro en la presentación.</p>'}`;
+ $('#again').onclick=()=>open(GI);const n=$('#nx');if(n)n.onclick=()=>open(GI+1);attract()}
+addEventListener('keydown',e=>{if(!S||S.lock)return;const k=parseInt(e.key,10);const g=G[GI];if(k>=1&&k<=S.qs[S.i].opts.length){if(g.kind==='carrera')E2.g.setLane(k-1);else if(g.kind==='penal')E2.g.shoot(k-1);else ans(k-1)}});
+open(0);
+</script>
+</body>
+</html>
