@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Módulo 2 · Redes: la clase se conecta · clase en vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clase en vivo para adolescentes que empiezan a programar; divertida pero seria, palabras sencillas
+   IDEA: la clase entera se convierte en una red: cinco actividades donde cada estudiante clasifica, construye, investiga, pide y reenvía
+   COLOUR and TYPE: noche azul con verde terminal, cian y violeta (igual que el curso); Sora + Inter + JetBrains Mono */
+:root{color-scheme:dark;--bg:#0a0f1c;--p1:#111a2e;--p2:#17223b;--line:#283657;--ink:#eef3ff;--mute:#b3c0dc;
+ --g:#3ee39f;--c:#4cc9f0;--v:#b197fc;--a:#ffb547;--r:#ff6b6b;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4{font-family:Sora,Arial,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,46px)}h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px}
+button{font-family:inherit}
+.deck{position:fixed;inset:0 0 64px 0}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;visibility:hidden;opacity:0;background:var(--bg)}
+.slide.on{visibility:visible;opacity:1;animation:revF .7s cubic-bezier(.6,0,.2,1)}
+.slide.on.back{animation:revB .7s cubic-bezier(.6,0,.2,1)}
+@keyframes revF{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes revB{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#scan{position:fixed;top:0;bottom:64px;width:6px;background:var(--c);box-shadow:0 0 24px 8px #4cc9f088;left:-20px;z-index:20;pointer-events:none;opacity:0}
+#scan.go{animation:scanF .7s cubic-bezier(.6,0,.2,1)}#scan.goB{animation:scanB .7s cubic-bezier(.6,0,.2,1)}
+@keyframes scanF{0%{left:100%;opacity:1}100%{left:0;opacity:0}}
+@keyframes scanB{0%{left:0;opacity:1}100%{left:100%;opacity:0}}
+.hd{padding:16px max(4vw,16px) 12px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#4cc9f014,transparent 60%)}
+.hd .tag{font:700 15px var(--mono);color:var(--c)}
+.hd .tag.act{color:#06231a;background:var(--g);padding:3px 10px;border-radius:8px}
+.hd small{color:var(--mute);font-size:15px}
+.body{padding:clamp(16px,2.4vw,32px) max(4vw,16px);max-width:1280px;margin:0 auto}
+.lead{font-size:clamp(17px,1.55vw,22px);color:var(--mute);margin:0 0 16px}
+.lead b{color:var(--ink)}
+.two{display:grid;gap:26px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.two.c{align-items:center}
+.two.w{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.two.n{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.g4{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:16px}
+.why{border-left:5px solid var(--g);background:#0f2a22;border-radius:10px;padding:11px 16px;color:#d5f7e8;margin-top:14px}
+.why b{color:var(--g)}
+.fun{margin-top:12px;background:#2a1f45;border-left:5px solid var(--v);padding:10px 14px;border-radius:10px;color:#e6dcff}
+.btn{font:600 16px Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--g);background:var(--g);color:#06231a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--g)}
+.btn.c{background:var(--c);border-color:var(--c);color:#03202b}
+.btn.v{background:var(--v);border-color:var(--v);color:#1b1035}
+.btn.a{background:var(--a);border-color:var(--a);color:#2b1a00}
+.btn.r{background:var(--r);border-color:var(--r);color:#2b0606}
+.btn.big{font-size:19px;min-height:56px;padding:0 26px}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.mono{font-family:var(--mono)}
+.rv{opacity:0;transform:translateY(16px)}
+.slide.on .rv{animation:up .55s ease forwards;animation-delay:calc(var(--i,0)*90ms + 250ms)}
+@keyframes up{to{opacity:1;transform:none}}
+.ph{position:relative;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/10}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.slide.on .ph img{animation:kb 16s ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;font-size:11px;color:#dfe7f7;background:linear-gradient(transparent,#000b);text-align:right}
+.ph.strip{aspect-ratio:auto;height:clamp(120px,20vh,210px);margin-bottom:16px}.ph.strip img{object-position:center 45%}
+.ph .cap{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;max-width:62%;padding:14px 22px;font:700 clamp(16px,1.6vw,24px) Sora;background:linear-gradient(90deg,#0a0f1cee,#0a0f1c00)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--p2);border:1px solid var(--line);font-size:15px}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes spinY{to{transform:rotateY(360deg)}}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #4cc9f000}}
+
+/* ---------- portada ---------- */
+.cover{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:max(4vw,20px)}
+.cover .bg{position:absolute;inset:0;background:url(img/red/internet.jpg) 70% center/cover;filter:brightness(.42) saturate(1.25);transform:scale(1.05)}
+.cover .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0f1cf2 0%,#0a0f1cb0 45%,#0a0f1c30 100%)}
+.slide.on .cover .bg{animation:kb 22s ease-out forwards}
+.cover>*{position:relative}
+.cover .mod{display:inline-flex;align-self:flex-start;font:800 clamp(18px,1.8vw,30px) var(--mono);color:#03202b;background:var(--c);padding:6px 18px;border-radius:12px;letter-spacing:.06em;box-shadow:0 0 30px #4cc9f066}
+.cover h1{font-size:clamp(38px,5.6vw,100px);font-weight:800;margin:16px 0 0;max-width:15ch}
+.cover h1 em{font-style:normal;background:linear-gradient(90deg,var(--g),var(--c),var(--v));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover p.sub{font-size:clamp(17px,1.6vw,26px);color:#dbe4f7;max-width:46ch;margin:16px 0 20px}
+.cv-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:30px;align-items:center}
+.games5{display:flex;gap:10px;flex-wrap:wrap}
+.games5 span{font:600 15px Inter;padding:8px 12px;border-radius:12px;background:#0a0f1ccc;border:1px solid var(--line)}
+.joinbox{background:#0a0f1ce6;border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.joinbox .qr{background:#fff;border-radius:12px;padding:8px;width:min(260px,100%);margin:0 auto}
+.joinbox .qr svg{width:100%;height:auto;display:block}
+.joinbox .url{font:600 14px var(--mono);color:var(--c);word-break:break-all;margin-top:8px}
+.joinbox .cnt{font:800 44px Sora;color:var(--g);line-height:1;margin-top:10px}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;max-height:22vh;overflow:auto}
+.names span{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--p2);border:1px solid var(--line);animation:pop .4s ease}
+.typing::after{content:"▌";color:var(--c);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- barra inferior ---------- */
+.bar{position:fixed;left:0;right:0;bottom:0;height:64px;background:#070b15;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 10px;z-index:30}
+.bar button{min-width:46px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--p1);color:var(--ink);font-size:18px;cursor:pointer;padding:0 10px}
+.bar button:hover{border-color:var(--c)}
+.bar .num{font:700 16px var(--mono);color:var(--c);min-width:62px;text-align:center}
+.bar .prog{flex:1;height:6px;border-radius:9px;background:var(--p2);overflow:hidden}
+.bar .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--c),var(--v));transition:width .5s}
+.bar .st{font:600 14px Inter;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bar .st b{color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);display:inline-block}
+.dot.on{background:var(--g);box-shadow:0 0 10px var(--g)}
+.dot.off{background:var(--r)}
+.bar .me{font:700 15px Sora;color:var(--ink);max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .mypts{font:800 15px var(--mono);color:var(--a);white-space:nowrap}
+.bar .mypts:empty{display:none}
+.stat{font:700 14px Inter;background:#4cc9f022;color:var(--c);border:1px solid #4cc9f055;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.stat:empty{display:none}
+.est .profOnly,.pru .profOnly{display:none!important}
+.prof .estOnly{display:none!important}
+.est .navOnly{display:none!important}
+.est .ctlOnly{display:none!important}
+
+/* ---------- pantallas de entrada ---------- */
+.gate{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 30% 20%,#173050,#0a0f1c 60%);display:flex;align-items:center;justify-content:center;padding:20px}
+.gate .card{width:min(460px,100%);background:#0f1729ee;border:1px solid var(--line);border-radius:20px;padding:26px;text-align:center;box-shadow:0 30px 80px #0008}
+.gate h2{font-size:28px;margin:8px 0}
+.gate input{width:100%;font:600 20px Inter;padding:14px;border-radius:12px;border:2px solid var(--line);background:#0a0f1c;color:var(--ink);text-align:center;margin:14px 0}
+.gate input:focus{border-color:var(--c);outline:none}
+.gate .err{color:var(--r);min-height:22px;font-size:15px}
+.gate .logo3d{font-size:58px;display:inline-block;animation:spinY 4s linear infinite}
+
+/* ---------- toast, confeti ---------- */
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);background:#0f1729;border:2px solid var(--c);color:var(--ink);padding:12px 20px;border-radius:14px;font:600 17px Inter;z-index:90;transition:transform .35s;max-width:92vw;text-align:center;box-shadow:0 12px 40px #0009}
+.toast{visibility:hidden;transition:transform .35s,visibility 0s .35s}.toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:85}
+#sndHint{position:fixed;right:14px;bottom:76px;z-index:60;display:none}
+
+/* ---------- votos en vivo ---------- */
+.vote{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:16px}
+.vote h3{font-size:clamp(19px,1.6vw,24px)}
+.vote .vk{font:700 12px var(--mono);color:var(--c);letter-spacing:.08em;text-transform:uppercase}
+.vote .ops{display:grid;gap:8px;margin-top:10px}
+.vote .op{position:relative;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--p2);color:var(--ink);font:600 17px Inter;cursor:pointer;text-align:left;overflow:hidden}
+.vote .op .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#4cc9f033;transition:width .6s}
+.vote .op span,.vote .op b{position:relative}
+.vote .op b{margin-left:auto;font:700 16px var(--mono);color:var(--c)}
+.vote .op.mine{border-color:var(--c)}
+.vote .op.ok{border-color:var(--g);background:#0f2a22}.vote .op.ok .fill{background:#3ee39f44}
+.vote .op.no{opacity:.6}
+.vote .vs{font-size:14px;color:var(--mute);margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.vote .rev{min-height:38px;font-size:14px}
+
+/* ---------- actividades: marco común ---------- */
+.actwrap{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.prof .actwrap.lbon{grid-template-columns:minmax(0,1fr) minmax(280px,.48fr)}
+.lbx{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;max-height:68vh;overflow:hidden}
+.lbx .lbh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lbx .lbh b{font:800 20px Sora}
+.lbx .rows{overflow:auto;display:grid;gap:6px;align-content:start}
+.lr{display:grid;grid-template-columns:34px minmax(0,1fr) 78px;gap:8px;align-items:center;background:var(--p2);border-radius:10px;padding:6px 10px;animation:pop .35s both}
+.lr .pos{font:800 18px Sora;color:var(--mute);text-align:center}
+.lr .nm2{font:700 16px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .pt{font:800 17px var(--mono);color:var(--g);text-align:right}
+.lr small{display:block;color:var(--mute);font-size:12.5px;font-weight:500}
+.done{background:linear-gradient(135deg,#102640,#151d36);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center;animation:pop .45s}
+.done .big{font-size:64px;line-height:1}
+.done .pts{font:800 clamp(34px,4vw,60px) Sora;color:var(--g);line-height:1.1;margin:6px 0}
+.intro{display:flex;gap:14px;align-items:center;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.intro .ic{font-size:46px;line-height:1}
+.intro b{font:700 19px Sora;display:block}
+.scorepill{font:800 16px var(--mono);color:var(--a);background:#2a2410;border:1px solid #6b5a22;border-radius:999px;padding:4px 12px;white-space:nowrap}
+
+/* ---------- ¿qué es una red? ---------- */
+.netd{background:radial-gradient(circle at 50% 50%,#16294a,#0d1527 70%);border:1px solid var(--line);border-radius:18px;position:relative;aspect-ratio:16/11;overflow:hidden}
+.netd svg{position:absolute;inset:0;width:100%;height:100%}
+.netd .nd{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:clamp(34px,4vw,54px);line-height:1;transition:filter .3s}
+.netd .nd small{display:block;font:600 13px Inter;color:var(--mute);margin-top:4px;white-space:nowrap}
+.netd .nd.off{filter:grayscale(1) opacity(.55)}
+.netd line{stroke:#4cc9f0;stroke-width:4;stroke-dasharray:8 8;opacity:0;transition:opacity .5s}
+.netd.on line{opacity:.85;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-16}}
+.netd .pk{position:absolute;font-size:28px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 10px #4cc9f0)}
+
+/* ---------- tipos de red (zoom) ---------- */
+.zoomtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.zt{border-radius:14px;border:2px solid var(--line);background:var(--p1);color:var(--ink);padding:10px 8px;cursor:pointer;text-align:center;transition:.25s}
+.zt b{display:block;font:800 24px Sora}
+.zt small{color:var(--mute);font-size:13.5px}
+.zt.sel{border-color:var(--c);background:#0f2a3a;transform:translateY(-4px);box-shadow:0 14px 30px #4cc9f022}
+.zview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:14px;align-items:center}
+.zinfo h3{font-size:clamp(24px,2.4vw,34px)}
+.zinfo .full{font:600 15px var(--mono);color:var(--c);margin-bottom:8px}
+.range{margin-top:12px}
+.range .track{height:14px;border-radius:9px;background:var(--p2);overflow:hidden}
+.range .track i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--c),var(--v));transition:width .7s cubic-bezier(.3,1.3,.5,1)}
+.range small{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:4px}
+.exs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+/* ---------- clasificador ---------- */
+.qcard{background:linear-gradient(160deg,#16314a,#13213a);border:2px solid var(--line);border-radius:20px;padding:22px;text-align:center;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:pop .35s}
+.qcard .em{font-size:clamp(54px,6vw,84px);line-height:1}
+.qcard .tx{font:700 clamp(20px,2.1vw,30px) Sora;margin-top:10px;max-width:26ch}
+.qcard .ct{font:700 13px var(--mono);color:var(--mute);margin-bottom:6px}
+.qtime{height:8px;border-radius:9px;background:var(--p2);overflow:hidden;margin-top:12px}
+.qtime i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--a),var(--r));width:100%}
+.qopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.qopts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qo{min-height:66px;border-radius:14px;border:2px solid var(--line);background:var(--p1);color:var(--ink);font:800 20px Sora;cursor:pointer;transition:.15s}
+.qo small{display:block;font:500 12.5px Inter;color:var(--mute)}
+.qo:hover{border-color:var(--c);transform:translateY(-2px)}
+.qo.ok{border-color:var(--g);background:#0f2a22}
+.qo.no{border-color:var(--r);background:#2a1414;animation:shk .35s}
+.qfb{min-height:52px;margin-top:10px;font-size:16px;color:var(--mute);text-align:center}
+.qfb b{color:var(--ink)}
+
+/* ---------- cable submarino ---------- */
+.subm{position:relative;background:#f4f6fb;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.subm img{width:100%;display:block}
+.subm figcaption{font-size:11px;color:#556;text-align:right;padding:2px 8px 4px}
+.layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.layers button{display:flex;gap:8px;align-items:center;text-align:left;background:var(--p1);border:2px solid var(--line);border-radius:10px;padding:7px 10px;color:var(--ink);font:500 14.5px Inter;cursor:pointer}
+.layers button i{font-style:normal;min-width:26px;height:26px;border-radius:50%;background:#56d6dc;color:#05262a;font:800 13px Inter;display:flex;align-items:center;justify-content:center}
+.layers button.sel{border-color:var(--c);background:#0f2a3a}
+.trip{display:flex;align-items:center;gap:10px;background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;position:relative;overflow:hidden}
+.trip .city{font:700 15px Inter;text-align:center;white-space:nowrap}
+.trip .sea{flex:1;height:30px;position:relative;background:repeating-linear-gradient(90deg,#1b4b7a 0 14px,#1d5588 14px 28px);border-radius:8px}
+.trip .sea i{position:absolute;top:50%;left:0;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 0 18px 6px #4cc9f0;opacity:0}
+.trip .ms{font:800 22px var(--mono);color:var(--a);min-width:84px;text-align:right}
+
+/* ---------- equipos (tarjetas con foto) ---------- */
+.eq{perspective:1000px;cursor:pointer;min-height:300px}
+.eq .in{position:relative;width:100%;height:100%;min-height:inherit;transition:transform .7s;transform-style:preserve-3d}
+.eq.on .in{transform:rotateY(180deg)}
+.eq .f,.eq .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.eq .f img{width:100%;height:100%;object-fit:cover;display:block}
+.eq .f .lbl{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;background:linear-gradient(transparent,#000d)}
+.eq .f .lbl b{font:800 24px Sora;display:block}
+.eq .f .lbl small{color:#cfe;font-size:13px}
+.eq .f .cr{position:absolute;top:6px;right:8px;font-size:10px;color:#fffc;background:#0007;padding:1px 6px;border-radius:6px}
+.eq .b{background:linear-gradient(160deg,#16314a,#13213a);transform:rotateY(180deg);padding:16px;display:flex;flex-direction:column;justify-content:center;font-size:16px;line-height:1.42}
+.eq .b h3{font-size:22px}
+.eq .b em{font-style:normal;color:var(--a);display:block;margin-top:8px}
+.eq .b .an{margin-top:8px;background:#2a1f45;border-radius:10px;padding:8px 10px;color:#e6dcff;font-size:15px}
+
+/* ---------- cadena: ¿qué pasa si se apaga? ---------- */
+.chainx{display:flex;align-items:center;gap:6px;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:16px 12px;flex-wrap:nowrap}
+.cx{flex:1;text-align:center;border-radius:14px;border:2px solid var(--line);background:var(--p2);padding:10px 4px;cursor:pointer;transition:.25s;color:var(--ink)}
+.cx span{font-size:clamp(28px,3vw,42px);display:block;line-height:1.1}
+.cx b{font:700 15px Sora;display:block;margin-top:4px}
+.cx small{font:700 12px var(--mono);color:var(--g)}
+.cx.off{filter:grayscale(1);opacity:.55;border-style:dashed}
+.cx.off small{color:var(--r)}
+.cx.fixed{cursor:default}
+.ar{color:var(--c);font-size:22px;flex:0 0 auto}
+.ar.dead{color:#444}
+.devs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.dv{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.dv .e{font-size:38px;line-height:1}
+.dv b{font:700 16px Sora;display:block;margin:4px 0}
+.dv div{font-size:14.5px}
+
+/* ---------- arquitecto ---------- */
+.case{display:flex;gap:14px;align-items:center;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.case .ic{font-size:44px}
+.case h3{margin:0 0 2px}
+.case .need{font-size:15px;color:var(--mute)}
+.case .bud{margin-left:auto;text-align:right;white-space:nowrap}
+.case .bud b{font:800 22px var(--mono);color:var(--g);display:block}
+.case .bud small{color:var(--mute);font-size:13px}
+.plan{display:flex;align-items:center;gap:6px;margin-top:12px;background:#0b1325;border:1px solid var(--line);border-radius:16px;padding:14px 10px;overflow-x:auto}
+.plan .end{text-align:center;font-size:38px;line-height:1;flex:0 0 auto}
+.plan .end small{display:block;font:600 12px Inter;color:var(--mute);margin-top:4px}
+.plan .wire{flex:0 0 18px;height:4px;background:#2d4166;border-radius:3px;position:relative}
+.plan .wire.live{background:var(--g);box-shadow:0 0 10px var(--g)}
+.slot{flex:1 1 0;min-width:92px;min-height:88px;border-radius:14px;border:2px dashed #3b507c;background:#111a2e;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:6px;text-align:center;font:600 13px Inter;transition:.2s}
+.slot .e{font-size:34px;line-height:1}
+.slot.full{border-style:solid;border-color:var(--c);color:var(--ink);background:#0f2a3a}
+.slot.bad{border-color:var(--r);background:#2a1414;animation:shk .4s}
+.slot.good{border-color:var(--g);background:#0f2a22}
+.slot.next{box-shadow:0 0 0 3px #ffb54755;border-color:var(--a)}
+.store{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.it{border-radius:12px;border:2px solid var(--line);background:var(--p1);color:var(--ink);padding:8px;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center;transition:.15s}
+.it:hover{border-color:var(--c);transform:translateY(-2px)}
+.it .e{font-size:30px}
+.it b{font:700 14.5px Inter;display:block;line-height:1.2}
+.it small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.it .pr{font:700 13px var(--mono);color:var(--a)}
+.arqbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.arqbar .tot{font:800 20px var(--mono)}
+.arqmsg{margin-top:10px;border-radius:12px;padding:10px 14px;font-size:16px;min-height:46px;background:var(--p1);border:1px solid var(--line)}
+.arqmsg.ok{background:#0f2a22;border-color:#2f8f66}
+.arqmsg.no{background:#2a1414;border-color:#6b2a2a}
+.casedots{display:flex;gap:6px}
+.casedots i{width:14px;height:14px;border-radius:50%;background:var(--p2);border:1px solid var(--line)}
+.casedots i.ok{background:var(--g)}.casedots i.cur{border-color:var(--a);box-shadow:0 0 8px var(--a)}
+
+/* ---------- IP ---------- */
+.ipbig{display:flex;justify-content:center;align-items:baseline;gap:4px;font:800 clamp(40px,6vw,96px) var(--mono);margin:6px 0 10px;flex-wrap:wrap}
+.ipbig button{font:inherit;border:none;background:none;cursor:pointer;padding:0 6px;border-radius:14px;transition:.2s}
+.ipbig button:hover{background:#ffffff10}
+.ipbig .dt{color:var(--mute)}
+.oc0{color:#ff9b6b}.oc1{color:var(--a)}.oc2{color:var(--c)}.oc3{color:var(--g)}
+.ipexp{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-height:86px;font-size:17px}
+.ipb{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ipb input{width:96px;font:800 30px var(--mono);text-align:center;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:#060a14;color:var(--ink)}
+.ipb span{font:800 30px var(--mono);color:var(--mute)}
+.ipres{margin-top:12px;border-radius:12px;padding:12px 16px;text-align:center;font:700 18px Inter;background:var(--p1);border:1px solid var(--line)}
+.ipres.ok{background:#0f2a22;border-color:#2f8f66;color:#c9f7e2}
+.ipres.no{background:#2a1414;border-color:#6b2a2a;color:#ffd1d1}
+.houses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.house{background:var(--p1);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center;position:relative}
+.house .roof{font-size:42px;line-height:1}
+.house .pub{font:800 16px var(--mono);color:var(--a);background:#2a2410;border-radius:10px;padding:4px 8px;margin:6px 0;display:inline-block}
+.house .lan{display:grid;gap:4px;margin-top:6px}
+.house .lan div{font:700 14px var(--mono);background:var(--p2);border-radius:8px;padding:4px}
+.house .lan div.same{color:var(--c);box-shadow:0 0 0 2px #4cc9f088}
+.ranges{display:grid;gap:8px;margin-top:12px}
+.ranges div{display:flex;gap:10px;align-items:center;background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.ranges code{font:800 18px var(--mono);color:var(--c);min-width:140px}
+
+/* ---------- detective de IP ---------- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:42px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--p1);color:var(--ink);font:600 15px Inter;cursor:pointer}
+.tabs button.sel{border-color:var(--c);background:#0f2a3a}
+.steps{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px}
+.steps li::before{content:counter(s);min-width:28px;height:28px;border-radius:50%;background:var(--c);color:#03202b;font:800 14px Inter;display:flex;align-items:center;justify-content:center}
+.steps code{font:700 15px var(--mono);color:var(--a)}
+.ipin{display:flex;gap:8px;margin-top:12px}
+.ipin input{flex:1;font:700 24px var(--mono);padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#060a14;color:var(--ink);text-align:center}
+.wall{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;max-height:36vh;overflow:auto;background:#060a14;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:120px}
+.wall span{font:700 17px var(--mono);padding:6px 10px;border-radius:10px;background:var(--p2);border:1px solid var(--line);animation:pop .4s}
+.wall span.priv{color:var(--c)}.wall span.pubx{color:var(--a)}.wall span.dup{box-shadow:0 0 0 2px var(--v);color:var(--v)}
+.bars{display:grid;gap:6px;margin-top:10px}
+.bars div{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:8px;align-items:center;font:700 15px var(--mono)}
+.bars i{display:block;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--c),var(--v));transition:width .6s}
+.bars em{font-style:normal;color:var(--g);text-align:right}
+.wow{margin-top:10px;background:#2a1f45;border-left:5px solid var(--v);padding:10px 14px;border-radius:10px;color:#e6dcff;font-size:16px}
+
+/* ---------- cliente y servidor ---------- */
+.csflow{display:flex;align-items:center;gap:8px;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative;margin-top:12px}
+.csflow .nd{text-align:center;font-size:52px;line-height:1;z-index:1}
+.csflow .nd small{display:block;font:600 14px Inter;color:var(--mute);margin-top:4px}
+.csflow .ln{flex:1;height:60px;position:relative}
+.csflow .ln::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 18px)}
+.csflow .pk{position:absolute;top:50%;transform:translate(-50%,-50%);font:700 14px Inter;background:var(--c);color:#03202b;border-radius:999px;padding:4px 10px;white-space:nowrap;opacity:0}
+.codes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.codes div{border-radius:14px;padding:12px;text-align:center;border:1px solid var(--line);background:var(--p1)}
+.codes b{font:800 30px var(--mono);display:block}
+.codes small{color:var(--mute);font-size:14px}
+
+/* ---------- restaurante ---------- */
+.brw{background:#fff;color:#111;border-radius:14px;overflow:hidden;border:1px solid #999;box-shadow:0 20px 50px #0008}
+.brw .bt{background:#dee1e6;padding:8px 10px;display:flex;gap:6px;align-items:center}
+.brw .bt i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.brw .addr{display:flex;gap:6px;padding:8px;background:#f1f3f4;border-bottom:1px solid #ddd}
+.brw .addr span{font:600 15px var(--mono);color:#555;align-self:center;white-space:nowrap}
+.brw .addr input{flex:1;font:600 16px var(--mono);border:1px solid #ccd;border-radius:999px;padding:8px 12px;color:#123;background:#fff;min-width:0}
+.brw .addr button{border:none;background:#1a73e8;color:#fff;border-radius:999px;padding:0 16px;font:700 15px Inter;cursor:pointer}
+.brw .pg{min-height:230px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fff}
+.brw .pg .em{font-size:90px;line-height:1}
+.brw .pg h3{color:#111;font-size:26px;margin-top:6px}
+.brw .pg .code{font:800 16px var(--mono);padding:3px 10px;border-radius:8px;margin-top:6px}
+.c200{background:#d9f7e8;color:#0b6b3f}.c404{background:#ffe3e3;color:#a11}.c503{background:#fff0d6;color:#8a5300}.cw{background:#e3ecff;color:#1d4ed8}
+.spin{width:54px;height:54px;border-radius:50%;border:6px solid #dbe3f0;border-top-color:#1a73e8;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.menu{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.menu button{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--p1);color:var(--ink);font:700 15px var(--mono);cursor:pointer}
+.menu button:hover{border-color:var(--c)}
+.hist{display:grid;gap:5px;margin-top:10px;max-height:24vh;overflow:auto}
+.hist div{display:flex;gap:8px;align-items:center;font:600 14px var(--mono);background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:5px 10px}
+.hist div span:last-child{margin-left:auto;border-radius:6px;padding:1px 8px;font-weight:800}
+.kitchen{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px}
+.srv{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);min-height:300px;background:#000}
+.srv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.45)}
+.srv .ov2{position:relative;padding:16px;display:flex;flex-direction:column;gap:10px;height:100%}
+.srv .state{font:800 clamp(24px,2.6vw,38px) Sora}
+.srv .load{height:22px;border-radius:12px;background:#ffffff22;overflow:hidden}
+.srv .load i{display:block;height:100%;width:0;transition:width .4s,background .4s}
+.srv.down img{filter:brightness(.15) grayscale(1)}
+.srv.hot{animation:shk .25s infinite}
+.est .srv,.pru .srv{min-height:0}
+.est #kit>div:last-child,.pru #kit>div:last-child{order:-1}
+.intro .ic,.case .ic,.role .e,.hop .e,.pkt .hdr .e,.jtext .big,.extd .ic,.it .e,.dv .e{flex:0 0 auto}.est .srv .cnt3 b,.pru .srv .cnt3 b{font-size:22px}
+.cnt3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cnt3 div{background:#0a0f1cd0;border-radius:12px;padding:8px;text-align:center}
+.cnt3 b{font:800 30px var(--mono);display:block}
+.cnt3 small{color:var(--mute);font-size:13px}
+.queue{display:flex;flex-direction:column;gap:5px;max-height:44vh;overflow:hidden}
+.queue div{display:flex;gap:8px;align-items:center;font:600 15px Inter;background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:6px 10px;animation:qin .35s}
+.queue div code{font:700 14px var(--mono);color:var(--c)}
+.queue div span:last-child{margin-left:auto;font:800 13px var(--mono);border-radius:6px;padding:1px 8px}
+@keyframes qin{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.modes{display:flex;gap:8px;flex-wrap:wrap}
+.modes button.sel{box-shadow:0 0 0 3px #fff8}
+
+/* ---------- todo junto ---------- */
+.journey{display:flex;align-items:stretch;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.jn{flex:1;min-width:96px;text-align:center;border-radius:14px;border:2px solid var(--line);background:var(--p1);padding:10px 6px;transition:.3s}
+.jn span{font-size:clamp(28px,3vw,40px);display:block;line-height:1.1}
+.jn b{font:700 14px Sora;display:block;margin-top:4px}
+.jn.lit{border-color:var(--c);background:#0f2a3a;transform:translateY(-6px);box-shadow:0 12px 30px #4cc9f033}
+.jn.past{border-color:#2f8f66}
+.jtext{margin-top:14px;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:120px;display:flex;gap:14px;align-items:center}
+.jtext .big{font-size:56px}
+.jtext h3{font-size:24px}
+
+/* ---------- viaje del paquete ---------- */
+.map{background:radial-gradient(ellipse at 55% 50%,#14284a,#080d19 75%);border:1px solid var(--line);border-radius:18px;position:relative;overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.map .hz{fill:#ffffff07;stroke:#ffffff22;stroke-dasharray:6 6}
+.map .hl{font:700 15px Sora;fill:#b3c0dc}
+.map .lk{stroke:#3b507c;stroke-width:4}
+.map .lk.sea{stroke:#2f7fd0;stroke-width:6;stroke-dasharray:14 8}
+.map .ng circle{fill:#111a2e;stroke:#3b507c;stroke-width:3}
+.map .ng.rt circle{stroke:var(--c)}
+.map .ng.srv circle{stroke:var(--v)}
+.map .ng.me circle{stroke:var(--a);stroke-width:5}
+.map .ng.busy circle{fill:#2a2410}
+.map .ng text.e{font-size:34px;text-anchor:middle;dominant-baseline:central}
+.map .ng text.n{font:700 13px Inter;fill:#eef3ff;text-anchor:middle}
+.map .ng text.ip{font:600 12.5px "JetBrains Mono",monospace;fill:#8fd8f0;text-anchor:middle}
+.map .ng text.who{font:700 12px Inter;fill:#ffcf7a;text-anchor:middle}
+.map .pq circle{stroke:#fff;stroke-width:2}
+.map .pq.req circle{fill:var(--a)}.map .pq.res circle{fill:var(--g)}.map .pq.loc circle{fill:var(--v)}
+.map .pq.dead circle{fill:var(--r)}
+.map .pq text{font-size:16px;text-anchor:middle;dominant-baseline:central}
+.pqside{display:grid;gap:10px;align-content:start}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.big3 div{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.big3 b{font:800 clamp(26px,3vw,44px) var(--mono);display:block;line-height:1.1}
+.big3 small{color:var(--mute);font-size:13px}
+.big3.sm b{font-size:32px}.big3.sm div{padding:6px}
+.role{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#102640,#151d36);border:2px solid var(--a);border-radius:18px;padding:14px 16px}
+.role .e{font-size:58px;line-height:1}
+.role h3{font-size:24px;margin:0}
+.role .ip{font:700 16px var(--mono);color:var(--c)}
+.nbrs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pkt{margin-top:12px;background:#0b1325;border:2px solid var(--c);border-radius:18px;padding:14px;animation:pop .3s}
+.pkt .hdr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pkt .hdr .e{font-size:40px}
+.pkt .to{font:800 clamp(22px,2.4vw,34px) var(--mono);color:var(--a)}
+.pkt .from{font:600 14px var(--mono);color:var(--mute)}
+.pkt .what{font:600 16px Inter;margin-top:4px}
+.hops{display:grid;gap:8px;margin-top:10px}
+.hop{display:flex;gap:10px;align-items:center;min-height:58px;border-radius:14px;border:2px solid var(--line);background:var(--p1);color:var(--ink);padding:8px 12px;cursor:pointer;text-align:left;font:600 16px Inter;transition:.15s}
+.hop:hover{border-color:var(--c);transform:translateX(4px)}
+.hop .e{font-size:30px}
+.hop small{display:block;font:600 13px var(--mono);color:var(--c)}
+.hop.act{background:#0f2a22;border-color:var(--g)}
+.waitc{margin-top:12px;text-align:center;color:var(--mute);background:var(--p1);border:1px dashed var(--line);border-radius:16px;padding:22px;font-size:17px}
+.waitc .e{font-size:44px;display:block;animation:spinY 3s linear infinite}
+.feed{display:grid;gap:4px;max-height:26vh;overflow:auto;font-size:14px}
+.feed div{background:var(--p1);border-radius:8px;padding:4px 10px;animation:pop .3s}
+
+/* ---------- escalafón ---------- */
+.mt{width:100%;border-collapse:collapse;font-size:17px}
+.mt th{font:700 13px var(--mono);color:var(--mute);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);text-transform:uppercase}
+.mt td{padding:8px 10px;border-bottom:1px solid #1c2742}
+.mt td.c,.mt th.c{text-align:center}
+.mt tr.me td{background:#0f2a22}
+.mt tr{animation:pop .4s both}
+.mwrap{max-height:48vh;overflow:auto;background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:6px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;perspective:900px;margin:14px 0 6px;min-height:230px}
+.pod{width:min(190px,30%);text-align:center;transform-style:preserve-3d;animation:rise .9s cubic-bezier(.3,1.4,.5,1) both}
+.pod .who{font:800 18px Sora;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .md{font-size:46px;display:block;animation:spinY 3s linear infinite}
+.pod .blk{border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;font:800 34px Sora;color:#0a0f1c;transform:rotateX(12deg);transform-origin:bottom;box-shadow:0 -6px 30px #0006}
+.pod .blk small{font:700 15px var(--mono)}
+.pod.p1 .blk{height:150px;background:linear-gradient(180deg,#ffe27a,#d9a514)}
+.pod.p2 .blk{height:110px;background:linear-gradient(180deg,#eef2f7,#a9b4c4)}
+.pod.p3 .blk{height:80px;background:linear-gradient(180deg,#f3b27a,#b7652a)}
+.pod.p1{animation-delay:.9s}.pod.p2{animation-delay:.45s}.pod.p3{animation-delay:0s}
+@keyframes rise{from{transform:translateY(120px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- cierre ---------- */
+.fin5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.fin5 div{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.fin5 span{font-size:36px}
+.fin5 b{display:block;font:700 17px Sora;margin:6px 0 4px}
+.fin5 small{color:var(--mute);font-size:14px}
+.credits{font-size:12.5px;color:var(--mute);margin-top:14px;columns:2;column-gap:24px}
+.firma{font:700 18px Sora;color:var(--ink);margin-top:14px}
+
+@media (max-width:1000px){
+ .two,.two.w,.two.n,.cv-grid,.zview,.kitchen{grid-template-columns:1fr}
+ .prof .actwrap.lbon{grid-template-columns:1fr}
+ .g4,.store{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fin5{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chainx{flex-wrap:wrap;justify-content:center}.chainx .cx{flex:0 0 28%}
+}
+@media (max-width:640px){
+ body{font-size:16px}
+ .g3,.houses,.codes,.devs{grid-template-columns:1fr}
+ .zoomtabs,.qopts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .qopts.three{grid-template-columns:1fr}
+ .layers{grid-template-columns:1fr}
+ .store{grid-template-columns:1fr}
+ .plan{flex-direction:column}.plan .wire{flex:0 0 14px;width:4px;height:14px}.slot{width:100%;min-height:72px;flex-direction:row;gap:10px}
+ .case{flex-wrap:wrap}.case .bud{margin-left:0;text-align:left}
+ .ipb input{width:70px;font-size:24px}.ipb span{font-size:22px}
+ .bars div{grid-template-columns:110px minmax(0,1fr) 30px;font-size:13px}
+ .bar .prog{display:none}
+ .credits{columns:1}
+ .fin5{grid-template-columns:1fr}
+ .big3 b{font-size:24px}
+}
+</style>
+</head>
+<body class="est">
+<div class="deck" id="deck">
+
+<!-- 1 PORTADA -->
+<section class="slide" data-t="portada">
+ <div class="cover"><div class="bg"></div>
+  <div class="cv-grid">
+   <div>
+    <span class="mod rv">MÓDULO 2 · REDES · EN VIVO</span>
+    <h1 class="rv" style="--i:1">Hoy la clase <em>es una red</em></h1>
+    <p class="sub rv" style="--i:2">Qué es una red, LAN y WAN, módem, router, switch y Wi-Fi, la dirección IP, cliente y servidor. <b class="typing" id="cvType"></b></p>
+    <div class="games5 rv" style="--i:3"><span>🔭 Del audífono al cable submarino</span><span>🏗️ Arquitecto de redes</span><span>🔍 Detective de IP</span><span>🍔 Restaurante Servidor</span><span>📦 El viaje del paquete</span></div>
+    <p class="note rv" style="--i:4;font-size:16px">5 actividades · los puntos se acumulan · gana quien sume más al final</p>
+   </div>
+   <div class="joinbox rv profOnly" style="--i:3">
+    <div style="font:700 16px Sora">📲 Entra desde tu celular o laptop</div>
+    <div class="qr" id="qr"></div>
+    <div class="url" id="joinUrl"></div>
+    <div class="cnt" id="cvCnt">0</div><div style="color:var(--mute);font-size:14px">conectados</div>
+    <div class="names" id="cvNames"></div>
+   </div>
+   <div class="joinbox rv estOnly" style="--i:3">
+    <div style="font-size:54px">📡</div>
+    <div style="font:800 26px Sora" id="cvHola">¡Ya estás conectado!</div>
+    <p style="color:var(--mute);margin-top:8px" data-est="Estudia a tu ritmo: avanza con ▶ o con las flechas del teclado. Toca, prueba y juega en cada lámina.">Tu pantalla seguirá al profesor. Toca, prueba y juega en cada lámina.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 2 REGLAS -->
+<section class="slide" data-t="reglas" data-v="aparatos">
+ <div class="hd"><span class="tag">00 · CÓMO FUNCIONA</span><h2>Hoy tú eres parte de la red.</h2></div>
+ <div class="body"><div class="two c">
+  <div>
+   <p class="lead rv" data-est="Aquí <b>tú marcas el ritmo</b>: avanza con ▶ cuando quieras. Hay <b>5 actividades</b> y en 3 de ellas sumas puntos.">Yo marco el ritmo y <b>tu pantalla me sigue sola</b>. Tu celular o laptop ya está conectado a una red… y hoy vas a entender cómo.</p>
+   <div class="g2">
+    <div class="panel rv" style="--i:1"><h3>🔭 Clasifica</h3><p class="note" style="margin:0">¿Esa red es pequeña, mediana o gigante?</p></div>
+    <div class="panel rv" style="--i:2"><h3>🏗️ Construye</h3><p class="note" style="margin:0">Arma la red de un cliente con su presupuesto.</p></div>
+    <div class="panel rv" style="--i:3"><h3>🔍 Investiga</h3><p class="note" style="margin:0">Busca la dirección IP de tu propio equipo.</p></div>
+    <div class="panel rv" style="--i:4"><h3>📦 Reenvía</h3><p class="note" style="margin:0" data-est="Haz de router y lleva paquetes hasta su destino.">Cada estudiante será un router, un aparato o un servidor.</p></div>
+   </div>
+  </div>
+  <div class="vote rv" style="--i:2" data-v="aparatos" data-ok="-1">
+   <div class="vk" data-est="🗳 Calentamiento">🗳 Encuesta en vivo · calentamiento</div>
+   <h3>¿Cuántos aparatos se conectan al internet de tu casa? (celulares, TV, consola, laptop…)</h3>
+   <div class="ops"><button class="op">1 a 3</button><button class="op">4 a 6</button><button class="op">7 a 10</button><button class="op">Más de 10 😮</button></div>
+   <div class="vs"></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 3 QUÉ ES UNA RED -->
+<section class="slide" data-t="red">
+ <div class="hd"><span class="tag">01 · QUÉ ES UNA RED</span><h2>Aparatos conectados que comparten.</h2></div>
+ <div class="body"><div class="two c">
+  <div>
+   <p class="lead rv">Una <b>red</b> son dos o más aparatos conectados, por <b>cable</b> o <b>sin cable</b>, para <b>compartir</b>: mensajes, archivos, una impresora o la conexión a internet.</p>
+   <div class="fun rv" style="--i:1">🛣️ Piensa en las <b>calles de tu barrio</b>: unen las casas para que la gente y las cosas puedan ir de una a otra. En una red, lo que viaja son <b>datos</b>.</div>
+   <p class="rv" style="--i:2;margin-top:14px;font-weight:600">1. Conecta los aparatos. 2. Pruébalos:</p>
+   <div class="row rv" style="--i:3"><button class="btn c" id="netOn">🔗 Conectar en red</button></div>
+   <div class="row rv" style="--i:4" id="netActs"><button class="btn ghost" data-na="print">🖨️ Imprimir la tarea</button><button class="btn ghost" data-na="game">🎮 Jugar con tu hermano</button><button class="btn ghost" data-na="photo">🖼️ Pasar una foto a la TV</button></div>
+   <div class="note" id="netMsg" style="font-size:16px;min-height:26px">Sin red, cada aparato está solo.</div>
+  </div>
+  <div class="netd rv" style="--i:2" id="netd"><svg viewBox="0 0 100 68.75" preserveAspectRatio="none" id="netSvg"></svg></div>
+ </div></div>
+</section>
+
+<!-- 4 TIPOS DE RED -->
+<section class="slide" data-t="tipos">
+ <div class="hd"><span class="tag">02 · TIPOS DE RED</span><h2>Del audífono al planeta entero.</h2><small>Toca cada tamaño</small></div>
+ <div class="body">
+  <div class="zoomtabs rv" id="ztabs"></div>
+  <div class="zview rv" style="--i:1">
+   <figure class="ph" id="zph"><img alt=""><figcaption></figcaption></figure>
+   <div class="zinfo" id="zinfo"></div>
+  </div>
+  <p class="why rv" style="--i:2">💡 <b>Otras que vas a oír:</b> la <b>WLAN</b> es una LAN sin cables (el Wi-Fi de tu casa) y una <b>VPN</b> es un “túnel” privado que viaja por internet.</p>
+ </div>
+</section>
+
+<!-- 5 ACTIVIDAD 1 -->
+<section class="slide" data-t="a1" data-act="zoom">
+ <div class="hd"><span class="tag act">ACTIVIDAD 1</span><h2>Del audífono al cable submarino.</h2><small>¿Qué tamaño de red es?</small></div>
+ <div class="body"><div class="actwrap" id="a1wrap">
+  <div id="a1"></div>
+  <aside class="lbx profOnly" data-lb="zoom"></aside>
+ </div></div>
+</section>
+
+<!-- 6 CABLE SUBMARINO -->
+<section class="slide" data-t="submarino" data-v="mar">
+ <div class="hd"><span class="tag">03 · LA WAN MÁS GRANDE</span><h2>Internet viaja bajo el mar.</h2><small>Toca cada capa del cable</small></div>
+ <div class="body"><div class="two">
+  <div>
+   <figure class="subm rv"><img src="img/red/submarino.png" alt="Corte de un cable submarino de internet con sus 8 capas numeradas"><figcaption>Ilustración: Oona Räisänen (Mysid) · Dominio público · Wikimedia Commons</figcaption></figure>
+   <div class="layers rv" style="--i:1" id="layers"></div>
+  </div>
+  <div>
+   <p class="lead rv" style="margin-bottom:8px">Más del <b>95 %</b> de los datos que cruzan de un continente a otro viajan por <b>cables de fibra óptica</b> en el fondo del mar. En el centro van hilos de vidrio más finos que un cabello, y la información viaja como <b>luz</b>.</p>
+   <div class="trip rv" style="--i:2"><span class="city">🇩🇴 Santo<br>Domingo</span><div class="sea"><i id="tripDot"></i></div><span class="city">🇪🇸 Madrid</span><span class="ms" id="tripMs">0 ms</span></div>
+   <div class="row rv" style="--i:2"><button class="btn c" id="tripB">💬 Enviar un mensaje a Madrid</button></div>
+   <div class="vote rv" style="--i:3;margin-top:12px" data-v="mar" data-ok="1">
+    <div class="vk">⚡ Pregunta relámpago</div>
+    <h3>¿Por dónde viaja la mayor parte de internet entre continentes?</h3>
+    <div class="ops"><button class="op">🛰️ Por satélites en el espacio</button><button class="op">🌊 Por cables en el fondo del mar</button><button class="op">📡 Por antenas gigantes</button><button class="op">☁️ Por las nubes del cielo</button></div>
+    <div class="vs"></div>
+   </div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 7 EQUIPOS -->
+<section class="slide" data-t="equipos">
+ <div class="hd"><span class="tag">04 · EQUIPOS DE RED</span><h2>Los cuatro aparatos que hacen la magia.</h2><small>Toca cada foto para girarla</small></div>
+ <div class="body">
+  <div class="g4" id="eqs"></div>
+  <p class="why rv" style="--i:5">💡 En muchas casas, la <b>cajita del proveedor</b> trae módem, router y Wi-Fi juntos en un solo aparato. Por dentro siguen siendo trabajos distintos.</p>
+ </div>
+</section>
+
+<!-- 8 CADENA -->
+<section class="slide" data-t="cadena" data-v="falla">
+ <div class="hd"><span class="tag">05 · EQUIPOS DE RED</span><h2>¿Y si se apaga uno?</h2><small>Toca un equipo para apagarlo o encenderlo</small></div>
+ <div class="body">
+  <div class="chainx rv" id="chainx"></div>
+  <div class="devs rv" style="--i:1" id="devs"></div>
+  <div class="two" style="margin-top:14px">
+   <p class="why rv" style="--i:2;margin:0" id="chainWhy">💡 Todo encendido: el celular usa el <b>Wi-Fi</b>, la PC y la impresora usan <b>cable</b> por el switch, y todos salen a internet por el <b>módem</b>.</p>
+   <div class="vote rv" style="--i:3" data-v="falla" data-ok="1">
+    <div class="vk">⚡ Pregunta relámpago</div>
+    <h3>Se fue el internet, pero desde la laptop todavía puedes imprimir. ¿Qué falló?</h3>
+    <div class="ops"><button class="op">El router</button><button class="op">El módem (o el proveedor)</button><button class="op">El switch</button><button class="op">La impresora</button></div>
+    <div class="vs"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 ACTIVIDAD 2 -->
+<section class="slide" data-t="a2" data-act="arq">
+ <div class="hd"><span class="tag act">ACTIVIDAD 2</span><h2>Arquitecto de redes.</h2><small>3 clientes · arma su red sin pasarte del presupuesto</small></div>
+ <div class="body"><div class="actwrap" id="a2wrap">
+  <div id="a2"></div>
+  <aside class="lbx profOnly" data-lb="arq"></aside>
+ </div></div>
+</section>
+
+<!-- 10 IP -->
+<section class="slide" data-t="ip">
+ <div class="hd"><span class="tag">06 · DIRECCIÓN IP</span><h2>Cada aparato tiene su dirección.</h2><small>Toca cada número</small></div>
+ <div class="body">
+  <p class="lead rv">Para que un mensaje llegue, cada aparato de la red necesita una <b>dirección IP</b>: cuatro números del <b>0 al 255</b> separados por puntos. Es como la dirección de tu casa, pero para datos.</p>
+  <div class="ipbig rv" style="--i:1" id="ipbig"></div>
+  <div class="ipexp rv" style="--i:2" id="ipexp"></div>
+  <div class="two c" style="margin-top:14px">
+   <div class="rv" style="--i:3"><h3>🧪 Arma una IP y pruébala</h3><div class="ipb" id="ipb"></div><div class="ipres" id="ipres"></div></div>
+   <div class="fun rv" style="--i:4;margin:0">🏘️ <b>192.168.1.25</b> se lee como una dirección: los primeros números dicen <b>en qué red</b> estás (tu “calle”) y el último dice <b>qué aparato</b> eres (tu “casa”). El router casi siempre es el <b>.1</b></div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 PRIVADA Y PÚBLICA -->
+<section class="slide" data-t="privpub">
+ <div class="hd"><span class="tag">07 · DIRECCIÓN IP</span><h2>IP privada e IP pública.</h2></div>
+ <div class="body"><div class="two">
+  <div>
+   <div class="houses rv" id="houses"></div>
+   <div class="row rv" style="--i:1"><button class="btn c" id="hsB">👀 Mostrar quién se repite</button></div>
+  </div>
+  <div>
+   <div class="panel rv"><h3>🏠 IP privada</h3><p style="margin:0">La que el router le da a cada aparato <b>dentro</b> de tu casa. Se repite en millones de casas, y no pasa nada.</p></div>
+   <div class="panel rv" style="--i:1;margin-top:10px"><h3>🌎 IP pública</h3><p style="margin:0">La de tu casa entera <b>hacia internet</b>. Te la da el proveedor y es única en el mundo.</p></div>
+   <div class="fun rv" style="--i:2">🏢 Como los <b>apartamentos</b>: hay un “Apto. 5” en muchos edificios. Para que el cartero llegue, primero usa la dirección del <b>edificio</b> (pública) y luego el número del <b>apartamento</b> (privada).</div>
+   <div class="ranges rv" style="--i:3"><div><code>192.168.x.x</code>privada</div><div><code>10.x.x.x</code>privada</div><div><code>172.16 – 172.31</code>privada</div><div><code style="color:var(--a)">casi todas las demás</code>públicas</div></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 12 ACTIVIDAD 3: DETECTIVE -->
+<section class="slide" data-t="a3" data-task="ip">
+ <div class="hd"><span class="tag act">ACTIVIDAD 3</span><h2>Detective de IP.</h2><small>Busca la dirección de tu propio equipo</small></div>
+ <div class="body"><div class="two">
+  <div class="rv">
+   <div class="tabs" id="dtabs"></div>
+   <ol class="steps" id="dsteps"></ol>
+   <form class="ipin estOnly" id="dForm"><input id="dIn" inputmode="decimal" autocomplete="off" placeholder="Ej.: 192.168.1.25" maxlength="15" aria-label="Tu dirección IP"><button class="btn">Analizar 🔍</button></form>
+   <div class="ipres estOnly" id="dRes" hidden></div>
+   <p class="note">🔒 Tu IP privada es segura de compartir: solo sirve dentro de tu casa. Nunca compartas tu contraseña del Wi-Fi.</p>
+  </div>
+  <div class="rv" style="--i:2">
+   <h3>🧱 Muro de la clase</h3>
+   <div class="wall" id="dWall"><span style="color:var(--mute);border:none;background:none;font:500 16px Inter">Las IP aparecerán aquí, sin nombres…</span></div>
+   <div class="bars" id="dBars"></div>
+   <div class="wow" id="dWow" hidden></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 13 IP O NO IP -->
+<section class="slide" data-t="a3b" data-act="ipq">
+ <div class="hd"><span class="tag act">ACTIVIDAD 3 · RETO</span><h2>¿Válida, privada o pública?</h2><small>10 direcciones · rápido suma más</small></div>
+ <div class="body"><div class="actwrap" id="a3wrap">
+  <div id="a3b"></div>
+  <aside class="lbx profOnly" data-lb="ipq"></aside>
+ </div></div>
+</section>
+
+<!-- 14 CLIENTE Y SERVIDOR -->
+<section class="slide" data-t="cs">
+ <div class="hd"><span class="tag">08 · CLIENTE Y SERVIDOR</span><h2>Uno pide, el otro sirve.</h2></div>
+ <div class="body"><div class="two">
+  <div>
+   <div class="g2">
+    <div class="panel rv"><h3>🙋 Cliente</h3><p style="margin:0">El que <b>pide</b>: tu navegador, la app de TikTok, tu consola. Está en tu mano.</p></div>
+    <div class="panel rv" style="--i:1"><h3>🗄️ Servidor</h3><p style="margin:0">El que <b>responde</b>: una computadora encendida día y noche que guarda páginas, videos y mensajes.</p></div>
+   </div>
+   <div class="fun rv" style="--i:2">🍔 Como un <b>restaurante</b>: tú (cliente) pides una pizza, el mesero lleva el pedido y la cocina (servidor) la prepara y te la envía.</div>
+   <div class="csflow rv" style="--i:3"><div class="nd">📱<small>Cliente</small></div><div class="ln" id="csLn"><span class="pk" id="csPk"></span></div><div class="nd">🗄️<small>Servidor</small></div></div>
+   <div class="row rv" style="--i:4"><button class="btn c" data-cs="ok">▶ Pedir /video</button><button class="btn a" data-cs="nf">❓ Pedir /pagina-que-no-existe</button></div>
+  </div>
+  <div>
+   <figure class="ph rv" style="--i:1"><img src="img/servidores.jpg" alt="Servidores en un rack de un centro de datos"><figcaption>Foto: Victorgrigas · CC BY-SA 3.0 · Wikimedia Commons</figcaption></figure>
+   <div class="codes rv" style="--i:3"><div><b style="color:var(--g)">200</b><small>Todo bien: aquí tienes</small></div><div><b style="color:var(--r)">404</b><small>No encontrado</small></div><div><b style="color:var(--a)">503</b><small>Servidor ocupado o caído</small></div></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 15 ACTIVIDAD 4: RESTAURANTE -->
+<section class="slide" data-t="a4">
+ <div class="hd"><span class="tag act">ACTIVIDAD 4</span><h2>Restaurante Servidor.</h2><small data-est="Tú eres el cliente: pide y mira qué responde el servidor">Ustedes son los clientes · mi pantalla es el servidor</small></div>
+ <div class="body">
+  <div class="kitchen" id="kit">
+   <div class="srv" id="srvBox"><img src="img/datacenter.jpg" alt="Centro de datos con servidores"><div class="ov2">
+    <div class="state" id="srvState">🟢 Servidor en línea</div>
+    <div class="load"><i id="srvLoad"></i></div><div class="note" style="margin:0;color:#dfe7f7" id="srvLoadT">Carga: 0 pedidos en cola</div>
+    <div class="cnt3"><div><b style="color:var(--g)" id="c200">0</b><small>200 · servidos</small></div><div><b style="color:var(--r)" id="c404">0</b><small>404 · no existe</small></div><div><b style="color:var(--a)" id="c503">0</b><small>503 · sin respuesta</small></div></div>
+    <div class="modes ctlOnly" id="modes"><button class="btn" data-m="normal">🟢 Normal</button><button class="btn a" data-m="lento">🐢 Saturado</button><button class="btn r" data-m="caido">💥 Apagar servidor</button><button class="btn ghost" id="pedClr">🧹 Limpiar</button></div>
+   </div></div>
+   <div><h3 class="profOnly">📥 Pedidos que llegan</h3><div class="queue profOnly" id="queue"></div>
+    <div class="estOnly" id="cli">
+     <div class="brw"><div class="bt"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="font:12px Inter;color:#333;margin-left:6px">🍔 Restaurante Servidor</span></div>
+      <form class="addr" id="rForm"><span>restaurante.do</span><input id="rIn" value="/menu" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Dirección"><button>Ir</button></form>
+      <div class="pg" id="rPg"><div class="em">🍽️</div><h3>Escribe una dirección o toca el menú</h3></div></div>
+     <div class="menu" id="rMenu"></div>
+     <div class="hist" id="rHist"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 16 TODO JUNTO -->
+<section class="slide" data-t="junto">
+ <div class="hd"><span class="tag">09 · TODO JUNTO</span><h2>Lo que pasa cuando abres un video.</h2><small>En menos de un segundo</small></div>
+ <div class="body">
+  <div class="journey rv" id="journey"></div>
+  <div class="jtext rv" style="--i:1" id="jtext"></div>
+  <div class="row rv" style="--i:2;justify-content:center"><button class="btn ghost" id="jPrev">◀ Atrás</button><button class="btn c big" id="jNext">Siguiente paso ▶</button></div>
+ </div>
+</section>
+
+<!-- 17 ACTIVIDAD 5: VIAJE DEL PAQUETE -->
+<section class="slide" data-t="a5" data-act="paq">
+ <div class="hd"><span class="tag act">ACTIVIDAD 5</span><h2>El viaje del paquete.</h2><small data-est="Modo práctica: tú eres toda la red">Cada uno es un aparato, un router o un servidor</small></div>
+ <div class="body" id="a5"></div>
+</section>
+
+<!-- 18 ESCALAFÓN -->
+<section class="slide" data-t="medallero">
+ <div class="hd"><span class="tag">🏆 RESULTADOS</span><h2 data-est="Tus puntos.">El escalafón final.</h2><small id="mdSub"></small></div>
+ <div class="body">
+  <div class="podium" id="mdPod"></div>
+  <div class="mwrap"><table class="mt"><thead id="mdH"></thead><tbody id="mdT"></tbody></table></div>
+  <div class="row profOnly"><button class="btn ghost" id="csvB">⬇ Descargar resultados (CSV)</button><button class="btn a" id="mdParty">🎉 Celebrar</button></div>
+ </div>
+</section>
+
+<!-- 19 CIERRE -->
+<section class="slide" data-t="cierre">
+ <div class="hd"><span class="tag">FIN DE LA CLASE</span><h2>Lo que hoy ya sabes.</h2><small>Próximo tema: DNS, dominios y HTTPS</small></div>
+ <div class="body">
+  <div class="fin5">
+   <div class="rv"><span>🕸️</span><b>Red</b><small>Aparatos conectados para compartir datos.</small></div>
+   <div class="rv" style="--i:1"><span>🔭</span><b>PAN, LAN, MAN, WAN</b><small>Del audífono al planeta. Internet es la WAN más grande.</small></div>
+   <div class="rv" style="--i:2"><span>📶</span><b>Equipos</b><small>Módem traduce, router dirige, switch reparte cables, Wi-Fi sin cables.</small></div>
+   <div class="rv" style="--i:3"><span>🔢</span><b>Dirección IP</b><small>4 números del 0 al 255. Privada en casa, pública hacia internet.</small></div>
+   <div class="rv" style="--i:4"><span>🍔</span><b>Cliente y servidor</b><small>Uno pide y el otro responde: 200, 404 o 503.</small></div>
+  </div>
+  <p class="why rv" style="--i:5">🚀 Cuando publiques tu página web al final del curso, vivirá en un <b>servidor</b> con su propia <b>IP</b>, y cualquiera en la <b>WAN</b> más grande del mundo podrá abrirla.</p>
+  <div class="firma rv" style="--i:6">Realizado por: Jarlin Figueroa, M.A.</div>
+  <div class="row profOnly rv" style="--i:7"><button class="btn r big" id="resetB">🔄 Reiniciar todo</button><span class="note" style="margin:0">Borra resultados, votos y puntos y saca a todos los participantes de la sala.</span></div>
+  <div class="credits rv" style="--i:7" id="credits"></div>
+ </div>
+</section>
+
+</div>
+<div id="scan"></div>
+
+<div class="bar" id="bar">
+ <button id="bPrev" class="navOnly" aria-label="Anterior">◀</button>
+ <span class="num navOnly" id="bNum">1/19</span>
+ <button id="bNext" class="navOnly" aria-label="Siguiente">▶</button>
+ <span class="me estOnly" id="bMe"></span>
+ <span class="mypts estOnly" id="bPts"></span>
+ <span class="st"><i class="dot" id="bDot"></i><span id="bSt">Conectando…</span></span>
+ <span class="stat profOnly" id="bStat"></span>
+ <div class="prog"><i id="bProg"></i></div>
+ <button id="bSnd" aria-label="Sonido">🔊</button>
+ <button id="bFs" class="navOnly" aria-label="Pantalla completa">⛶</button>
+ <button id="bNew" class="profOnly" title="Nueva clase: borra a todos los participantes y resultados">🧹</button>
+</div>
+
+<div class="gate" id="gJoin" hidden><form class="card" id="fJoin">
+ <span class="logo3d">📡</span>
+ <h2>Hoy la clase es una red</h2>
+ <p style="color:var(--mute);margin:0">Clase en vivo · Módulo 2 · VibeCoding</p>
+ <input id="jName" maxlength="28" placeholder="Tu nombre y apellido" autocomplete="name">
+ <div class="err" id="jErr"></div>
+ <button class="btn" style="width:100%">Conectarme a la clase ▶</button>
+</form></div>
+
+<div class="gate" id="gKey" hidden><form class="card" id="fKey">
+ <span class="logo3d">🎛️</span>
+ <h2>Pantalla del profesor</h2>
+ <input id="kIn" type="password" inputmode="numeric" placeholder="Clave" autocomplete="off">
+ <div class="err" id="kErr"></div>
+ <button class="btn" style="width:100%">Entrar</button>
+</form></div>
+
+<div class="toast" id="toast"></div>
+<canvas id="cf"></canvas>
+<button class="btn a" id="sndHint">🔊 Activar sonido</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+  if (/[?&](prueba|estudio)/.test(location.search)) return;
+  var cfg = { apiKey:"AIzaSyCLrT88lr0by0elfhI6bwdbgFN3u3ORCDI", authDomain:"excel-avanzado-icadep.firebaseapp.com", databaseURL:"https://excel-avanzado-icadep-default-rtdb.firebaseio.com",
+    projectId:"excel-avanzado-icadep", storageBucket:"excel-avanzado-icadep.firebasestorage.app", messagingSenderId:"391674719896", appId:"1:391674719896:web:738cc75c1d9720dd7caaed" };
+  var APP = ["https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js","https://cdnjs.cloudflare.com/ajax/libs/firebase/10.13.2/firebase-app-compat.min.js"];
+  var DB = ["https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js","https://cdnjs.cloudflare.com/ajax/libs/firebase/10.13.2/firebase-database-compat.min.js"];
+  function load(src){return new Promise(function(ok,ko){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s);});}
+  function fb(urls){var i=0;function n(){if(i>=urls.length)return Promise.reject();return load(urls[i++]).catch(n);}return n();}
+  fb(APP).then(function(){return fb(DB);}).then(function(){ firebase.initializeApp(cfg); window.DBR = firebase.database(); window.__fbok=1; window.dispatchEvent(new Event('fb-ready')); })
+    .catch(function(){ window.__fbko=1; window.dispatchEvent(new Event('fb-error')); });
+})();
+</script>
+<script src="redes-en-vivo-nucleo.js"></script>
+<script src="redes-en-vivo-actividades.js"></script>
+</body>
+</html>
