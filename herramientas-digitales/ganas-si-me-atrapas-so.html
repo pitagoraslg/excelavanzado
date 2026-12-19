@@ -253,7 +253,9 @@ const {N,META,CUENTA,PASO,DUR0,S,A,musica,esc,reloj,marca}=ATRAPA;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const QS=new URLSearchParams(location.search);
 const ROOT=QS.get('raiz')||'atrapaSO';
-const LS='atrapa:'+ROOT;
+const LS='atrapa2:'+ROOT;
+// reinicio: se borran nombres y récords guardados por versiones anteriores
+try{['atrapa:'+ROOT,'atrapa:'+ROOT+':pn'].forEach(k=>localStorage.removeItem(k));Object.keys(localStorage).filter(k=>k.startsWith('atrapa-so-record')).forEach(k=>localStorage.removeItem(k))}catch(e){}
 /* modo práctica: juega solo, sin profesor ni internet en vivo */
 const PRACT=QS.has('practica')||QS.has('solo')||QS.get('modo')==='practica';
 let me=null;try{me=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
@@ -286,7 +288,7 @@ const show=id=>{$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id))};
 async function registrar(n){const ref=DBR.ref(`${ROOT}/jugadores/${E.ronda}`).push();
   await ref.set({n,c:firebase.database.ServerValue.TIMESTAMP,p:0,ok:0,mal:0,t:0});
   me={ronda:E.ronda,id:ref.key,n};saveMe();yo={p:0,ok:0,mal:0,t:0};cargado=true;metaShown=false}
-const REC='atrapa-so-record';
+const REC='atrapa-so-marca';
 const DSOLO=[60,120,180,300,600].map(s=>s*1000);
 let durSolo=DUR0;try{const v=+localStorage.getItem('atrapa-so-dur');if(v>=ATRAPA.DMIN&&v<=ATRAPA.DMAX)durSolo=v}catch(e){}
 const fmtDur=ms=>{const m=Math.floor(ms/60000),s=Math.round(ms%60000/1000);return m&&s?`${m} min ${s} s`:m?`${m} min`:`${s} s`};
@@ -295,11 +297,11 @@ const record=()=>{try{return JSON.parse(localStorage.getItem(recKey())||'null')}
 const mejor=(a,b)=>!b||(a.p>=META&&(b.p<META||a.t<b.t))||(a.p<META&&b.p<META&&a.p>b.p);
 const recTxt=r=>r?(r.p>=META?`30 en ${marca(r.t)}`:`${r.p} atrapada${r.p===1?'':'s'}`):'—';
 function practicar(){const n=$('#nom').value.trim().replace(/\s+/g,' ')||'Tú';
-  me={ronda:'p'+Date.now(),id:'yo',n};try{localStorage.setItem(LS+':pn',n)}catch(e){}
+  me={ronda:'p'+Date.now(),id:'yo',n};
   E={ronda:me.ronda,iniciado:true,inicio:Date.now()+CUENTA,dur:durSolo};J={yo:{n,c:0,p:0,ok:0,mal:0,t:0}};
   yo={p:0,ok:0,mal:0,t:0};cargado=true;metaShown=false;wasOver=false;endClosed=false;cdShown=-1;shown=-1;cel=null;lastSec=null;
   bEl.classList.remove('off','rapido');$('#ovEnd').classList.remove('on');musica.stop();ATRAPA.unlock();atr.clear();pintarTerms();racha=0;hitos.clear();render()}
-if(PRACT){try{const pn=localStorage.getItem(LS+':pn');if(pn)$('#nom').value=pn}catch(e){}
+if(PRACT){
   const pintaSub=()=>{$('#sJoin .sub').innerHTML=`<b>Modo individual</b>: juegas tú solo. Atrapa <b>30 términos de la Misión S.O.</b> en <b>${fmtDur(durSolo)}</b>.`};pintaSub();
   $('#sJoin label').textContent='Tu nombre (opcional)';$('#bJoin').textContent='▶ Jugar';
   $('#sJoin .credit').insertAdjacentHTML('beforebegin',`<ul class="rules"><li><b>✅</b><span>Toca solo términos de la <b>Misión S.O.</b>: +1.</span></li><li><b>❌</b><span>Otra cosa (Linux, Word, arroz…): no suma, pero no pierdes puntos.</span></li><li><b>🏆</b><span>Tu récord en <b id="recD">${fmtDur(durSolo)}</b>: <b id="recJ">${recTxt(record())}</b></span></li></ul>
