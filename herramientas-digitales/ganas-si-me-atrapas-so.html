@@ -45,7 +45,8 @@ button{font:inherit;cursor:pointer}
 .chips span{background:var(--p2);border-radius:20px;padding:4px 12px;font-size:14px;font-weight:800}
 .chips span.me{background:var(--g);color:#fff}
 /* juego */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-left));background:#12246B;color:#fff}
+.hdr{position:sticky;top:0;z-index:20}
+.top{display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-left));background:#12246B;color:#fff}
 .top .nm{font:700 18px Fredoka;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 .stat{background:#ffffff1a;border-radius:12px;padding:4px 10px;text-align:center;line-height:1.1}
 .stat b{display:block;font:700 22px Fredoka;font-variant-numeric:tabular-nums}.stat small{font-size:11px;color:#b8c8ee;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
@@ -59,6 +60,17 @@ button{font:inherit;cursor:pointer}
 .meta{height:16px;background:#12246B;padding:0 10px 6px}
 .meta .tr{position:relative;height:10px;border-radius:5px;background:#ffffff22;overflow:hidden}
 .meta .tr i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:linear-gradient(90deg,var(--g),var(--y));transition:width .3s}
+.rkt{display:flex;align-items:center;gap:6px;padding:0 10px 8px;background:#12246B;color:#fff;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.rkt::-webkit-scrollbar{display:none}
+.rkt .lb{font:800 11px Nunito;color:#b8c8ee;text-transform:uppercase;letter-spacing:.05em;flex:none}
+.rkt .c{flex:none;display:inline-flex;align-items:center;gap:6px;background:#ffffff1a;border-radius:16px;padding:3px 10px 3px 6px;font:800 14px Nunito;max-width:44vw;transition:background .3s}
+.rkt .c .n{overflow:hidden;text-overflow:ellipsis;max-width:22ch}
+.rkt .c b{font:700 15px Fredoka;color:#ffd84d;font-variant-numeric:tabular-nums}
+.rkt .c .m{font-size:15px}
+.rkt .c.me{background:var(--b);box-shadow:0 0 0 2px #fff6}.rkt .c.me b{color:#fff}
+.rkt .c.up{background:var(--g)}
+.rkt .sep{color:#b8c8ee;flex:none}
+@media(max-width:600px){.rkt .c.x,.rkt .sep{display:none}.rkt .lb{display:none}.rkt{gap:5px;padding:0 8px 7px}.rkt .c{font-size:13px;padding:2px 8px 2px 5px}}
 .tbar{height:5px;background:#12246b22}.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--s),var(--b));transition:width .25s linear}
 .game{display:grid;gap:14px;padding:12px;max-width:1500px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
 .goal{text-align:center;font:700 clamp(15px,2.2vw,20px) Fredoka;margin:0 0 8px}
@@ -103,16 +115,16 @@ button{font:inherit;cursor:pointer}
 .leg span{background:#fff;border:2px solid var(--line);border-radius:20px;padding:2px 10px}
 @media(min-width:820px) and (orientation:landscape){
  .game{grid-template-columns:minmax(0,1fr) minmax(260px,330px);align-items:start;padding:14px}
- .board{--bw:min(calc(100vw - 380px),calc((100vh - 190px) * 1.27),1100px)}
- @supports(height:100dvh){.board{--bw:min(calc(100vw - 380px),calc((100dvh - 190px) * 1.27),1100px)}}
- .side{max-height:calc(100dvh - 120px);overflow:auto}
+ .board{--bw:min(calc(100vw - 380px),calc((100vh - 222px) * 1.27),1100px)}
+ @supports(height:100dvh){.board{--bw:min(calc(100vw - 380px),calc((100dvh - 222px) * 1.27),1100px)}}
+ .side{max-height:calc(100dvh - 150px);overflow:auto}
 }
 /* celular acostado */
 @media(min-width:560px) and (max-height:540px) and (orientation:landscape){
- .top{padding:4px 10px;gap:6px}.stat{padding:2px 8px}.stat b{font-size:17px}.stat small{font-size:9px}.top .nm{font-size:15px}
+ .top{padding:4px 10px;gap:6px}.rkt{padding:0 10px 4px}.rkt .c{font-size:12px;padding:1px 8px 1px 5px}.rkt .c b{font-size:13px}.stat{padding:2px 8px}.stat b{font-size:17px}.stat small{font-size:9px}.top .nm{font-size:15px}
  .game{grid-template-columns:minmax(0,1fr) minmax(200px,250px);padding:6px;gap:10px;align-items:start}
- .board{--bw:min(calc(100vw - 280px),calc((100vh - 100px) * 1.27))}
- .goal,.help,.leg{display:none}.side{max-height:calc(100vh - 70px);overflow:auto}.panel{padding:8px}
+ .board{--bw:min(calc(100vw - 280px),calc((100vh - 124px) * 1.27))}
+ .goal,.help,.leg{display:none}.side{max-height:calc(100vh - 112px);overflow:auto}.panel{padding:8px}
 }
 /* toasts */
 #toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:grid;gap:6px;width:min(94vw,460px);pointer-events:none}
@@ -180,6 +192,7 @@ button{font:inherit;cursor:pointer}
 </section>
 <!-- JUEGO -->
 <section class="scr" id="sGame">
+ <div class="hdr">
  <div class="top">
   <div class="nm" id="gN"></div>
   <div class="stat time" id="tBox"><b id="tClk">2:00</b><small>tiempo</small></div>
@@ -190,7 +203,9 @@ button{font:inherit;cursor:pointer}
   <button class="ib" id="snd" aria-label="Silenciar">♪</button>
  </div>
  <div class="meta"><div class="tr"><i id="mBar"></i></div></div>
+ <div class="rkt" id="rkTop" aria-label="Ranking en vivo"></div>
  <div class="tbar"><i id="tBar"></i></div>
+ </div>
  <div class="game">
   <div>
    <p class="goal">Atrapa solo términos de la <em>Misión S.O.</em></p>
@@ -323,7 +338,14 @@ function pintarYo(){$('#gP').textContent=yo.p;$('#mBar').style.width=Math.min(10
 function pintarRanking(){const R=ATRAPA.ranking(J);const i=R.findIndex(r=>r.id===me.id);
   $('#gPos').textContent=i>=0&&R[i].p>0?(i+1)+'.º':'–';$('#rkN').textContent=PRACT?`récord: ${recTxt(record())}`:`${R.length} jugadores`;
   const fila=(r,k)=>`<div class="${r.id===me.id?'me':''}"><span class="bar" style="width:${Math.min(100,r.p/META*100)}%"></span><span class="pos">${r.p>=META?'🏁':r.p>0&&k<3?['🥇','🥈','🥉'][k]:k+1}</span><span class="n">${esc(r.n)}</span><span class="p">${r.p}</span></div>`;
-  let h=R.slice(0,6).map(fila).join('');if(i>=6)h+=`<div class="gap">···</div>`+fila(R[i],i);$('#rk').innerHTML=h||'<p class="help">Nadie todavía.</p>';return {R,i}}
+  pintarTop(R,i);let h=R.slice(0,6).map(fila).join('');if(i>=6)h+=`<div class="gap">···</div>`+fila(R[i],i);$('#rk').innerHTML=h||'<p class="help">Nadie todavía.</p>';return {R,i}}
+const prevTop={};
+function pintarTop(R,i){const med=['🥇','🥈','🥉'];
+  const chip=(r,k)=>{const up=prevTop[r.id]!==undefined&&r.p>prevTop[r.id];prevTop[r.id]=r.p;
+    return `<span class="c${r.id===me.id?' me':k>=3?' x':''}${up?' up':''}"><span class="m">${r.p>=META?'🏁':r.p>0&&k<3?med[k]:(k+1)+'.'}</span><span class="n">${esc(r.id===me.id?'Tú':r.n.split(' ')[0])}</span><b>${r.p}</b></span>`};
+  let h='<span class="lb">Ranking</span>'+R.slice(0,5).map(chip).join('');
+  if(i>=5)h+='<span class="sep">···</span>'+chip(R[i],i);
+  $('#rkTop').innerHTML=R.length?h:'<span class="lb">Ranking: nadie todavía</span>'}
 function pintarEspera(){const L=Object.entries(J).filter(([,j])=>j&&j.n).sort((a,b)=>(a[1].c||0)-(b[1].c||0));$('#wC').textContent=L.length;
   $('#wL').innerHTML=L.map(([id,j])=>`<span class="${id===me.id?'me':''}">${esc(j.n)}</span>`).join('')}
 function pintarFinal(){const R=ATRAPA.ranking(J),i=R.findIndex(r=>r.id===me.id),h=[200,150,115],ord=[1,0,2],med=['🥇','🥈','🥉'];
