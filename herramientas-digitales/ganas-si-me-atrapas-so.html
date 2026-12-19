@@ -70,7 +70,7 @@ button{font:inherit;cursor:pointer}
 .rkt .c.me{background:var(--b);box-shadow:0 0 0 2px #fff6}.rkt .c.me b{color:#fff}
 .rkt .c.up{background:var(--g)}
 .rkt .sep{color:#b8c8ee;flex:none}
-@media(max-width:600px){.rkt .c.x,.rkt .sep{display:none}.rkt .lb{display:none}.rkt{gap:5px;padding:0 8px 7px}.rkt .c{font-size:13px;padding:2px 8px 2px 5px}}
+@media(max-width:600px){.rkt .c.x,.rkt .sep{display:none}.rkt .lb{display:none}.rkt .lb.s{display:inline}.rkt{gap:5px;padding:0 8px 7px}.rkt .c{font-size:13px;padding:2px 8px 2px 5px}}
 .tbar{height:5px;background:#12246b22}.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--s),var(--b));transition:width .25s linear}
 .game{display:grid;gap:14px;padding:12px;max-width:1500px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
 .goal{text-align:center;font:700 clamp(15px,2.2vw,20px) Fredoka;margin:0 0 8px}
@@ -154,6 +154,14 @@ button{font:inherit;cursor:pointer}
 .rest div{display:flex;justify-content:space-between;gap:10px;background:#ffffff14;border-radius:12px;padding:8px 14px;font-weight:800}
 .rest div.me{background:var(--y);color:#3b2a00}
 @media(max-width:420px){.top .nm{display:none}.top{justify-content:space-between}.stat{padding:3px 7px}.stat b{font-size:19px}}
+.tsel{margin:14px 0 4px;text-align:left}
+.tsel>b{display:block;font-weight:800;margin-bottom:6px}
+.tsel .pre{display:flex;flex-wrap:wrap;gap:6px}
+.tsel .pre button{flex:1 1 64px;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--p2);color:var(--ink);font:800 16px Nunito}
+.tsel .pre button.on{background:var(--b);border-color:var(--b);color:#fff}
+.tsel .cus{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;font-weight:800}
+.tsel .cus input{width:72px;height:44px;border:2px solid var(--line);border-radius:12px;text-align:center;font:800 18px Nunito;background:#fff;color:var(--ink)}
+.tsel .ms{font-size:14px;color:var(--mute);margin:6px 0 0;min-height:1.3em}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -247,7 +255,7 @@ const QS=new URLSearchParams(location.search);
 const ROOT=QS.get('raiz')||'atrapaSO';
 const LS='atrapa:'+ROOT;
 /* modo práctica: juega solo, sin profesor ni internet en vivo */
-const PRACT=QS.has('practica')||QS.get('modo')==='practica';
+const PRACT=QS.has('practica')||QS.has('solo')||QS.get('modo')==='practica';
 let me=null;try{me=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
 let DBR=null,E={},J={},OFF=0,lastSec=null,wasOver=false,cdShown=-1,endClosed=false,finShown=false,shown=-1,caught=new Set(),cel=null,yo={p:0,ok:0,mal:0,t:0},cargado=false,metaShown=false;
 const now=()=>Date.now()+OFF;
@@ -279,25 +287,41 @@ async function registrar(n){const ref=DBR.ref(`${ROOT}/jugadores/${E.ronda}`).pu
   await ref.set({n,c:firebase.database.ServerValue.TIMESTAMP,p:0,ok:0,mal:0,t:0});
   me={ronda:E.ronda,id:ref.key,n};saveMe();yo={p:0,ok:0,mal:0,t:0};cargado=true;metaShown=false}
 const REC='atrapa-so-record';
-const record=()=>{try{return JSON.parse(localStorage.getItem(REC)||'null')}catch(e){return null}};
+const DSOLO=[60,120,180,300,600].map(s=>s*1000);
+let durSolo=DUR0;try{const v=+localStorage.getItem('atrapa-so-dur');if(v>=ATRAPA.DMIN&&v<=ATRAPA.DMAX)durSolo=v}catch(e){}
+const fmtDur=ms=>{const m=Math.floor(ms/60000),s=Math.round(ms%60000/1000);return m&&s?`${m} min ${s} s`:m?`${m} min`:`${s} s`};
+const recKey=()=>REC+':'+durSolo;
+const record=()=>{try{return JSON.parse(localStorage.getItem(recKey())||'null')}catch(e){return null}};
 const mejor=(a,b)=>!b||(a.p>=META&&(b.p<META||a.t<b.t))||(a.p<META&&b.p<META&&a.p>b.p);
 const recTxt=r=>r?(r.p>=META?`30 en ${marca(r.t)}`:`${r.p} atrapada${r.p===1?'':'s'}`):'—';
 function practicar(){const n=$('#nom').value.trim().replace(/\s+/g,' ')||'Tú';
   me={ronda:'p'+Date.now(),id:'yo',n};try{localStorage.setItem(LS+':pn',n)}catch(e){}
-  E={ronda:me.ronda,iniciado:true,inicio:Date.now()+CUENTA,dur:DUR0};J={yo:{n,c:0,p:0,ok:0,mal:0,t:0}};
+  E={ronda:me.ronda,iniciado:true,inicio:Date.now()+CUENTA,dur:durSolo};J={yo:{n,c:0,p:0,ok:0,mal:0,t:0}};
   yo={p:0,ok:0,mal:0,t:0};cargado=true;metaShown=false;wasOver=false;endClosed=false;cdShown=-1;shown=-1;cel=null;lastSec=null;
   bEl.classList.remove('off','rapido');$('#ovEnd').classList.remove('on');musica.stop();ATRAPA.unlock();atr.clear();pintarTerms();racha=0;hitos.clear();render()}
 if(PRACT){try{const pn=localStorage.getItem(LS+':pn');if(pn)$('#nom').value=pn}catch(e){}
-  $('#sJoin .sub').innerHTML='<b>Modo práctica</b>: juega solo para entrenar. Atrapa <b>30 términos de la Misión S.O.</b> en 2 minutos.';
-  $('#sJoin label').textContent='Tu nombre (opcional)';$('#bJoin').textContent='▶ Practicar';
-  $('#sJoin .credit').insertAdjacentHTML('beforebegin',`<ul class="rules"><li><b>✅</b><span>Toca solo términos de la <b>Misión S.O.</b>: +1.</span></li><li><b>❌</b><span>Otra cosa (Linux, Word, arroz…): no suma, pero no pierdes puntos.</span></li><li><b>🏆</b><span>Tu récord: <b id="recJ">${recTxt(record())}</b></span></li></ul>`);
+  const pintaSub=()=>{$('#sJoin .sub').innerHTML=`<b>Modo individual</b>: juegas tú solo. Atrapa <b>30 términos de la Misión S.O.</b> en <b>${fmtDur(durSolo)}</b>.`};pintaSub();
+  $('#sJoin label').textContent='Tu nombre (opcional)';$('#bJoin').textContent='▶ Jugar';
+  $('#sJoin .credit').insertAdjacentHTML('beforebegin',`<ul class="rules"><li><b>✅</b><span>Toca solo términos de la <b>Misión S.O.</b>: +1.</span></li><li><b>❌</b><span>Otra cosa (Linux, Word, arroz…): no suma, pero no pierdes puntos.</span></li><li><b>🏆</b><span>Tu récord en <b id="recD">${fmtDur(durSolo)}</b>: <b id="recJ">${recTxt(record())}</b></span></li></ul>
+   <div class="tsel"><b>⏱️ Elige tu tiempo</b><div class="pre" id="tsP">${DSOLO.map(d=>`<button type="button" data-d="${d}">${d/60000} min</button>`).join('')}</div>
+   <div class="cus"><span>Otro:</span><input id="tsMin" type="number" min="0" max="30" inputmode="numeric" aria-label="Minutos"><span>min</span><input id="tsSec" type="number" min="0" max="59" step="5" inputmode="numeric" aria-label="Segundos"><span>s</span></div>
+   <p class="ms" id="tsM"></p></div>`);
+  const pintaT=()=>{$$('#tsP button').forEach(b=>b.classList.toggle('on',+b.dataset.d===durSolo));$('#recD').textContent=fmtDur(durSolo);$('#recJ').textContent=recTxt(record());pintaSub();
+    if(document.activeElement!==$('#tsMin')&&document.activeElement!==$('#tsSec')){$('#tsMin').value=Math.floor(durSolo/60000);$('#tsSec').value=Math.round(durSolo%60000/1000)}};
+  const ponT=ms=>{ms=Math.round(ms/1000)*1000;if(!(ms>=ATRAPA.DMIN&&ms<=ATRAPA.DMAX)){$('#tsM').textContent='Elige entre 15 segundos y 30 minutos.';return false}
+    durSolo=ms;try{localStorage.setItem('atrapa-so-dur',ms)}catch(e){}$('#tsM').textContent='';pintaT();return true};
+  $$('#tsP button').forEach(b=>b.onclick=()=>{S.tap();ponT(+b.dataset.d)});
+  const leeT=()=>((+$('#tsMin').value||0)*60+(+$('#tsSec').value||0))*1000;
+  ['#tsMin','#tsSec'].forEach(i=>{$(i).addEventListener('input',()=>{const ms=leeT();if(ms>=ATRAPA.DMIN&&ms<=ATRAPA.DMAX)ponT(ms);else $('#tsM').textContent='Elige entre 15 segundos y 30 minutos.'})});
+  window.__leeT=()=>{const ms=leeT();return ms===durSolo||ponT(ms)};
+  $('#bJoin').before(document.querySelector('.tsel'));pintaT();
   $('#eW').innerHTML='¿Lo intentas otra vez para superar tu récord?';$('#eV').textContent='↺ Jugar otra vez';
   $('#ovEnd .card').insertAdjacentHTML('beforeend','<button class="btn y" id="eSal" style="margin-top:10px">Salir</button>');
-  $('#eSal').onclick=()=>{musica.stop();me=null;E={};$('#ovEnd').classList.remove('on');$('#recJ').textContent=recTxt(record());show('sJoin')};
-  $$('.goal').forEach(g=>g.insertAdjacentHTML('beforeend',' · <span style="color:var(--mute)">modo práctica</span>'))}
-function finPractica(){const a={p:yo.p,t:yo.t},b=record(),nuevo=mejor(a,b);if(nuevo){try{localStorage.setItem(REC,JSON.stringify(a))}catch(e){}setTimeout(S.record,1200)}
+  $('#eSal').textContent='⏱️ Cambiar tiempo';$('#eSal').onclick=()=>{musica.stop();me=null;E={};$('#ovEnd').classList.remove('on');$('#recJ').textContent=recTxt(record());show('sJoin')};
+  $$('.goal').forEach(g=>g.insertAdjacentHTML('beforeend',' · <span style="color:var(--mute)">modo individual</span>'))}
+function finPractica(){const a={p:yo.p,t:yo.t},b=record(),nuevo=mejor(a,b);if(nuevo){try{localStorage.setItem(recKey(),JSON.stringify(a))}catch(e){}setTimeout(S.record,1200)}
   $('#eS').textContent+=nuevo?' · ¡Nuevo récord! 🏆':` · Tu récord: ${recTxt(b)}`}
-$('#bJoin').onclick=async()=>{if(PRACT){practicar();return}const n=$('#nom').value.trim().replace(/\s+/g,' ');
+$('#bJoin').onclick=async()=>{if(PRACT){if(window.__leeT&&!window.__leeT())return;practicar();return}const n=$('#nom').value.trim().replace(/\s+/g,' ');
   if(n.length<3){$('#jW').textContent='Escribe tu nombre y apellido.';return}
   if(!DBR||!E.ronda){$('#jW').textContent='El juego todavía no está abierto. Espera al profesor.';return}
   $('#bJoin').disabled=true;$('#jW').textContent='';
@@ -340,6 +364,7 @@ function pintarRanking(){const R=ATRAPA.ranking(J);const i=R.findIndex(r=>r.id==
   pintarTop(R,i);let h=R.slice(0,6).map(fila).join('');if(i>=6)h+=`<div class="gap">···</div>`+fila(R[i],i);$('#rk').innerHTML=h||'<p class="help">Nadie todavía.</p>';return {R,i}}
 const prevTop={};
 function pintarTop(R,i){const med=['🥇','🥈','🥉'];
+  if(PRACT){$('#rkTop').innerHTML=`<span class="lb s">Modo individual · ${fmtDur(durSolo)}</span><span class="c me"><span class="n">Tú</span><b>${yo.p}</b></span><span class="lb s">Tu récord</span><span class="c"><span class="n">${recTxt(record())}</span></span>`;return}
   const chip=(r,k)=>{const up=prevTop[r.id]!==undefined&&r.p>prevTop[r.id];prevTop[r.id]=r.p;
     return `<span class="c${r.id===me.id?' me':k>=3?' x':''}${up?' up':''}"><span class="m">${r.p>=META?'🏁':r.p>0&&k<3?med[k]:(k+1)+'.'}</span><span class="n">${esc(r.id===me.id?'Tú':r.n.split(' ')[0])}</span><b>${r.p}</b></span>`};
   let h='<span class="lb">Ranking</span>'+R.slice(0,5).map(chip).join('');
